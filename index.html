@@ -16,10 +16,10 @@
   <!-- 1. ホーム -->
   <section class="screen active" id="home">
     <div class="slot blob pink" data-asset="btnFind" id="goFind" style="left:42;top:140;width:252;height:143" role="button">
-     
+    
     </div>
     <div class="slot blob orange" data-asset="btnBox" id="goBox" style="left:77;top:297;width:252;height:142" role="button">
-      
+ 
     </div>
     <div class="ground"><div class="sand" data-asset="sand"></div></div>
     <div class="slot star" data-asset="charBlue" style="left:228;top:550;width:125;height:125"><i class="eyes"></i></div>
@@ -29,7 +29,7 @@
   <!-- 2. 撮影 -->
   <section class="screen" id="shoot">
     <div class="slot blob pink" data-asset="headerBlob" id="shootBack" style="left:82;top:0;width:198;height:113" role="button">
-      <span class="label"><b class="cond">Texture</b> を探しに行く</span>
+
     </div>
     <div class="camArea" id="camArea" style="left:10;top:135;width:342;height:402"><span>タップして撮影</span></div>
     <div class="ground low"><div class="sand" data-asset="sand"></div></div>
@@ -46,9 +46,12 @@
     </div>
     <div class="camArea" id="cropArea" style="left:33;top:143;width:300;height:353">
       <img id="cropImg" alt="">
-      <div id="frame"><i id="handle"></i></div>
+      <canvas id="lasso"></canvas>
+      <div id="frame"><svg id="fsvg" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="fpoly"/></svg><i id="handle"></i></div>
+      <span id="cropHint">指でなぞって切り抜こう</span>
     </div>
     <div class="ground low"><div class="sand" data-asset="sand"></div></div>
+    <div class="shapes" id="shapes" style="left:14;top:506;width:246;height:44"></div>
     <div class="slot blob pink" data-asset="btnSave" id="saveBtn" style="left:262;top:505;width:92;height:52" role="button">
       <span class="label small">あつめる</span>
     </div>
@@ -62,6 +65,7 @@
   <!-- 4. Texture Box -->
   <section class="screen" id="box">
     <div class="slot title" data-asset="titleBox" id="titleBack" style="left:38;top:33;width:130;height:36" role="button"><b class="cond">Texture Box</b></div>
+    <div class="slot hubBtn" data-asset="iconArchive" id="goHub" style="left:222;top:31;width:38;height:38" role="button"><i>✦</i></div>
     <div class="slot cal" data-asset="iconCalendar" id="goCal" style="left:270;top:30;width:44;height:38" role="button"><i class="calIcon"></i></div>
     <div class="boxFrame" style="left:38;top:73;width:289;height:488"><div class="pile" id="pile"></div></div>
     <div class="ground low"><div class="sand" data-asset="sand"></div></div>
@@ -84,13 +88,80 @@
     <div id="calBody"></div>
   </section>
 
+  <!-- 6. アーカイブ(ハブ) -->
+  <section class="screen page" id="hub">
+    <header class="pHead"><button class="back" id="hubBack" aria-label="もどる">‹</button><h2>Archive</h2></header>
+    <div class="slot blob pink" id="goAlbum" style="left:36;top:96;width:276;height:132" role="button">
+      <span class="label col"><b class="cond">Album</b><small>アルバムをつくる</small></span>
+    </div>
+    <div class="slot blob orange" id="goSheet" style="left:62;top:248;width:262;height:132" role="button">
+      <span class="label col"><b class="cond">Sticker Sheet</b><small>シールシートをつくる</small></span>
+    </div>
+    <div class="slot blob blue" id="goChars" style="left:34;top:400;width:276;height:128" role="button">
+      <span class="label col"><b class="cond">Finds</b><small>キャラクターをあつめる</small></span>
+    </div>
+    <div class="ground low"><div class="sand" data-asset="sand"></div></div>
+  </section>
+
+  <!-- 7. アルバム -->
+  <section class="screen page" id="album">
+    <header class="pHead"><button class="back" id="albumBack" aria-label="もどる">‹</button><h2>Album</h2></header>
+    <div class="pBody">
+      <p class="note">元画像・コメント・日付をならべた見開きページを自動でつくります。</p>
+      <div class="range">
+        <label>から<input type="date" id="alFrom"></label>
+        <label>まで<input type="date" id="alTo"></label>
+        <button class="btn small" id="alAll">ぜんぶ</button>
+      </div>
+      <button class="btn fill wide" id="alGo">アルバムをつくる</button>
+      <div id="alTools" hidden><button class="btn wide" id="alSaveAll">すべてほぞん</button></div>
+      <div class="out" id="alOut"></div>
+    </div>
+  </section>
+
+  <!-- 8. シールシート -->
+  <section class="screen page" id="sheet">
+    <header class="pHead"><button class="back" id="sheetBack" aria-label="もどる">‹</button><h2>Sticker Sheet</h2></header>
+    <div class="pBody">
+      <p class="note">期間内のテクスチャーをランダムにならべます。A4で印刷して切り取ればシールに。</p>
+      <div class="range">
+        <label>から<input type="date" id="shFrom"></label>
+        <label>まで<input type="date" id="shTo"></label>
+        <button class="btn small" id="shAll">ぜんぶ</button>
+      </div>
+      <div class="opts">
+        <label class="chk"><input type="checkbox" id="shCut" checked>きりとり線</label>
+        <label class="chk">紙 <select id="shPaper"><option value="cream">クリーム</option><option value="white">白</option></select></label>
+      </div>
+      <button class="btn fill wide" id="shGo">ならべる</button>
+      <div class="out" id="shOut"></div>
+      <div id="shTools" hidden>
+        <button class="btn wide" id="shShuffle">ならべなおす</button>
+        <button class="btn fill wide" id="shDl">画像をダウンロード</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. キャラクター -->
+  <section class="screen page" id="chars">
+    <header class="pHead"><button class="back" id="charsBack" aria-label="もどる">‹</button><h2>Finds</h2></header>
+    <div class="pBody">
+      <div class="card" id="tend"></div>
+      <button class="btn fill wide" id="genChar">キャラクターをさがす</button>
+      <p class="note" id="charMsg" hidden></p>
+      <div id="charNew"></div>
+      <h3 class="sub">コレクション <span id="charCount"></span></h3>
+      <div class="charGrid" id="charGrid"></div>
+    </div>
+  </section>
+
   <!-- 詳細 -->
   <div id="detail" hidden>
     <div class="dCard">
       <img id="dImg" alt="">
-      <div class="dRow"><label>notice:</label><p id="dNotice"></p></div>
-      <div class="dRow"><label>date:</label><p id="dDate"></p></div>
-      <div class="dBtns"><button id="dDel">けす</button><button id="dClose">とじる</button></div>
+      <div class="dRow"><label id="dL1">notice:</label><p id="dNotice"></p></div>
+      <div class="dRow"><label id="dL2">date:</label><p id="dDate"></p></div>
+      <div class="dBtns"><button id="dDel">けす</button><button id="dDl">ほぞん</button><button id="dClose">とじる</button></div>
     </div>
   </div>
 

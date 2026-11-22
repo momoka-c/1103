@@ -11,10 +11,11 @@
 window.SCALE = {
     charBlue: 1.0,
     charGrey: 3.1,
-    titleBox: 3.0
+    titleBox: 3.0,
+    btnShutter: 2.5
     // 例: btnFind: 1.2, sand: 1
   };
-  
+
   window.ASSETS = {
     sand:        "sand.png",        // 下の砂地(横幅いっぱい・下部 約100px分)
     btnFind:     "btn-find.png",    // ホーム:ピンクの「Texture を探しに行く」ボタン
@@ -27,5 +28,6 @@ window.SCALE = {
     btnSave:     "btn-save.png",    // 切り抜き画面:「あつめる」ボタン
     noticeFrame: "notice-frame.png",// notice/date 枠のギザギザ縁
     iconCalendar:"icon-calendar.png",// Texture Box 画面右上のカレンダー
+    iconArchive: "icon-archive.png", // Texture Box 画面:アーカイブ(アルバム等)への入口
     titleBox:    "title-box.png"    // Texture Box 画面左上のタイトル文字
   };
