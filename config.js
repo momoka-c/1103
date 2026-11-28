@@ -1,33 +1,55 @@
 // ============================================================
 // 画像の差し替え設定
-// 画像ファイルを assets/ フォルダに入れて、下の名前を書き換えるだけでOK。
-// ファイルが無い場合は、自動で仮のシェイプ(ピンク・オレンジ等)が表示されます。
-// 推奨: 背景透過PNG。サイズは画面(360×693基準)上の見た目のまま配置されます。
+// 画像ファイルを assets/ フォルダ(または index.html と同じ階層)に入れて、
+// 下のファイル名と合わせるだけでOK。無い画像は、自動で仮のシェイプが表示されます。
+// 推奨: 背景透過PNG。画像まわりの透明な余白は自動でトリミングされ、
+//       index.html の left/top/width/height の枠いっぱいに収まります。
 // ============================================================
-// ------------------------------------------------------------
-// 画像ごとの拡大率(中心を基準に拡大)。1 = そのまま、2.5 = 2.5倍。
-// 画像に透明な余白が多くて小さく見えるときは、ここを大きくする。
-// ------------------------------------------------------------
-window.SCALE = {
-    charBlue: 1.0,
-    charGrey: 3.1,
-    titleBox: 3.0,
-    btnShutter: 2.5
-    // 例: btnFind: 1.2, sand: 1
-  };
 
-  window.ASSETS = {
-    sand:        "sand.png",        // 下の砂地(横幅いっぱい・下部 約100px分)
-    btnFind:     "btn-find.png",    // ホーム:ピンクの「Texture を探しに行く」ボタン
-    btnBox:      "btn-box.png",     // ホーム:オレンジの「Texture Box」ボタン
-    headerBlob:  "header-blob.png", // 撮影・切り抜き画面上部のピンク
-    charBlue:    "char-blue.png",   // 青いトゲトゲのキャラ
-    charGrey:    "char-grey.png",   // 灰色のキャラ(ホームのみ)
-    btnFolder:   "btn-folder.png",  // 撮影画面:左下の四角ボタン(端末フォルダ)
-    btnShutter:  "btn-shutter.png", // 撮影画面:丸いシャッターボタン
-    btnSave:     "btn-save.png",    // 切り抜き画面:「あつめる」ボタン
-    noticeFrame: "notice-frame.png",// notice/date 枠のギザギザ縁
-    iconCalendar:"icon-calendar.png",// Texture Box 画面右上のカレンダー
-    iconArchive: "icon-archive.png", // Texture Box 画面:アーカイブ(アルバム等)への入口
-    titleBox:    "title-box.png"    // Texture Box 画面左上のタイトル文字
-  };
+// 背景のパターン画像1枚ぶんの大きさ(360×693基準)
+window.BG_TILE = 24;
+
+// 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
+window.SCALE = {};
+
+window.ASSETS = {
+  // ---- 背景 ----
+  bgPattern:    "bg-pattern.png",     // 全画面にタイルで敷く薄い柄
+
+  // ---- ホーム ----
+  homeCharm:    "home-charm.png",     // 「CHARM CHARM をあつめる」ボタン(文字込みの画像)
+  homeBox:      "home-box.png",       // 「BOX みる」
+  homeStudio:   "home-studio.png",    // 「STADIO つくる」
+  homeArchive:  "home-archive.png",   // 「ARCHIVE ふりかえる」
+  iconMenu:     "icon-menu.png",      // 右上のハンバーガーメニュー
+
+  // ---- 下バナー ----
+  navHome:      "nav-home.png",       // ホームに戻る
+  navCharm:     "nav-charm.png",      // CHARM(撮影)へ
+  navMenu:      "nav-menu.png",       // その他の機能を選ぶ
+
+  // ---- CHARM 撮影・切り抜き ----
+  iconClose:    "icon-close.png",     // 左上の ×
+  blobCharm:    "blob-charm.png",     // 右上の赤い「CHARM」
+  btnLibrary:   "btn-library.png",    // 左下の青い四角(端末の画像を選ぶ)
+  btnShutter:   "btn-shutter.png",    // 赤い丸(シャッター)
+  shapeFree:    "shape-free.png",     // 形:なぞる
+  shapeCircle:  "shape-circle.png",   // 形:まる
+  shapeSquare:  "shape-square.png",   // 形:しかく
+  shapeTriangle:"shape-triangle.png", // 形:さんかく
+  shapeStar:    "shape-star.png",     // 形:ほし
+  shapeHex:     "shape-hex.png",      // 形:ろっかく
+  btnCharmBox:  "btn-charm-box.png",  // 右下の「+ charm box」
+  menuPopup:    "menu-popup.png",     // ギザギザの赤いポップアップ(box選択・メニュー共通)
+
+  // ---- 各画面の右上タイトル ----
+  blobBox:      "blob-box.png",
+  blobStudio:   "blob-studio.png",
+  blobArchive:  "blob-archive.png",
+
+  // ---- BOX / ARCHIVE ----
+  iconCalendar: "icon-calendar.png",  // BOX 画面のカレンダーボタン
+  btnAlbum:     "btn-album.png",      // ARCHIVE:アルバム
+  btnSheet:     "btn-sheet.png",      // ARCHIVE:シール
+  btnChars:     "btn-chars.png"       // ARCHIVE:キャラクター
+};

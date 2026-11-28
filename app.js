@@ -5,7 +5,7 @@
 
   const FONT = '"Zen Maru Gothic","Hiragino Sans","Noto Sans JP",sans-serif';
   const COND = '"Oswald","Arial Narrow",sans-serif';
-  const ORANGE = '#D4723F', CREAM = '#FBFAEC';
+  const ORANGE = '#D4723F', CREAM = '#FBFAEC'; // 書き出し画像(アルバム/シール)の色
   const rnd = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pad = n => String(n).padStart(2, '0');
@@ -14,45 +14,92 @@
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const byTime = (a, b) => (a.date + (a.time || '') + a.id).localeCompare(b.date + (b.time || '') + b.id);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const on = (sel, fn) => { $(sel).onclick = fn; };
 
   /* ---------- 数値だけのstyleを画面サイズ基準(--u)に変換 ---------- */
+  const boxes_ = new WeakMap(); // 各スロットの設計上の位置・大きさ(360×693基準)
   $$('[style]').forEach(el => {
+    const box = {};
     (el.getAttribute('style') || '').split(';').forEach(decl => {
       const [k, v] = decl.split(':').map(s => s && s.trim());
-      if (k && v && /^-?\d+(\.\d+)?$/.test(v)) el.style.setProperty(k, `calc(var(--u) * ${v})`);
+      if (k && v && /^-?\d+(\.\d+)?$/.test(v)) { el.style.setProperty(k, `calc(var(--u) * ${v})`); box[k] = +v; }
     });
+    if (box.width && box.height) boxes_.set(el, box);
   });
+  const setBox = (el, l, t, w, h) => {
+    el.style.left = `calc(var(--u) * ${l})`; el.style.top = `calc(var(--u) * ${t})`;
+    el.style.width = `calc(var(--u) * ${w})`; el.style.height = `calc(var(--u) * ${h})`;
+  };
 
-  /* ---------- assets フォルダの画像を読み込む(無ければ仮シェイプ) ---------- */
-  $$('[data-asset]').forEach(el => {
-    const file = (window.ASSETS || {})[el.dataset.asset];
-    if (!file) return;
-    // assets/ フォルダ → 無ければ index.html と同じ階層 の順に探す
+  /* ---------- assets の画像を読み込む(無ければ仮シェイプ) ---------- */
+  // 透明でない部分の範囲を調べる(縮小して高速に)
+  function opaqueBounds(im) {
+    try {
+      const nw = im.naturalWidth, nh = im.naturalHeight, k = Math.min(1, 400 / Math.max(nw, nh));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(nw * k)); c.height = Math.max(1, Math.round(nh * k));
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(im, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
+        if (d[(y * c.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return null;
+      const px = Math.ceil(1 / k);
+      x0 = Math.max(0, Math.floor(x0 / k) - px); y0 = Math.max(0, Math.floor(y0 / k) - px);
+      x1 = Math.min(nw, Math.ceil((x1 + 1) / k) + px); y1 = Math.min(nh, Math.ceil((y1 + 1) / k) + px);
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, nw, nh };
+    } catch (e) { return null; } // file:// などで読み取れないときはトリミングしない
+  }
+  // スロット(枠)の中に、画像の見える部分だけを隙間なく収める
+  function fitSlot(el, im) {
+    const b = opaqueBounds(im), box = boxes_.get(el);
+    if (!b || !box || b.w < 2 || b.h < 2) return;
+    const a = b.w / b.h;
+    let w = box.width, h = w / a;
+    if (h > box.height) { h = box.height; w = h * a; }
+    setBox(el, box.left + (box.width - w) / 2, box.top + (box.height - h) / 2, w, h);
+    el.style.backgroundSize = `${b.nw / b.w * 100}% ${b.nh / b.h * 100}%`;
+    el.style.backgroundPosition = `${b.nw > b.w ? b.x / (b.nw - b.w) * 100 : 0}% ${b.nh > b.h ? b.y / (b.nh - b.h) * 100 : 0}%`;
+  }
+  const findImage = (file, ok) => {
     const candidates = ['assets/' + file, file];
     const tryLoad = i => {
       if (i >= candidates.length) return;
-      const url = candidates[i];
       const img = new Image();
-      img.onload = () => {
-        const z = (window.SCALE || {})[el.dataset.asset];
-        if (z && z !== 1) el.style.scale = z; // 中心を基準に拡大
-        el.classList.add('hasimg');
-        el.style.setProperty('--img', `url("${url}")`);
-        el.style.backgroundImage = `url("${url}")`;
-      };
+      img.onload = () => ok(img, candidates[i]);
       img.onerror = () => tryLoad(i + 1);
-      img.src = url;
+      img.src = candidates[i];
     };
     tryLoad(0);
+  };
+  $$('[data-asset]').forEach(el => {
+    const file = (window.ASSETS || {})[el.dataset.asset];
+    if (!file) return;
+    findImage(file, (img, url) => {
+      if (el.classList.contains('slot')) fitSlot(el, img);
+      const z = (window.SCALE || {})[el.dataset.asset];
+      if (z && z !== 1) el.style.scale = z; // 中心を基準に拡大
+      el.classList.add('hasimg');
+      el.style.backgroundImage = `url("${url}")`;
+    });
   });
+  // 背景パターン
+  if ((window.ASSETS || {}).bgPattern) findImage(window.ASSETS.bgPattern, (img, url) => {
+    const r = document.documentElement.style;
+    r.setProperty('--bgp', `url("${url}")`);
+    r.setProperty('--bgs', `calc(var(--u) * ${window.BG_TILE || 24})`);
+  });
+  // ほしアイコンの形
+  { const n = 12, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 5.6 : 8.6; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
 
-  /* ---------- IndexedDB (items=素材 / chars=キャラクター) ---------- */
+  /* ---------- IndexedDB (items=charm / chars=キャラ / boxes=box) ---------- */
   const dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('texturebox', 2);
+    const r = indexedDB.open('texturebox', 3);
     r.onupgradeneeded = () => {
       const db = r.result;
-      if (!db.objectStoreNames.contains('items')) db.createObjectStore('items', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('chars')) db.createObjectStore('chars', { keyPath: 'id' });
+      ['items', 'chars'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); });
+      if (!db.objectStoreNames.contains('boxes')) db.createObjectStore('boxes', { keyPath: 'id' }).put({ id: 'main', name: 'メイン', created: 0 });
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -70,38 +117,93 @@
   const put = (s, o) => tx(s, 'readwrite', st => st.put(o));
   const del = (s, id) => tx(s, 'readwrite', st => st.delete(id));
 
+  /* ---------- box ---------- */
+  let boxes = [];
+  let curBox = (() => { try { return localStorage.getItem('tb_box') || 'main'; } catch (e) { return 'main'; } })();
+  const saveCur = () => { try { localStorage.setItem('tb_box', curBox); } catch (e) { /* 保存できなくてもOK */ } };
+  async function loadBoxes() {
+    boxes = (await getAll('boxes')).sort((a, b) => (a.created || 0) - (b.created || 0));
+    if (!boxes.length) { const m = { id: 'main', name: 'メイン', created: 0 }; await put('boxes', m); boxes = [m]; }
+    if (!boxes.some(b => b.id === curBox)) curBox = 'main';
+    return boxes;
+  }
+  const boxLabel = id => (boxes.find(b => b.id === id) || { name: 'メイン' }).name;
+  const inBox = (it, id) => id === 'all' || (it.box || 'main') === id;
+  async function newBox() {
+    const name = (prompt('あたらしい box の名前') || '').trim();
+    if (!name) return null;
+    const b = { id: 'b' + Date.now().toString(36), name: name.slice(0, 16), created: Date.now() };
+    await put('boxes', b); boxes.push(b);
+    return b;
+  }
+  function renderRows(list, selId, onPick, onNew) {
+    list.innerHTML = '';
+    boxes.forEach(b => {
+      const r = document.createElement('div');
+      r.className = 'mpRow' + (b.id === selId ? ' on' : ''); r.textContent = b.name;
+      r.onclick = e => { e.stopPropagation(); onPick(b.id); };
+      list.appendChild(r);
+    });
+    const n = document.createElement('div');
+    n.className = 'mpRow'; n.textContent = '新規 box';
+    n.onclick = async e => { e.stopPropagation(); const b = await newBox(); if (b) onNew(b.id); };
+    list.appendChild(n);
+  }
+  async function fillBoxSelects() {
+    await loadBoxes();
+    ['alBox', 'shBox', 'stBox'].forEach(id => {
+      const s = $('#' + id), keep = s.value;
+      s.innerHTML = '<option value="all">すべて</option>' + boxes.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      s.value = [...s.options].some(o => o.value === keep) ? keep : (id === 'stBox' ? curBox : 'all');
+    });
+  }
+
   /* ---------- 画面遷移 ---------- */
+  const BAR = new Set(['home', 'box', 'archive', 'studio']);
+  const closePops = () => { $('#boxMenu').hidden = true; $('#boxPick').hidden = true; $('#menuSheet').hidden = true; $('#boxBtn').style.visibility = ''; };
   const show = id => {
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-    $('#detail').hidden = true;
+    $('#detail').hidden = true; closePops();
+    $('#bar').hidden = !BAR.has(id);
+    $('#navHome').classList.toggle('on', id === 'home');
+    $('#navCharm').classList.toggle('on', id === 'shoot' || id === 'crop');
+    $('#navMenu').classList.toggle('on', ['box', 'archive', 'studio'].includes(id));
     if (id === 'box') renderBox();
     if (id === 'calendar') renderCalendar();
-    if (id === 'album') initRange('al');
-    if (id === 'sheet') initRange('sh');
+    if (id === 'album') { initRange('al'); fillBoxSelects(); }
+    if (id === 'sheet') { initRange('sh'); fillBoxSelects(); }
+    if (id === 'studio') fillBoxSelects();
     if (id === 'chars') renderChars();
   };
-  const on = (sel, fn) => { $(sel).onclick = fn; };
-  on('#goFind', () => show('shoot'));
+  on('#goCharm', () => show('shoot'));
   on('#goBox', () => show('box'));
-  on('#shootBack', () => show('home'));
-  on('#cropBack', () => show('shoot'));
-  on('#titleBack', () => show('home'));
+  on('#goStudio', () => show('studio'));
+  on('#goArchive', () => show('archive'));
+  on('#shootClose', () => show('home'));
+  on('#shootBlob', () => show('home'));
+  on('#cropClose', () => show('shoot'));
+  on('#cropBlob', () => show('home'));
   on('#goCal', () => show('calendar'));
   on('#calBack', () => show('box'));
-  on('#goHub', () => show('hub'));
-  on('#hubBack', () => show('box'));
   on('#goAlbum', () => show('album'));
   on('#goSheet', () => show('sheet'));
   on('#goChars', () => show('chars'));
-  ['album', 'sheet', 'chars'].forEach(n => on(`#${n}Back`, () => show('hub')));
+  ['album', 'sheet', 'chars'].forEach(n => on(`#${n}Back`, () => show('archive')));
+  // 下バナー
+  on('#navHome', () => show('home'));
+  on('#navCharm', () => show('shoot'));
+  const openMenu = () => { $('#menuSheet').hidden = false; };
+  on('#navMenu', openMenu);
+  on('#hamburger', openMenu);
+  on('#msBg', () => { $('#menuSheet').hidden = true; });
+  $$('#menuPanel .mpRow').forEach(r => { r.onclick = () => show(r.dataset.go); });
 
   /* ---------- 日付 ---------- */
   $('#dateOut').textContent = fmt(ymd(new Date()));
 
   /* ---------- 撮影 / 選択 ---------- */
-  const camArea = $('#camArea');
   const openCam = () => $('#fileCam').click();
-  camArea.onclick = openCam;
+  $('#camArea').onclick = openCam;
   on('#shutter', openCam);
   on('#pickBtn', () => $('#fileLib').click());
   const onFile = e => {
@@ -113,40 +215,13 @@
   $('#fileLib').onchange = onFile;
 
   /* ---------- 形状ジェネレータ(0〜1に正規化) ---------- */
-  function randomPoly() {
-    const n = 7 + Math.floor(Math.random() * 4);
-    const rot = Math.random() * Math.PI * 2;
-    const pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = rot + (i / n) * Math.PI * 2 + (Math.random() - .5) * 0.35;
-      const r = 0.58 + Math.random() * 0.42;
-      pts.push([0.5 + Math.cos(a) * r * 0.5, 0.5 + Math.sin(a) * r * 0.5]);
-    }
-    return pts;
-  }
   const SHAPES = {
-    rand: randomPoly,
     circle: () => Array.from({ length: 64 }, (_, i) => { const a = i / 64 * Math.PI * 2; return [.5 + Math.cos(a) * .5, .5 + Math.sin(a) * .5]; }),
-    star: () => { const n = 10, p = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? .27 : .5; p.push([.5 + Math.cos(a) * r, .5 + Math.sin(a) * r]); } return p; },
-    drop: () => Array.from({ length: 64 }, (_, i) => { const t = i / 64 * Math.PI * 2; const u = Math.sin(t) * Math.sin(t / 2); return [.5 + u * .55, (1 - Math.cos(t)) / 2]; }),
-    square: () => [[0, 0], [1, 0], [1, 1], [0, 1]]
+    square: () => [[0, 0], [1, 0], [1, 1], [0, 1]],
+    triangle: () => [[.5, .02], [1, .98], [0, .98]],
+    hexagon: () => Array.from({ length: 6 }, (_, i) => { const a = i / 6 * Math.PI * 2; return [.5 + Math.cos(a) * .5, .5 + Math.sin(a) * .5]; }),
+    star: () => { const n = 12, p = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? .36 : .5; p.push([.5 + Math.cos(a) * r, .5 + Math.sin(a) * r]); } return p; }
   };
-  const iconPoly = k => `<svg viewBox="0 0 100 100"><polygon fill="currentColor" points="${SHAPES[k]().map(p => `${(p[0] * 90 + 5).toFixed(1)},${(p[1] * 90 + 5).toFixed(1)}`).join(' ')}"/></svg>`;
-  const CHIPS = [
-    ['free', '<svg viewBox="0 0 100 100"><path d="M10 70 C20 15,42 95,55 45 S85 12,90 62" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg>', 'なぞる'],
-    ['rand', iconPoly('rand'), 'ランダム'],
-    ['circle', iconPoly('circle'), 'まる'],
-    ['star', iconPoly('star'), 'ほし'],
-    ['drop', iconPoly('drop'), 'しずく'],
-    ['square', iconPoly('square'), 'しかく']
-  ];
-  const chipBox = $('#shapes');
-  CHIPS.forEach(([k, svg, label]) => {
-    const b = document.createElement('button');
-    b.dataset.k = k; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = svg;
-    b.onclick = () => setMode(k);
-    chipBox.appendChild(b);
-  });
 
   /* パスを描く(smooth=true で中点スプライン) */
   function tracePath(ctx, pts, smooth) {
@@ -171,27 +246,26 @@
   const lassoCv = $('#lasso'), hint = $('#cropHint'), fpoly = $('#fpoly');
   let g = null; // {scale, offX, offY, dw, dh}
   let fr = { x: 0, y: 0, s: 0 };
-  let mode = 'rand', rpts = randomPoly(), lasso = [], lassoDone = false, drawing = false;
+  let mode = 'square', lasso = [], lassoDone = false, drawing = false, chosenBox = 'main';
   const dpr = Math.min(2, window.devicePixelRatio || 1);
 
   function setMode(m) {
     mode = m;
-    if (m === 'rand') rpts = randomPoly();
     lasso = []; lassoDone = false; drawing = false;
-    $$('button', chipBox).forEach(b => b.classList.toggle('on', b.dataset.k === m));
+    $$('.shp').forEach(b => b.classList.toggle('on', b.dataset.k === m));
     frame.style.display = (m !== 'free' && g) ? 'block' : 'none';
     lassoCv.style.pointerEvents = m === 'free' ? 'auto' : 'none';
-    if (m !== 'free') fpoly.setAttribute('points', (m === 'rand' ? rpts : SHAPES[m]()).map(p => `${p[0] * 100},${p[1] * 100}`).join(' '));
+    if (m !== 'free') fpoly.setAttribute('points', SHAPES[m]().map(p => `${p[0] * 100},${p[1] * 100}`).join(' '));
     drawLasso();
   }
-  const curPts = () => mode === 'rand' ? rpts : SHAPES[mode]();
+  $$('.shp').forEach(b => { b.onclick = () => setMode(b.dataset.k); });
 
   function loadForCrop(file) {
     const url = URL.createObjectURL(file);
     img.onload = () => {
       show('crop');
       $('#dateOut').textContent = fmt(ymd(new Date()));
-      $('#noticeIn').value = '';
+      $('#titleIn').value = '';
       requestAnimationFrame(initCrop);
     };
     img.src = url;
@@ -206,7 +280,7 @@
     fr = { x: g.offX + (g.dw - s) / 2, y: g.offY + (g.dh - s) / 2, s };
     lassoCv.width = aw * dpr; lassoCv.height = ah * dpr;
     drawFrame();
-    setMode('rand');
+    setMode('square');
   }
   function drawFrame() {
     frame.style.left = fr.x + 'px'; frame.style.top = fr.y + 'px';
@@ -240,8 +314,8 @@
     hint.style.display = (mode === 'free' && g && !lasso.length) ? 'block' : 'none';
     if (mode !== 'free' || lasso.length < 2) return;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.lineWidth = 2.2; c.lineJoin = 'round'; c.lineCap = 'round';
-    c.strokeStyle = ORANGE; c.fillStyle = 'rgba(255,255,255,.18)';
+    c.lineWidth = 2.4; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.strokeStyle = '#fff'; c.fillStyle = 'rgba(255,255,255,.2)';
     if (lassoDone) { tracePath(c, lasso, true); c.fill(); c.stroke(); }
     else {
       c.beginPath(); lasso.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
@@ -270,20 +344,33 @@
   lassoCv.addEventListener('pointerup', endLasso);
   lassoCv.addEventListener('pointercancel', endLasso);
 
-  on('#saveBtn', async () => {
+  /* + charm box → box を選ぶポップアップ → 保存 */
+  const boxMenu = $('#boxMenu');
+  function renderBoxMenu() { renderRows($('#boxList'), chosenBox, id => { chosenBox = id; renderBoxMenu(); }, id => { chosenBox = id; renderBoxMenu(); }); }
+  on('#boxBtn', async () => {
+    if (!g) return;
+    if (mode === 'free' && !lassoDone) {
+      hint.textContent = '先に指でぐるっと囲んでね';
+      hint.style.display = 'block';
+      setTimeout(() => { hint.textContent = '指でなぞって切り抜こう'; drawLasso(); }, 1600);
+      return;
+    }
+    await loadBoxes();
+    chosenBox = curBox;
+    renderBoxMenu();
+    boxMenu.hidden = false;
+    $('#boxBtn').style.visibility = 'hidden';
+  });
+  // ポップアップの外をタップしたら閉じる
+  $('#crop').addEventListener('pointerdown', e => {
+    if (!boxMenu.hidden && !e.target.closest('#boxMenu')) { boxMenu.hidden = true; $('#boxBtn').style.visibility = ''; }
+  });
+
+  on('#boxConfirm', async () => {
     if (!g) return;
     let pts, smooth = false; // area座標のパス
-    if (mode === 'free') {
-      if (!lassoDone) {
-        hint.textContent = '先に指でぐるっと囲んでね';
-        hint.style.display = 'block';
-        setTimeout(() => { hint.textContent = '指でなぞって切り抜こう'; drawLasso(); }, 1600);
-        return;
-      }
-      pts = lasso; smooth = true;
-    } else {
-      pts = curPts().map(([x, y]) => [fr.x + x * fr.s, fr.y + y * fr.s]);
-    }
+    if (mode === 'free') { pts = lasso; smooth = true; }
+    else pts = SHAPES[mode]().map(([x, y]) => [fr.x + x * fr.s, fr.y + y * fr.s]);
     // 画像範囲との共通部分
     let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0]));
     let y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
@@ -312,19 +399,25 @@
       img: c.toDataURL('image/png'),
       orig: oc.toDataURL('image/jpeg', 0.85),
       shape: mode,
-      notice: $('#noticeIn').value.trim(),
+      box: chosenBox,
+      notice: $('#titleIn').value.trim(), // title
       date: ymd(now),
       time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
       size: 74 + Math.round(Math.random() * 42),
       rot: Math.round((Math.random() - .5) * 50)
     });
     g = null;
+    curBox = chosenBox; saveCur();
     show('box');
   });
 
-  /* ---------- Texture Box ---------- */
+  /* ---------- BOX ---------- */
   async function renderBox() {
-    const items = (await getAll('items')).sort((a, b) => byTime(b, a));
+    await loadBoxes();
+    const all = await getAll('items');
+    const items = all.filter(i => inBox(i, curBox)).sort((a, b) => byTime(b, a));
+    $('#boxName').textContent = boxLabel(curBox);
+    $('#boxCount').textContent = `${items.length} charm`;
     const pile = $('#pile');
     pile.innerHTML = '';
     $('#empty').style.display = items.length ? 'none' : 'block';
@@ -338,10 +431,17 @@
       b.onclick = () => openDetailX('item', it);
       pile.appendChild(b);
     });
-    const last = items[0];
-    $('#lNotice').textContent = last ? (last.notice || '—') : '—';
-    $('#lDate').textContent = last ? fmt(last.date) : '—';
   }
+  const pick = $('#boxPick');
+  function renderPick() {
+    renderRows($('#pickList'), curBox, id => { curBox = id; saveCur(); pick.hidden = true; renderBox(); }, id => { curBox = id; saveCur(); pick.hidden = true; renderBox(); });
+  }
+  $('#boxSel').onclick = async e => {
+    e.stopPropagation();
+    if (!pick.hidden) { pick.hidden = true; return; }
+    await loadBoxes(); renderPick(); pick.hidden = false;
+  };
+  $('#box').addEventListener('pointerdown', e => { if (!pick.hidden && !e.target.closest('#boxPick') && !e.target.closest('#boxSel')) pick.hidden = true; });
 
   /* ---------- 詳細 ---------- */
   let current = null; // {type:'item'|'char', obj}
@@ -349,8 +449,8 @@
     current = { type, obj };
     $('#dImg').src = obj.img;
     if (type === 'item') {
-      $('#dL1').textContent = 'notice:';
-      $('#dNotice').textContent = obj.notice || '(コメントなし)';
+      $('#dL1').textContent = 'title:';
+      $('#dNotice').textContent = obj.notice || '(titleなし)';
       $('#dDate').textContent = `${fmt(obj.date)}  ${obj.time || ''}`;
     } else {
       $('#dL1').textContent = 'name:';
@@ -448,7 +548,8 @@
   async function itemsInRange(p) {
     let from = $(`#${p}From`).value, to = $(`#${p}To`).value;
     if (from > to) [from, to] = [to, from];
-    const items = (await getAll('items')).filter(i => i.date >= from && i.date <= to).sort(byTime);
+    const bx = ($(`#${p}Box`) || {}).value || 'all';
+    const items = (await getAll('items')).filter(i => i.date >= from && i.date <= to && inBox(i, bx)).sort(byTime);
     return { items, from, to };
   }
   async function fontsReady() {
@@ -881,4 +982,101 @@
     btn.disabled = false; btn.textContent = 'キャラクターをさがす';
     renderChars().then(() => { $('#genChar').disabled = false; });
   });
+
+  /* =====================================================================
+     STADIO(コラージュ)
+     ===================================================================== */
+  const BGS = [['#ffffff', 'しろ'], ['#FBFAEC', 'クリーム'], ['#6BB5D3', 'あお'], ['#B03A5A', 'あか'], ['#55A14B', 'みどり'], ['#D96F3C', 'オレンジ'], ['#1b1b1b', 'くろ']];
+  const st = { pieces: [], bg: '#ffffff', sel: null };
+  const col = $('#collage');
+  BGS.forEach(([c, n]) => {
+    const b = document.createElement('button');
+    b.className = 'sw' + (c === st.bg ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', n);
+    b.onclick = () => { st.bg = c; $$('.sw').forEach(x => x.classList.toggle('on', x === b)); col.style.background = c; };
+    $('#swatches').appendChild(b);
+  });
+  col.style.background = st.bg;
+
+  const applyPiece = (el, p) => {
+    el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%'; el.style.width = p.w * 100 + '%';
+    el.style.transform = `translate(-50%,-50%) rotate(${p.r}deg)`; el.style.zIndex = p.z;
+  };
+  function renderCollage() {
+    col.innerHTML = '';
+    if (!st.pieces.length) { col.innerHTML = '<p class="collEmpty">「つくる」を押すと、集めた charm でコラージュを作ります</p>'; $('#stTools').hidden = true; return; }
+    st.pieces.forEach(p => {
+      const el = document.createElement('img');
+      el.src = p.src; el.className = 'piece' + (p.id === st.sel ? ' sel' : ''); el.dataset.id = p.id; el.draggable = false;
+      applyPiece(el, p); col.appendChild(el);
+    });
+    $('#stTools').hidden = !st.sel;
+  }
+  function selectPiece(id) {
+    st.sel = id;
+    $$('.piece', col).forEach(e => e.classList.toggle('sel', e.dataset.id === id));
+    $('#stTools').hidden = !id;
+  }
+  col.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.piece');
+    if (!el) { selectPiece(null); return; }
+    e.preventDefault();
+    const p = st.pieces.find(x => x.id === el.dataset.id);
+    selectPiece(p.id);
+    col.setPointerCapture(e.pointerId);
+    const r = col.getBoundingClientRect(); let lx = e.clientX, ly = e.clientY;
+    const mv = ev => {
+      p.x = clamp(p.x + (ev.clientX - lx) / r.width, 0, 1); p.y = clamp(p.y + (ev.clientY - ly) / r.height, 0, 1);
+      lx = ev.clientX; ly = ev.clientY; applyPiece(el, p);
+    };
+    const up = () => { col.removeEventListener('pointermove', mv); col.removeEventListener('pointerup', up); col.removeEventListener('pointercancel', up); };
+    col.addEventListener('pointermove', mv); col.addEventListener('pointerup', up); col.addEventListener('pointercancel', up);
+  });
+  const edit = fn => {
+    const p = st.pieces.find(x => x.id === st.sel); if (!p) return;
+    fn(p); applyPiece($(`.piece[data-id="${p.id}"]`, col), p);
+  };
+  on('#stBig', () => edit(p => { p.w = Math.min(1.2, p.w * 1.12); }));
+  on('#stSmall', () => edit(p => { p.w = Math.max(.06, p.w / 1.12); }));
+  on('#stRot', () => edit(p => { p.r = (p.r + 15) % 360; }));
+  on('#stFront', () => edit(p => { p.z = Math.max(...st.pieces.map(q => q.z)) + 1; }));
+  on('#stDel', () => { st.pieces = st.pieces.filter(p => p.id !== st.sel); st.sel = null; renderCollage(); });
+
+  on('#stGo', async () => {
+    const btn = $('#stGo'); btn.disabled = true;
+    const all = (await getAll('items')).filter(i => inBox(i, $('#stBox').value || 'all'));
+    if (!all.length) { st.pieces = []; st.sel = null; renderCollage(); col.innerHTML = '<p class="collEmpty">この box にはまだ charm がないよ</p>'; btn.disabled = false; return; }
+    const n = Math.min(+$('#stN').value, all.length);
+    const chosen = all.sort(() => Math.random() - .5).slice(0, n);
+    const ims = await Promise.all(chosen.map(i => loadImg(i.img)));
+    const base = n <= 5 ? .42 : n <= 8 ? .34 : n <= 12 ? .28 : .24;
+    const cols = Math.max(1, Math.round(Math.sqrt(n * 0.8))), rows = Math.ceil(n / cols);
+    const cells = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
+    cells.sort(() => Math.random() - .5);
+    st.pieces = chosen.map((it, i) => {
+      const im = ims[i], ar = im.height / im.width;
+      const w = Math.min(base * rnd(.75, 1.3), .5 / Math.max(1, ar));
+      const [c, r] = cells[i];
+      const hw = w * .5 * .85, hh = (w * ar / 1.25) * .5 * .85; // はみ出しすぎないように端から離す
+      return { id: 'p' + i + '_' + Date.now(), src: it.img, im, ar, w, x: clamp((c + .5 + rnd(-.3, .3)) / cols, hw, 1 - hw), y: clamp((r + .5 + rnd(-.3, .3)) / rows, hh, 1 - hh), r: rnd(-28, 28), z: 0 };
+    });
+    st.pieces.sort((a, b) => b.w - a.w).forEach((p, i) => { p.z = i + 1; });
+    st.sel = null; renderCollage();
+    btn.disabled = false; btn.textContent = 'つくりなおす';
+  });
+  on('#stSave', () => {
+    if (!st.pieces.length) return;
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = st.bg; x.fillRect(0, 0, W, H);
+    [...st.pieces].sort((a, b) => a.z - b.z).forEach(p => {
+      const pw = p.w * W, ph = pw * p.ar;
+      x.save(); x.translate(p.x * W, p.y * H); x.rotate(p.r * Math.PI / 180);
+      x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = 14; x.shadowOffsetY = 5;
+      x.drawImage(p.im, -pw / 2, -ph / 2, pw, ph); x.restore();
+    });
+    downloadCanvas(c, `collage_${ymd(new Date())}.png`);
+  });
+
+  show('home');
+  loadBoxes();
 })();
