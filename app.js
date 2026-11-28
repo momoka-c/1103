@@ -88,7 +88,13 @@
   if ((window.ASSETS || {}).bgPattern) findImage(window.ASSETS.bgPattern, (img, url) => {
     const r = document.documentElement.style;
     r.setProperty('--bgp', `url("${url}")`);
-    r.setProperty('--bgs', `calc(var(--u) * ${window.BG_TILE || 24})`);
+    if ((window.BG_MODE || 'cover') === 'tile') {
+      // 小さな柄を敷き詰める(縦横比は保つ)
+      r.setProperty('--bgs', `calc(var(--u) * ${window.BG_TILE || 24}) auto`);
+    } else {
+      // 画面いっぱいの1枚絵(縦横比を保ったまま、余る部分はトリミング)
+      r.setProperty('--bgs', 'cover'); r.setProperty('--bgr', 'no-repeat'); r.setProperty('--bgpos', 'center');
+    }
   });
   // ほしアイコンの形
   { const n = 12, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 5.6 : 8.6; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
