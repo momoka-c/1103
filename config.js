@@ -13,7 +13,13 @@ window.BG_MODE = "cover";
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
-window.SCALE = {};
+window.SCALE = {
+  homeCharm:1.2,
+  homeBox:1.4,
+  homeStudio: 1.3,
+  homeArchive:1.2
+
+};
 
 window.ASSETS = {
   // ---- 背景 ----
