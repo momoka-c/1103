@@ -11,7 +11,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div id="stage">
@@ -22,7 +22,7 @@
     <div class="slot deco" id="decoTop" data-asset="decoTop" style="left:187;top:-83;width:330;height:190" aria-hidden="true"></div>
     <div class="slot deco" id="decoBottom" data-asset="decoBottom" style="left:-161;top:533;width:398;height:224" aria-hidden="true"></div>
     <p id="tag">the everyday discovery &amp; creation app</p>
-    <div class="slot hamb" id="hamburger" data-asset="iconMenu" style="left:310;top:29;width:21;height:17" role="button" aria-label="メニュー">
+    <div class="slot hamb" id="hamburger" data-asset="iconMenu" style="left:310;top:31.5;width:21;height:17" role="button" aria-label="メニュー">
       <svg class="fb" viewBox="0 0 28 24"><path d="M2 4H26M2 12H26M2 20H26" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
 
@@ -42,12 +42,9 @@
 
   <!-- ② CHARM:撮影 -->
   <section class="screen" id="shoot">
-    <div class="camArea" id="camArea" style="left:19;top:46;width:325;height:551"><span>タップして撮影</span></div>
+    <div class="camArea" id="camArea" style="left:19;top:46;width:325;height:551"><video id="camVideo" playsinline muted autoplay></video><span>タップして撮影</span></div>
     <div class="slot xbtn" id="shootClose" data-asset="iconClose" style="left:36;top:60;width:26;height:26" role="button" aria-label="とじる">
       <svg class="fb" viewBox="0 0 26 26"><path d="M4 4L22 22M22 4L4 22" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-    </div>
-    <div class="slot blob v-charm sm" id="shootBlob" data-asset="blobCharm" style="left:197;top:30;width:160;height:96" role="button">
-      <span class="lab fb"><b>CHARM</b></span>
     </div>
     <div class="slot lib" id="pickBtn" data-asset="btnLibrary" style="left:31;top:614;width:64;height:64" role="button" aria-label="端末の画像を選ぶ"></div>
     <div class="slot shutter" id="shutter" data-asset="btnShutter" style="left:150;top:618;width:66;height:66" role="button" aria-label="撮影"></div>
@@ -271,7 +268,7 @@
   </div>
 
 </div>
-<script src="config.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

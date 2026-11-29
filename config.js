@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 15;
+window.ASSET_VER = 16;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -39,7 +39,7 @@ window.ASSETS = {
   // ---- CHARM 撮影・切り抜き ----
   iconClose:    "icon-close.png",     // 左上の ×
   blobCharm:    "blob-charm.png",     // 右上の赤い「CHARM」
-  btnLibrary:   "btn-library.png",    // 左下の青い四角(端末の画像を選ぶ)
+  btnLibrary:   "btn-library.png",    // カメラ画面:シャッター左の四角(アルバムのアイコン。端末の写真を選ぶ)
   btnShutter:   "btn-shutter.png",    // 赤い丸(シャッター)
   shapeFree:    "shape-free.png",     // 形:なぞる
   shapeCircle:  "shape-circle.png",   // 形:まる

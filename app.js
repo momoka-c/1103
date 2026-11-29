@@ -204,6 +204,7 @@
   const closePops = () => { $('#boxMenu').hidden = true; $('#boxPick').hidden = true; $('#menuSheet').hidden = true; $('#boxBtn').style.visibility = ''; };
   const show = id => {
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    if (id === 'shoot') startCam(); else stopCam(); // カメラは撮影画面のときだけ動かす
     $('#detail').hidden = true; closePops();
     // 下バナー(HTMLに無ければ何もしない)
     if ($('#bar')) $('#bar').hidden = !BAR.has(id);
@@ -244,9 +245,13 @@
   $('#dateOut').textContent = fmt(ymd(new Date()));
 
   /* ---------- 撮影 / 選択 ---------- */
-  const openCam = () => $('#fileCam').click();
-  $('#camArea').onclick = openCam;
-  on('#shutter', openCam);
+  // 青い枠の中にカメラの映像を出して、シャッター(または枠をタップ)で撮影する。
+  // カメラが使えないとき(許可されなかった等)は、これまでどおり端末のカメラを開く
+  $('#camArea').onclick = snap;
+  on('#shutter', snap);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopCam(); else if ($('#shoot').classList.contains('active')) startCam();
+  });
   on('#pickBtn', () => $('#fileLib').click());
   const onFile = e => {
     const f = e.target.files[0];
@@ -302,6 +307,42 @@
     drawLasso();
   }
   $$('.shp').forEach(b => { b.onclick = () => setMode(b.dataset.k); });
+
+  /* ---------- カメラのライブ映像 ---------- */
+  let camStream = null, camStarting = false;
+  function startCam() {
+    if (camStream || camStarting || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    camStarting = true;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false })
+      .then(s => {
+        camStarting = false;
+        // 許可を待っている間に別の画面へ移っていたら止める
+        if (!document.getElementById('shoot').classList.contains('active')) { s.getTracks().forEach(t => t.stop()); return; }
+        camStream = s;
+        const v = document.getElementById('camVideo');
+        v.srcObject = s; v.play().catch(() => {});
+        document.getElementById('camArea').classList.add('live');
+      })
+      .catch(() => { camStarting = false; });
+  }
+  function stopCam() {
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    const v = document.getElementById('camVideo');
+    if (v) v.srcObject = null;
+    const a = document.getElementById('camArea');
+    if (a) a.classList.remove('live');
+  }
+  function snap() {
+    const v = document.getElementById('camVideo');
+    if (!camStream || !v.videoWidth) { document.getElementById('fileCam').click(); return; }
+    // 枠に見えている範囲だけを切り出す(映像は枠いっぱいに拡大して表示している)
+    const a = document.getElementById('camArea');
+    const vw = v.videoWidth, vh = v.videoHeight, aw = a.clientWidth, ah = a.clientHeight;
+    const k = Math.max(aw / vw, ah / vh), sw = aw / k, sh = ah / k;
+    const c = document.createElement('canvas'); c.width = Math.round(sw); c.height = Math.round(sh);
+    c.getContext('2d').drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    c.toBlob(b => { if (b) { stopCam(); loadForCrop(b); } }, 'image/jpeg', 0.92);
+  }
 
   function loadForCrop(file) {
     const url = URL.createObjectURL(file);

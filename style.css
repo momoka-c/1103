@@ -17,8 +17,10 @@
 /* 背景は html に敷く(iPhone のステータスバーや下のツールバーの裏まで描かれるのは html の背景だけ) */
 html{height:100%;overflow:hidden;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:repeat;background-position:var(--bgpos)}
 /* ページ全体を画面に固定(iPhone の Safari が勝手にスクロールして上にずれないように) */
-body{position:fixed;left:0;right:0;top:0;font-synthesis:none;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:var(--font);color:var(--ink)}
-#stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-end;margin-bottom:var(--sb)}
+/* 高さは下のツールバーの裏まで(100lvh)。飾りや背景が画面の一番下まで届くように */
+body{position:fixed;left:0;right:0;top:0;font-synthesis:none;height:100lvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:var(--font);color:var(--ink)}
+/* ボタン類は見えている範囲(100dvh)の下にそろえる。はみ出した飾りはツールバーの裏まで表示 */
+#stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-start;margin-top:calc(100dvh - var(--sb) - var(--u)*693)}
 @media (display-mode: standalone){:root{--sb:env(safe-area-inset-bottom)}}
 .screen{position:absolute;inset:0;display:none}
 .screen.active{display:block;animation:in .25s ease}
@@ -78,6 +80,10 @@ input,select,textarea{font-family:inherit}
 /* ===== カメラ / 切り抜きエリア ===== */
 .camArea{background:var(--blue);border-radius:calc(var(--u)*18);overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
 .camArea>span{color:#fff;font-size:calc(var(--u)*13);opacity:.9;letter-spacing:.08em}
+/* カメラのライブ映像(青い枠の中) */
+#camVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none}
+#camArea.live #camVideo{display:block}
+#camArea.live>span{display:none}
 .xbtn svg{width:100%;height:100%;display:block}
 .lib::before{content:"";position:absolute;inset:0;background:var(--blue);border-radius:calc(var(--u)*13)}
 .shutter::before{content:"";position:absolute;inset:0;background:var(--crimson);border-radius:50%;clip-path:polygon(50% 0,92% 12%,100% 52%,88% 90%,48% 100%,10% 88%,0 48%,12% 10%)}
