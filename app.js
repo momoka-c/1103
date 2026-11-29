@@ -98,7 +98,17 @@
     }
   });
   // 枠画像(あれば、CSSの枠の代わりに使う)
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', boxBg: '--boxBg' };
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard' };
+    // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
+    const bb = (window.ASSETS || {}).boxBg;
+    if (bb) findImage(bb, (im, url) => {
+      const r = document.documentElement.style, b = opaqueBounds(im);
+      r.setProperty('--boxBg', `url("${url}")`);
+      if (b && b.w > 1 && b.h > 1) {
+        r.setProperty('--boxBgSize', `${b.nw / b.w * 100}% ${b.nh / b.h * 100}%`);
+        r.setProperty('--boxBgPos', `${b.nw > b.w ? b.x / (b.nw - b.w) * 100 : 0}% ${b.nh > b.h ? b.y / (b.nh - b.h) * 100 : 0}%`);
+      }
+    });
     Object.entries(FR).forEach(([k, v]) => { const f = (window.ASSETS || {})[k]; if (f) findImage(f, (im, url) => { document.documentElement.style.setProperty(v, `url("${url}")`); document.documentElement.classList.add('has-' + k); }); }); }
   // ほしアイコンの形
   { const n = 12, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 5.6 : 8.6; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
