@@ -370,7 +370,7 @@
     const scale = Math.min(aw / nw, ah / nh);
     g = { scale, dw: nw * scale, dh: nh * scale, offX: (aw - nw * scale) / 2, offY: (ah - nh * scale) / 2 };
     const s = Math.min(g.dw, g.dh) * 0.6;
-    fr = { x: g.offX + (g.dw - s) / 2, y: g.offY + (g.dh - s) / 2, w: s, h: s };
+    fr = { x: g.offX + (g.dw - s) / 2, y: g.offY + (g.dh - s) / 2, w: s, h: s, r: 0 };
     lassoCv.width = aw * dpr; lassoCv.height = ah * dpr;
     drawFrame();
     setMode('square');
@@ -378,6 +378,13 @@
   function drawFrame() {
     frame.style.left = fr.x + 'px'; frame.style.top = fr.y + 'px';
     frame.style.width = fr.w + 'px'; frame.style.height = fr.h + 'px';
+    frame.style.transform = `rotate(${fr.r || 0}deg)`; // 角度(枠の中心を軸に回す)
+  }
+  // 枠の中の座標(0〜1)→ 画面上の座標(回転込み)
+  function framePoint(u, v) {
+    const cx = fr.x + fr.w / 2, cy = fr.y + fr.h / 2, a = (fr.r || 0) * Math.PI / 180;
+    const lx = (u - .5) * fr.w, ly = (v - .5) * fr.h;
+    return [cx + lx * Math.cos(a) - ly * Math.sin(a), cy + lx * Math.sin(a) + ly * Math.cos(a)];
   }
   function drag(el, onMove) {
     el.addEventListener('pointerdown', e => {
@@ -389,15 +396,43 @@
       el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     });
   }
+  // 枠を動かす(枠の中心が画像の中にあるように)
   drag(frame, (dx, dy) => {
-    fr.x = clamp(fr.x + dx, g.offX, g.offX + g.dw - fr.w);
-    fr.y = clamp(fr.y + dy, g.offY, g.offY + g.dh - fr.h);
+    const cx = clamp(fr.x + fr.w / 2 + dx, g.offX, g.offX + g.dw), cy = clamp(fr.y + fr.h / 2 + dy, g.offY, g.offY + g.dh);
+    fr.x = cx - fr.w / 2; fr.y = cy - fr.h / 2;
   });
-  const growW = dx => { fr.w = clamp(fr.w + dx, 40, g.offX + g.dw - fr.x); };
-  const growH = dy => { fr.h = clamp(fr.h + dy, 40, g.offY + g.dh - fr.y); };
-  drag(handle, (dx, dy) => { growW(dx); growH(dy); });          // 右下の角:縦横を自由に
-  drag($('#handleR'), (dx, dy) => growW(dx));                    // 右の辺:横幅だけ
-  drag($('#handleB'), (dx, dy) => growH(dy));                    // 下の辺:高さだけ
+  // 大きさを変える:指の動きを枠の向き(回転)に合わせて読み替え、左上の角は動かさない
+  function resize(dx, dy, useW, useH) {
+    const a = (fr.r || 0) * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+    const lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos; // 枠の向きでの移動量
+    const maxW = Math.max(g.dw, g.dh) * 1.5;
+    const nw = useW ? clamp(fr.w + lx, 40, maxW) : fr.w, nh = useH ? clamp(fr.h + ly, 40, maxW) : fr.h;
+    const dw = nw - fr.w, dh = nh - fr.h;
+    const cx = fr.x + fr.w / 2 + (dw / 2) * cos - (dh / 2) * sin, cy = fr.y + fr.h / 2 + (dw / 2) * sin + (dh / 2) * cos;
+    fr.w = nw; fr.h = nh; fr.x = cx - nw / 2; fr.y = cy - nh / 2;
+  }
+  drag(handle, (dx, dy) => resize(dx, dy, true, true));           // 右下の角:縦横を自由に
+  drag($('#handleR'), (dx, dy) => resize(dx, dy, true, false));   // 右の辺:横幅だけ
+  drag($('#handleB'), (dx, dy) => resize(dx, dy, false, true));   // 下の辺:高さだけ
+  // 角度を変える:上の丸をつかんで回す(0°・45°・90°… の近くでは吸い付く)
+  (() => {
+    const rh = $('#handleRot');
+    rh.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); rh.setPointerCapture(e.pointerId);
+      const mv = ev => {
+        const r = area.getBoundingClientRect(), cx = r.left + fr.x + fr.w / 2, cy = r.top + fr.y + fr.h / 2;
+        let deg = Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90;
+        deg = ((deg + 540) % 360) - 180;
+        const snap = Math.round(deg / 45) * 45;
+        if (Math.abs(deg - snap) < 4) deg = snap;
+        fr.r = deg; drawFrame();
+      };
+      const up = () => { rh.removeEventListener('pointermove', mv); rh.removeEventListener('pointerup', up); rh.removeEventListener('pointercancel', up); };
+      rh.addEventListener('pointermove', mv); rh.addEventListener('pointerup', up); rh.addEventListener('pointercancel', up);
+    });
+    // ダブルタップでまっすぐに戻す
+    rh.addEventListener('dblclick', e => { e.stopPropagation(); fr.r = 0; drawFrame(); });
+  })();
 
   /* なぞり(自由な形) */
   function drawLasso() {
@@ -487,7 +522,7 @@
     chosenBox = picked[0];
     let pts, smooth = false; // area座標のパス
     if (mode === 'free') { pts = lasso; smooth = true; }
-    else pts = SHAPES[mode]().map(([x, y]) => [fr.x + x * fr.w, fr.y + y * fr.h]);
+    else pts = SHAPES[mode]().map(([x, y]) => framePoint(x, y)); // 枠の角度もそのまま反映
     // 画像範囲との共通部分
     let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0]));
     let y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
@@ -495,14 +530,28 @@
     x1 = Math.min(x1, g.offX + g.dw); y1 = Math.min(y1, g.offY + g.dh);
     const bw = x1 - x0, bh = y1 - y0;
     if (bw < 8 || bh < 8) return;
-    const f = Math.min(480 / Math.max(bw, bh), 1 / g.scale);
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(bw * f)); c.height = Math.max(1, Math.round(bh * f));
-    const ctx = c.getContext('2d');
-    ctx.setTransform(f, 0, 0, f, -x0 * f, -y0 * f);
-    tracePath(ctx, pts, smooth);
-    ctx.clip();
-    ctx.drawImage(img, g.offX, g.offY, g.dw, g.dh);
+    let c;
+    if (mode !== 'free' && fr.r) {
+      // 枠を傾けたとき:形はまっすぐのまま、写真のほうを逆に回して切り抜く
+      const f = Math.min(480 / Math.max(fr.w, fr.h), 1 / g.scale), a = fr.r * Math.PI / 180;
+      c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(fr.w * f)); c.height = Math.max(1, Math.round(fr.h * f));
+      const ctx = c.getContext('2d');
+      ctx.setTransform(f, 0, 0, f, 0, 0);
+      tracePath(ctx, SHAPES[mode]().map(([x, y]) => [x * fr.w, y * fr.h]), false);
+      ctx.clip();
+      ctx.translate(fr.w / 2, fr.h / 2); ctx.rotate(-a); ctx.translate(-(fr.x + fr.w / 2), -(fr.y + fr.h / 2));
+      ctx.drawImage(img, g.offX, g.offY, g.dw, g.dh);
+    } else {
+      const f = Math.min(480 / Math.max(bw, bh), 1 / g.scale);
+      c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bw * f)); c.height = Math.max(1, Math.round(bh * f));
+      const ctx = c.getContext('2d');
+      ctx.setTransform(f, 0, 0, f, -x0 * f, -y0 * f);
+      tracePath(ctx, pts, smooth);
+      ctx.clip();
+      ctx.drawImage(img, g.offX, g.offY, g.dw, g.dh);
+    }
 
     // 元画像(アルバム用)も保存
     const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -554,7 +603,7 @@
   // 下にスワイプで閉じる
   (() => {
     let sy = null, dy = 0;
-    card.addEventListener('pointerdown', e => { if (e.target.closest('input')) return; sy = e.clientY; dy = 0; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
+    card.addEventListener('pointerdown', e => { if (e.target.closest('input,button')) return; sy = e.clientY; dy = 0; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
     card.addEventListener('pointermove', e => {
       if (sy === null) return;
       dy = Math.max(0, e.clientY - sy);
@@ -581,6 +630,17 @@
   bcTitle.addEventListener('change', saveTitle);
   bcTitle.addEventListener('blur', saveTitle);
   bcTitle.addEventListener('keydown', e => { if (e.key === 'Enter') bcTitle.blur(); });
+  // charm を削除(確認してから。消すとマスから charm がしぼんで消える)
+  on('#bcDel', async () => {
+    if (!cardItem) return;
+    if (!confirm('この charm を削除しますか？\n(もとに戻せません)')) return;
+    const id = cardItem.id, cell = $('#gemGrid .cell.sel');
+    await del('items', id);
+    cardItem = null;
+    closeCard();
+    if (cell) { cell.classList.add('bye'); await sleep(320); }
+    renderBox();
+  });
 
   async function renderBox() {
     await loadBoxes();

@@ -23,8 +23,9 @@ body{position:fixed;left:0;right:0;top:0;font-synthesis:none;height:100lvh;overf
 #stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-start;margin-top:calc(100dvh - var(--sb) - var(--u)*693)}
 @media (display-mode: standalone){:root{--sb:env(safe-area-inset-bottom)}}
 .screen{position:absolute;inset:0;display:none}
-.screen.active{display:block;animation:in .25s ease}
-@keyframes in{from{opacity:0}to{opacity:1}}
+.screen.active{display:block;animation:in .35s ease-out}
+/* 画面の切り替え:ふわっと少し上がって出る */
+@keyframes in{from{opacity:0;translate:0 calc(var(--u)*8)}to{opacity:1;translate:0 0}}
 button{font:inherit;color:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit}
 
@@ -97,7 +98,10 @@ input,select,textarea{font-family:inherit}
 #handle{position:absolute;right:calc(var(--u)*-5);bottom:calc(var(--u)*-5);width:calc(var(--u)*10);height:calc(var(--u)*10);background:var(--crimson);border-radius:50%;border:calc(var(--u)*1.2) solid #fff;touch-action:none}
 #handleR,#handleB{position:absolute;background:var(--crimson);border:calc(var(--u)*1) solid #fff;border-radius:calc(var(--u)*3);touch-action:none}
 /* 見た目は小さくても、指でつかみやすいように当たり判定は広めに */
-#handle::before,#handleR::before,#handleB::before{content:"";position:absolute;inset:calc(var(--u)*-12)}
+/* 回転の丸:枠の上に細い線でつながっている */
+#handleRot{position:absolute;left:50%;top:calc(var(--u)*-24);width:calc(var(--u)*10);height:calc(var(--u)*10);margin-left:calc(var(--u)*-5);border-radius:50%;background:#fff;border:calc(var(--u)*1.2) solid var(--crimson);touch-action:none;cursor:grab}
+#handleRot::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:calc(var(--u)*14);background:#fff;transform:translateX(-50%)}
+#handle::before,#handleR::before,#handleB::before,#handleRot::before{content:"";position:absolute;inset:calc(var(--u)*-12)}
 #handleR{right:calc(var(--u)*-3);top:50%;width:calc(var(--u)*6);height:calc(var(--u)*18);transform:translateY(-50%)}
 #handleB{bottom:calc(var(--u)*-3);left:50%;height:calc(var(--u)*6);width:calc(var(--u)*18);transform:translateX(-50%)}
 #lasso{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none}
@@ -279,6 +283,8 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .bcImg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*6) 0}
 .bcImg img{max-width:80%;max-height:100%;object-fit:contain;pointer-events:none}
 .bcDate{text-align:right;font-size:calc(var(--u)*13);font-weight:700;letter-spacing:.14em}
+.bcDel{position:absolute;left:calc(var(--u)*20);bottom:calc(var(--u)*14);border:calc(var(--u)*1.2) solid var(--crimson);border-radius:calc(var(--u)*20);background:#fff;color:var(--crimson);font-size:calc(var(--u)*10);letter-spacing:.14em;padding:calc(var(--u)*4) calc(var(--u)*12);transition:transform .12s}
+.bcDel:active{transform:scale(.92)}
 
 /* ===== ARCHIVE(ふりかえる) ===== */
 .archScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:calc(var(--u)*40)}
@@ -327,3 +333,52 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .has-frameCarousel .carItem{border:0;padding:calc(var(--u)*12);background:var(--frCarousel) center/100% 100% no-repeat}
 .has-frameCard .acImg{border:0;background:var(--frCard) center/100% 100% no-repeat}
 .has-frameBoxCard #boxCard{border:0;background:var(--frBoxCard) center/100% 100% no-repeat}
+
+/* ===== アニメーション(紙を切り貼りしたような、ぽんっ・ゆらっとした動き) =====
+   transform を使っている要素とぶつからないよう、translate / rotate / scale を個別に動かしている */
+@keyframes paperIn{0%{opacity:0;translate:0 calc(var(--u)*22);rotate:-5deg}60%{opacity:1;translate:0 calc(var(--u)*-3);rotate:1.5deg}100%{opacity:1;translate:0 0;rotate:0deg}}
+@keyframes floaty{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 calc(var(--u)*-3);rotate:.7deg}}
+@keyframes popIn{0%{opacity:0;scale:.6}70%{opacity:1;scale:1.06}100%{opacity:1;scale:1}}
+@keyframes pop{0%{scale:1}40%{scale:1.14}100%{scale:1}}
+@keyframes slideL{from{opacity:0;translate:calc(var(--u)*-30) 0}to{opacity:1;translate:0 0}}
+@keyframes slideR{from{opacity:0;translate:calc(var(--u)*30) 0}to{opacity:1;translate:0 0}}
+@keyframes riseIn{from{opacity:0;translate:0 calc(var(--u)*14)}to{opacity:1;translate:0 0}}
+@keyframes bye{to{opacity:0;scale:.2;rotate:30deg}}
+
+/* ホーム:ボタンが1枚ずつ置かれて、そのあとゆらゆら浮かぶ */
+#home.active .blob{animation:paperIn .6s cubic-bezier(.3,1.3,.5,1) var(--d,0s) both,floaty var(--fd,5s) ease-in-out calc(var(--d,0s) + .7s) infinite}
+#goCharm{--d:.05s;--fd:5.2s}
+#goBox{--d:.13s;--fd:4.6s}
+#goStudio{--d:.21s;--fd:5.6s}
+#goArchive{--d:.29s;--fd:4.9s}
+#home.active #decoTop{animation:slideR .7s ease-out .25s both}
+#home.active #decoBottom{animation:slideL .7s ease-out .35s both}
+#home.active #tag,#home.active #hamburger{animation:riseIn .5s ease-out both}
+
+/* 各画面:右上のタイトルがぽんっと出る、戻るボタンが横から入る */
+.screen.active .slot.sm{animation:popIn .45s cubic-bezier(.3,1.4,.5,1) .1s both}
+.screen.active .backBtn{animation:slideL .4s ease-out .05s both}
+
+/* タップしたとき:ぎゅっと縮んで、ぷにっと戻る */
+.slot[role=button]{transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
+.slot[role=button]:active{transform:scale(.93)}
+#shutter:active{transform:scale(.86)}
+.btn,.chips2 button,.gPill,.chip,.boxSel,.acCard,.sw{transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
+.btn:active,.chips2 button:active,.gPill:active,.chip:active,.boxSel:active,.acCard:active,.sw:active{transform:scale(.94)}
+
+/* 撮影・切り抜き */
+#camArea.live #camVideo{animation:in .4s ease-out}
+#frame{animation:popIn .4s cubic-bezier(.3,1.4,.5,1)}
+.shp.on{animation:pop .3s ease-out}
+
+/* 一覧:下から順番にふわっと */
+.acCard{animation:riseIn .45s ease-out both}
+.acCard:nth-child(2){animation-delay:.05s}.acCard:nth-child(3){animation-delay:.1s}.acCard:nth-child(4){animation-delay:.15s}
+.acCard:nth-child(5){animation-delay:.2s}.acCard:nth-child(6){animation-delay:.25s}.acCard:nth-child(n+7){animation-delay:.3s}
+.month{animation:riseIn .45s ease-out both}
+
+/* charm を削除したとき:くるっと回ってしぼむ */
+.cell.bye img{animation:bye .3s ease-in forwards}
+
+/* 「動きを減らす」設定の端末ではアニメーションを止める */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;animation-delay:0s !important;transition:none !important}}
