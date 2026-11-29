@@ -382,3 +382,8 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 
 /* 「動きを減らす」設定の端末ではアニメーションを止める */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;animation-delay:0s !important;transition:none !important}}
+
+/* ===== ARCHIVE / ふりかえる のボタン・枠を画像にする(config.js の chip / chipOn / field を共通で使う) ===== */
+.has-chip .chips2 button,.has-chip .gKinds button{border:0;border-radius:0;background:var(--chip) center/100% 100% no-repeat}
+.has-chipOn .chips2 button.on,.has-chipOn .gKinds button.on,.has-chipOn .gPill{border:0;border-radius:0;background:var(--chipOn) center/100% 100% no-repeat}
+.has-field .gf input,.has-field .gf select{border:0;border-radius:0;background:var(--field) center/100% 100% no-repeat}

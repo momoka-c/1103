@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 20;
+window.ASSET_VER = 22;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -74,6 +74,11 @@ window.ASSETS = {
   // ---- ふりかえる(アルバム画像) ----
   frameAlbum:   "frame-album.png",    // アルバム1ページ全体の枠(横長 1220×905 の比率)
  
+  // ---- ARCHIVE / ふりかえる で共通のボタン・枠(画像が無ければ今の緑の見た目) ----
+  chip:         "chip.png",           // えらんでいない時のボタン(All・charm・collage・both など)
+  chipOn:       "chip-on.png",        // えらんでいる時のボタン + 押すボタン(all・tukuru)
+  field:        "field.png",          // 入力欄の枠(from・to・box・color)
+
   // ---- BOX / ARCHIVE ----
   iconCalendar: "icon-calendar.png",  // BOX 画面のカレンダーボタン
   btnAlbum:     "btn-album.png",      // ARCHIVE:アルバム

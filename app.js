@@ -118,7 +118,8 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine' };
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine',
+      chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
     const bb = (window.ASSETS || {}).boxBg;
     if (bb) findImage(bb, (im, url) => {
@@ -837,8 +838,23 @@
     tryLoad(0);
   }));
 
+  // 大きな画像をいきなり小さく描くとガタガタになるので、半分ずつ縮めてから描く(ロゴなどをきれいに)
+  function drawHQ(ctx, im, sx, sy, sw, sh, dx, dy, dw, dh) {
+    let src = im, x0 = sx, y0 = sy, w = sw, h = sh;
+    while (w / 2 >= dw && h / 2 >= dh) {
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w / 2)); c.height = Math.max(1, Math.round(h / 2));
+      const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+      cx.drawImage(src, x0, y0, w, h, 0, 0, c.width, c.height);
+      src = c; x0 = 0; y0 = 0; w = c.width; h = c.height;
+    }
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, x0, y0, w, h, dx, dy, dw, dh);
+  }
+  const drawFit = (ctx, im, dx, dy, dw, dh) => drawHQ(ctx, im, 0, 0, im.width, im.height, dx, dy, dw, dh);
+
   // 1ページ=1つ(charm か 作品)
   async function drawPage(e, from, to) {
+    const TXT = ($('#alColor') || {}).value || LIME; // 文字の色(「color」で選んだ色)
     const W = 1220, H = 905;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
@@ -848,32 +864,35 @@
     const fm = await assetImg('frameAlbum');
     // 枠画像は透明な余白を切り落としてページいっぱいに描く
     const fb = fm && opaqueBounds(fm);
-    if (fm && fb && fb.w > 1 && fb.h > 1) x.drawImage(fm, fb.x, fb.y, fb.w, fb.h, 0, 0, W, H);
-    else if (fm) x.drawImage(fm, 0, 0, W, H); else { x.strokeStyle = LIME; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); }
+    if (fm && fb && fb.w > 1 && fb.h > 1) drawHQ(x, fm, fb.x, fb.y, fb.w, fb.h, 0, 0, W, H);
+    else if (fm) drawFit(x, fm, 0, 0, W, H); else { x.strokeStyle = TXT; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); }
 
     const setFont = (px, ls = 3) => { x.font = `500 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
-    x.fillStyle = LIME; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    x.fillStyle = TXT; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     setFont(26); x.fillText('Charm box Archive', 55, 76); x.fillText(rangeLabel(from, to), 55, 108);
 
     // ロゴ(右上)
     const logo = await assetImg('logoCharm');
-    if (logo) { const w = 215, h = w * logo.height / logo.width; x.drawImage(logo, W - 52 - w, 58, w, h); }
+    // 透明な余白を切り落としてから、きれいに縮めて描く
+    if (logo) { const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }; const w = 215, h = w * lb.h / lb.w; drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, W - 52 - w, 58, w, h); }
     else { setFont(52, 2); x.textAlign = 'right'; x.fillText('CHARM!', W - 52, 105); x.textAlign = 'left'; }
 
     // 左:元写真(作品のときはコラージュ)
     const photo = await loadImg(e.kind === 'work' ? e.img : (e.orig || e.img));
-    const bw = 522, bh = 698, k = Math.min(bw / photo.width, bh / photo.height);
-    x.drawImage(photo, 47, 160, photo.width * k, photo.height * k);
+    // 写真のわくの中で、たて・よこ ともに真ん中にそろえる
+    const bx0 = 47, by0 = 160, bw = 522, bh = 698, k = Math.min(bw / photo.width, bh / photo.height);
+    const pw = photo.width * k, ph = photo.height * k;
+    drawFit(x, photo, bx0 + (bw - pw) / 2, by0 + (bh - ph) / 2, pw, ph);
 
     // 右:title / charm / date
-    setFont(26); x.fillStyle = LIME;
+    setFont(26); x.fillStyle = TXT;
     x.fillText('title:', 643, 188);
     const lx = 643 + x.measureText('title:').width + 18;
     wrapText(x, e.notice || '', 1168 - lx, 3).forEach((l, i) => x.fillText(l, lx, 188 + i * 34));
     if (e.kind !== 'work') {
       const cut = await loadImg(e.img), ck = Math.min(380 / cut.width, 380 / cut.height);
       const cw = cut.width * ck, ch = cut.height * ck;
-      x.drawImage(cut, 900 - cw / 2, 520 - ch / 2, cw, ch);
+      drawFit(x, cut, 900 - cw / 2, 520 - ch / 2, cw, ch);
     }
     x.textAlign = 'right'; setFont(26); x.fillText(longDate(e.date), W - 52, 838);
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
@@ -887,15 +906,10 @@
   async function albumEntries() {
     let from = $('#alFrom').value, to = $('#alTo').value;
     if (from > to) [from, to] = [to, from];
-    const bx = $('#alBox').value || 'all', colr = $('#alColor').value;
+    const bx = $('#alBox').value || 'all';
     let list = [];
     if (alKind !== 'work') list.push(...(await getAll('items')).filter(i => i.date >= from && i.date <= to && inBox(i, bx)).map(i => ({ ...i, kind: 'charm' })));
     if (alKind !== 'charm') list.push(...(await getAll('works')).filter(w => w.date >= from && w.date <= to && workInBox(w, bx)).map(w => ({ ...w, kind: 'work' })));
-    if (colr !== 'all') {
-      const keep = [];
-      for (const e of list) { const m = await metrics(e, e.kind === 'work' ? 'works' : 'items'); if (famIdx(m) === +colr) keep.push(e); }
-      list = keep;
-    }
     return { list: list.sort(byTime), from, to };
   }
 
