@@ -302,6 +302,6 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .carArr.hasimg{clip-path:none}
 .back[data-asset],.calHead button[data-asset]{background-repeat:no-repeat;background-position:center;background-size:contain}
 .back.hasimg,.calHead button.hasimg{border:0;background-color:transparent;box-shadow:none;font-size:0}
-.has-frameCarousel .carItem{border:0;background:var(--frCarousel) center/100% 100% no-repeat}
+.has-frameCarousel .carItem{border:0;padding:calc(var(--u)*12);background:var(--frCarousel) center/100% 100% no-repeat}
 .has-frameCard .acImg{border:0;background:var(--frCard) center/100% 100% no-repeat}
 .has-frameBoxCard #boxCard{border:0;background:var(--frBoxCard) center/100% 100% no-repeat}

@@ -100,18 +100,20 @@
     }
   });
   // 枠画像(あれば、CSSの枠の代わりに使う)
-  // title の下線画像:透明な余白を切り落としてから使う
+  // 画像まわりの透明な余白を切り落とした画像の URL を返す(枠や線の画像を、要素のふちにぴったり合わせるため)
+  const trimmedUrl = (im, url) => {
+    const b = opaqueBounds(im);
+    if (!b || b.w < 2 || b.h < 2 || (b.w === b.nw && b.h === b.nh)) return url;
+    try {
+      const c = document.createElement('canvas'); c.width = b.w; c.height = b.h;
+      c.getContext('2d').drawImage(im, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
+      return c.toDataURL('image/png');
+    } catch (e) { return url; } // 切り抜けなければそのまま使う
+  };
+  // title の下線画像
   { const tl = (window.ASSETS || {}).titleLine;
     if (tl) findImage(tl, (im, url) => {
-      const b = opaqueBounds(im);
-      if (b && b.w > 1 && b.h > 1) {
-        try {
-          const c = document.createElement('canvas'); c.width = b.w; c.height = b.h;
-          c.getContext('2d').drawImage(im, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
-          url = c.toDataURL('image/png');
-        } catch (e) { /* 切り抜けなければそのまま使う */ }
-      }
-      document.documentElement.style.setProperty('--titleLine', `url("${url}")`);
+      document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
   { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard' };
@@ -125,7 +127,7 @@
         r.setProperty('--boxBgPos', `${b.nw > b.w ? b.x / (b.nw - b.w) * 100 : 0}% ${b.nh > b.h ? b.y / (b.nh - b.h) * 100 : 0}%`);
       }
     });
-    Object.entries(FR).forEach(([k, v]) => { const f = (window.ASSETS || {})[k]; if (f) findImage(f, (im, url) => { document.documentElement.style.setProperty(v, `url("${url}")`); document.documentElement.classList.add('has-' + k); }); }); }
+    Object.entries(FR).forEach(([k, v]) => { const f = (window.ASSETS || {})[k]; if (f) findImage(f, (im, url) => { document.documentElement.style.setProperty(v, `url("${trimmedUrl(im, url)}")`); document.documentElement.classList.add('has-' + k); }); }); }
   // ほしアイコンの形
   { const n = 12, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 5.6 : 8.6; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
 
@@ -717,7 +719,8 @@
     const f = (window.ASSETS || {})[name];
     if (!f) return res(null);
     const tryLoad = i => {
-      const c = ['assets/' + f, f];
+      const v = window.ASSET_VER ? '?v=' + window.ASSET_VER : '';
+      const c = ['assets/' + f + v, f + v];
       if (i >= c.length) return res(null);
       const im = new Image(); im.onload = () => res(im); im.onerror = () => tryLoad(i + 1); im.src = c[i];
     };
@@ -733,7 +736,10 @@
     const bg = await assetImg('bgPattern');
     if (bg) { const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); }
     const fm = await assetImg('frameAlbum');
-    if (fm) x.drawImage(fm, 0, 0, W, H); else { x.strokeStyle = LIME; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); }
+    // 枠画像は透明な余白を切り落としてページいっぱいに描く
+    const fb = fm && opaqueBounds(fm);
+    if (fm && fb && fb.w > 1 && fb.h > 1) x.drawImage(fm, fb.x, fb.y, fb.w, fb.h, 0, 0, W, H);
+    else if (fm) x.drawImage(fm, 0, 0, W, H); else { x.strokeStyle = LIME; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); }
 
     const setFont = (px, ls = 3) => { x.font = `500 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
     x.fillStyle = LIME; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
