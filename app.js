@@ -16,6 +16,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 要素が無くてもエラーで止まらないようにする(HTMLから消したボタンがあっても他の機能は動く)
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
+  // 例: 25 October 2026(切り抜き画面の日付)
+  const todayLong = (d = new Date()) => `${d.getDate()} ${['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]} ${d.getFullYear()}`;
 
   /* ---------- 数値だけのstyleを画面サイズ基準(--u)に変換 ---------- */
   const boxes_ = new WeakMap(); // 各スロットの設計上の位置・大きさ(360×693基準)
@@ -116,7 +118,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard' };
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
     const bb = (window.ASSETS || {}).boxBg;
     if (bb) findImage(bb, (im, url) => {
@@ -249,7 +251,7 @@
   });
 
   /* ---------- 日付 ---------- */
-  $('#dateOut').textContent = fmt(ymd(new Date()));
+  $('#dateOut').textContent = todayLong();
 
   /* ---------- 撮影 / 選択 ---------- */
   // 青い枠の中にカメラの映像を出して、シャッター(または枠をタップ)で撮影する。
@@ -355,7 +357,7 @@
     const url = URL.createObjectURL(file);
     img.onload = () => {
       show('crop');
-      $('#dateOut').textContent = fmt(ymd(new Date()));
+      $('#dateOut').textContent = todayLong();
       $('#titleIn').value = '';
       requestAnimationFrame(initCrop);
     };

@@ -10,7 +10,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <div id="stage">
@@ -59,7 +59,7 @@
       <div id="frame">
         <svg id="fsvg" viewBox="0 0 100 100" preserveAspectRatio="none">
           <polygon id="fpoly"/>
-          <path class="br" d="M0 22V0H22M78 0H100V22M100 78V100H78M22 100H0V78"/>
+          <path class="br" d="M0 14V0H14M86 0H100V14M100 86V100H86M14 100H0V86"/>
         </svg>
         <i id="handleR"></i><i id="handleB"></i>
         <i id="handle"></i>
@@ -69,23 +69,20 @@
     <div class="slot xbtn" id="cropClose" data-asset="iconClose" style="left:36;top:60;width:26;height:26" role="button" aria-label="もどる">
       <svg class="fb" viewBox="0 0 26 26"><path d="M4 4L22 22M22 4L4 22" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
-    <div class="slot blob v-charm sm" id="cropBlob" data-asset="blobCharm" style="left:197;top:30;width:160;height:96" role="button">
-      <span class="lab fb"><b>CHARM</b></span>
-    </div>
 
     <!-- 形 -->
-    <div class="slot shp" data-k="free" data-asset="shapeFree" style="left:21;top:495;width:45;height:45" role="button" aria-label="なぞる">
-      <svg class="fb" viewBox="0 0 24 24"><path d="M3 18C6 6 9 22 12 12S18 5 21 8" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/></svg></div>
-    <div class="slot shp" data-k="circle" data-asset="shapeCircle" style="left:76;top:495;width:45;height:45" role="button" aria-label="まる">
-      <svg class="fb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#1b1b1b"/></svg></div>
-    <div class="slot shp" data-k="square" data-asset="shapeSquare" style="left:131;top:495;width:45;height:45" role="button" aria-label="しかく">
-      <svg class="fb" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" fill="#1b1b1b"/></svg></div>
-    <div class="slot shp" data-k="triangle" data-asset="shapeTriangle" style="left:186;top:495;width:45;height:45" role="button" aria-label="さんかく">
-      <svg class="fb" viewBox="0 0 24 24"><path d="M12 4L20.5 19H3.5Z" fill="#1b1b1b"/></svg></div>
-    <div class="slot shp" data-k="star" data-asset="shapeStar" style="left:241;top:495;width:45;height:45" role="button" aria-label="ほし">
-      <svg class="fb" viewBox="0 0 24 24"><path id="starIcon" d="" fill="#1b1b1b"/></svg></div>
-    <div class="slot shp" data-k="hexagon" data-asset="shapeHex" style="left:296;top:495;width:45;height:45" role="button" aria-label="ろっかく">
-      <svg class="fb" viewBox="0 0 24 24"><path d="M12 4L19 8V16L12 20L5 16V8Z" fill="#1b1b1b"/></svg></div>
+    <div class="slot shp" data-k="free" style="left:21;top:495;width:45;height:45" role="button" aria-label="なぞる">
+      <svg class="fb" viewBox="0 0 24 24"><path d="M3 18C6 6 9 22 12 12S18 5 21 8" fill="none" stroke="#B03A5A" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div class="slot shp" data-k="circle" style="left:76;top:495;width:45;height:45" role="button" aria-label="まる">
+      <svg class="fb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#B03A5A"/></svg></div>
+    <div class="slot shp" data-k="square" style="left:131;top:495;width:45;height:45" role="button" aria-label="しかく">
+      <svg class="fb" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" fill="#B03A5A"/></svg></div>
+    <div class="slot shp" data-k="triangle" style="left:186;top:495;width:45;height:45" role="button" aria-label="さんかく">
+      <svg class="fb" viewBox="0 0 24 24"><path d="M12 4L20.5 19H3.5Z" fill="#B03A5A"/></svg></div>
+    <div class="slot shp" data-k="star" style="left:241;top:495;width:45;height:45" role="button" aria-label="ほし">
+      <svg class="fb" viewBox="0 0 24 24"><path id="starIcon" d="" fill="#B03A5A"/></svg></div>
+    <div class="slot shp" data-k="hexagon" style="left:296;top:495;width:45;height:45" role="button" aria-label="ろっかく">
+      <svg class="fb" viewBox="0 0 24 24"><path d="M12 4L19 8V16L12 20L5 16V8Z" fill="#B03A5A"/></svg></div>
 
     <!-- title -->
     <div class="titleRow" style="left:31;top:572;width:299;height:34"><span class="tl">title:</span><input id="titleIn" maxlength="40" autocomplete="off"></div>
@@ -243,7 +240,7 @@
   <!-- その他の機能(メニュー) -->
   <div id="menuSheet" hidden>
     <div class="msBg" id="msBg"></div>
-    <div class="slot blob jag menuPop" id="menuPanel" data-asset="menuBg" style="left:136;top:330;width:214;height:300">
+    <div class="slot blob jag menuPop" id="menuPanel" data-asset="menuBg" style="left:136;top:386;width:214;height:244">
       <div class="mpList big">
         <div class="mpRow" data-go="shoot">CHARM <small>あつめる</small></div>
         <div class="mpRow" data-go="box">BOX <small>みる</small></div>
@@ -251,8 +248,6 @@
         <div class="mpRow" data-go="archive">ARCHIVE <small>ふりかえる</small></div>
         <div class="mpRow" data-go="calendar">CALENDAR <small>日付で見る</small></div>
         <div class="mpRow" data-go="sheet">STICKER <small>シールをつくる</small></div>
-        <div class="mpRow" data-go="chars">FINDS <small>キャラクター</small></div>
-        <div class="mpRow" data-go="home">HOME</div>
       </div>
     </div>
   </div>
@@ -268,7 +263,7 @@
   </div>
 
 </div>
-<script src="config.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="config.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

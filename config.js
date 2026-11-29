@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 17;
+window.ASSET_VER = 18;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -41,12 +41,8 @@ window.ASSETS = {
   blobCharm:    "blob-charm.png",     // 右上の赤い「CHARM」
   btnLibrary:   "btn-library.png",    // カメラ画面:シャッター左の四角(アルバムのアイコン。端末の写真を選ぶ)
   btnShutter:   "btn-shutter.png",    // 赤い丸(シャッター)
-  shapeFree:    "shape-free.png",     // 形:なぞる
-  shapeCircle:  "shape-circle.png",   // 形:まる
-  shapeSquare:  "shape-square.png",   // 形:しかく
-  shapeTriangle:"shape-triangle.png", // 形:さんかく
-  shapeStar:    "shape-star.png",     // 形:ほし
-  shapeHex:     "shape-hex.png",      // 形:ろっかく
+  shapeFrame:   "shape-frame.png",    // 切り抜き画面:形ボタン(なぞる・まる・しかく…)の枠。中の形はピンクで自動表示
+  cropTitleLine:"crop-title-line.png",// 切り抜き画面:「title」の下の線
   btnCharmBox:  "btn-charm-box.png",  // 右下の「+ charm box」
   menuPopup:    "menu-popup.png",     // ギザギザの赤いポップアップ(box選択・メニュー共通)
   menuBg:       "menu-bg.png",        // ハンバーガーを押したときに出るメニューの背景

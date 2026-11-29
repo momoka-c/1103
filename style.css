@@ -93,27 +93,34 @@ input,select,textarea{font-family:inherit}
 #frame{position:absolute;display:none;box-shadow:0 0 0 999px rgba(255,255,255,.22);touch-action:none}
 #fsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #fpoly{fill:rgba(255,255,255,.16);stroke:#fff;stroke-width:1.4;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
-#fsvg .br{fill:none;stroke:var(--ink);stroke-width:3.2;vector-effect:non-scaling-stroke;stroke-linecap:square}
-#handle{position:absolute;right:calc(var(--u)*-9);bottom:calc(var(--u)*-9);width:calc(var(--u)*22);height:calc(var(--u)*22);background:var(--crimson);border-radius:50%;border:calc(var(--u)*2) solid #fff;touch-action:none}
-#handleR,#handleB{position:absolute;background:var(--crimson);border:calc(var(--u)*2) solid #fff;border-radius:calc(var(--u)*6);touch-action:none}
-#handleR{right:calc(var(--u)*-6);top:50%;width:calc(var(--u)*12);height:calc(var(--u)*30);transform:translateY(-50%)}
-#handleB{bottom:calc(var(--u)*-6);left:50%;height:calc(var(--u)*12);width:calc(var(--u)*30);transform:translateX(-50%)}
+#fsvg .br{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linecap:square}
+#handle{position:absolute;right:calc(var(--u)*-5);bottom:calc(var(--u)*-5);width:calc(var(--u)*10);height:calc(var(--u)*10);background:var(--crimson);border-radius:50%;border:calc(var(--u)*1.2) solid #fff;touch-action:none}
+#handleR,#handleB{position:absolute;background:var(--crimson);border:calc(var(--u)*1) solid #fff;border-radius:calc(var(--u)*3);touch-action:none}
+/* 見た目は小さくても、指でつかみやすいように当たり判定は広めに */
+#handle::before,#handleR::before,#handleB::before{content:"";position:absolute;inset:calc(var(--u)*-12)}
+#handleR{right:calc(var(--u)*-3);top:50%;width:calc(var(--u)*6);height:calc(var(--u)*18);transform:translateY(-50%)}
+#handleB{bottom:calc(var(--u)*-3);left:50%;height:calc(var(--u)*6);width:calc(var(--u)*18);transform:translateX(-50%)}
 #lasso{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none}
 #cropHint{position:absolute !important;left:0;right:0;bottom:calc(var(--u)*10);text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.4);display:none}
 
 /* 形ボタン */
-.shp{border:calc(var(--u)*2.2) solid var(--ink);border-radius:calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3)/calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3) calc(var(--u)*5);background:#fff;padding:calc(var(--u)*5)}
+.shp{border:calc(var(--u)*2.2) solid var(--crimson);border-radius:calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3)/calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3) calc(var(--u)*5);background:#fff;padding:calc(var(--u)*5)}
 .shp svg{width:100%;height:100%;display:block}
 .shp.on{box-shadow:0 0 0 calc(var(--u)*3) rgba(176,58,90,.9)}
+/* 形ボタンの枠を画像にする(config.js の shapeFrame) */
+.has-shapeFrame .shp{border:0;border-radius:0;background:var(--shpFrame) center/100% 100% no-repeat;padding:calc(var(--u)*8)}
+.has-shapeFrame .shp.on{box-shadow:none;background:var(--shpFrame) center/100% 100% no-repeat,rgba(176,58,90,.14)}
 .shp.hasimg.on{box-shadow:none;filter:drop-shadow(0 0 calc(var(--u)*3) var(--crimson)) drop-shadow(0 0 calc(var(--u)*1) var(--crimson))}
 
 /* title */
 .titleRow{border-bottom:calc(var(--u)*2) solid var(--ink)}
+/* title の下線を画像にする(config.js の cropTitleLine) */
+.has-cropTitleLine .titleRow{border-bottom:0;background:var(--cropTitleLine) left bottom/100% auto no-repeat}
 .titleRow{display:flex;align-items:center;gap:calc(var(--u)*6)}
 .titleRow .tl{flex:none;font-size:calc(var(--u)*14);font-weight:700;letter-spacing:.1em;color:var(--ink)}
 .titleRow input{flex:1;min-width:0;height:100%;border:0;background:transparent;outline:0;font-size:calc(var(--u)*14);font-weight:700;letter-spacing:.1em;color:var(--ink)}
 .titleRow input::placeholder{font-size:calc(var(--u)*10);color:#444;font-weight:700}
-.dateOut{font-size:calc(var(--u)*10);letter-spacing:.12em;color:#555}
+.dateOut{font-size:calc(var(--u)*10);letter-spacing:.12em;color:var(--lime);font-weight:700}
 
 /* ポップアップ(赤いギザギザ) */
 .menuPop{z-index:12;flex-direction:column;align-items:stretch;justify-content:space-between;padding:calc(var(--u)*18) calc(var(--u)*14) calc(var(--u)*10)}
