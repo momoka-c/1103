@@ -11,7 +11,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div id="stage">
@@ -19,8 +19,8 @@
   <!-- ① ホーム -->
   <section class="screen active" id="home">
     <!-- 上下の飾り(config.js の decoTop / decoBottom。画像が無ければ何も出ない) -->
-    <div class="slot deco" data-asset="decoTop" style="left:184;top:-20;width:200;height:110" aria-hidden="true"></div>
-    <div class="slot deco" data-asset="decoBottom" style="left:-30;top:530;width:240;height:190" aria-hidden="true"></div>
+    <div class="slot deco" id="decoTop" data-asset="decoTop" style="left:187;top:-83;width:330;height:190" aria-hidden="true"></div>
+    <div class="slot deco" id="decoBottom" data-asset="decoBottom" style="left:-161;top:533;width:398;height:224" aria-hidden="true"></div>
     <p id="tag">the everyday discovery &amp; creation app</p>
     <div class="slot hamb" id="hamburger" data-asset="iconMenu" style="left:310;top:29;width:21;height:17" role="button" aria-label="メニュー">
       <svg class="fb" viewBox="0 0 28 24"><path d="M2 4H26M2 12H26M2 20H26" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -271,7 +271,7 @@
   </div>
 
 </div>
-<script src="config.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
