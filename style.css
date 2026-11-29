@@ -63,7 +63,8 @@ input,select,textarea{font-family:inherit}
 .jag{--fill:var(--crimson);--poly:polygon(2% 3%,18% 0%,35% 4%,52% 1%,70% 4%,88% 0%,100% 6%,98% 30%,100% 55%,97% 80%,100% 97%,80% 100%,60% 96%,40% 100%,20% 97%,0% 100%,3% 70%,0% 45%,3% 20%)}
 
 /* ===== ホーム ===== */
-#tag{position:absolute;left:calc(var(--u)*76);top:calc(var(--u)*40);font-size:calc(var(--u)*8.5);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.deco{pointer-events:none;z-index:0}
+#tag{position:absolute;left:0;right:0;text-align:center;text-indent:.04em;top:calc(var(--u)*32);font-size:calc(var(--u)*8.5);font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .hamb svg{width:100%;height:100%;display:block}
 
 /* ===== 下バナー ===== */

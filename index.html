@@ -11,28 +11,31 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div id="stage">
 
   <!-- ① ホーム -->
   <section class="screen active" id="home">
+    <!-- 上下の飾り(config.js の decoTop / decoBottom。画像が無ければ何も出ない) -->
+    <div class="slot deco" data-asset="decoTop" style="left:184;top:-20;width:200;height:110" aria-hidden="true"></div>
+    <div class="slot deco" data-asset="decoBottom" style="left:-30;top:530;width:240;height:190" aria-hidden="true"></div>
     <p id="tag">the everyday discovery &amp; creation app</p>
-    <div class="slot hamb" id="hamburger" data-asset="iconMenu" style="left:316;top:37;width:22;height:18" role="button" aria-label="メニュー">
+    <div class="slot hamb" id="hamburger" data-asset="iconMenu" style="left:310;top:29;width:21;height:17" role="button" aria-label="メニュー">
       <svg class="fb" viewBox="0 0 28 24"><path d="M2 4H26M2 12H26M2 20H26" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
 
-    <div class="slot blob v-charm" id="goCharm" data-asset="homeCharm" style="left:-47;top:69;width:385;height:217" role="button">
+    <div class="slot blob v-charm" id="goCharm" data-asset="homeCharm" style="left:-21;top:70;width:364;height:199" role="button">
       <span class="lab fb"><b>CHARM</b><small>CHARM をあつめる</small></span>
     </div>
-    <div class="slot blob v-box" id="goBox" data-asset="homeBox" style="left:-50;top:304;width:212;height:226" role="button">
+    <div class="slot blob v-box" id="goBox" data-asset="homeBox" style="left:-75;top:262;width:235;height:243" role="button">
       <span class="lab fb"><b>BOX</b><small>みる</small></span>
     </div>
-    <div class="slot blob v-studio" id="goStudio" data-asset="homeStudio" style="left:165;top:305;width:232;height:166" role="button">
+    <div class="slot blob v-studio" id="goStudio" data-asset="homeStudio" style="left:146;top:263;width:254;height:152" role="button">
       <span class="lab fb"><b>STADIO</b><small>つくる</small></span>
     </div>
-    <div class="slot blob v-archive" id="goArchive" data-asset="homeArchive" style="left:87;top:480;width:294;height:202" role="button">
+    <div class="slot blob v-archive" id="goArchive" data-asset="homeArchive" style="left:110;top:433;width:299;height:179" role="button">
       <span class="lab fb"><b>ARCHIVE</b><small>ふりかえる</small></span>
     </div>
   </section>
@@ -268,7 +271,7 @@
   </div>
 
 </div>
-<script src="config.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
