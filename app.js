@@ -3,8 +3,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  const FONT = '"Zen Maru Gothic","Hiragino Sans","Noto Sans JP",sans-serif';
-  const COND = '"Oswald","Arial Narrow",sans-serif';
+  const FONT = '"ZKG EN","Zen Kaku Gothic New","Hiragino Sans",sans-serif'; // 英数字=Bold / 日本語=Medium
+  const COND = FONT;
   const ORANGE = '#D4723F', CREAM = '#FBFAEC'; // 書き出し画像(アルバム/シール)の色
   const rnd = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -658,7 +658,7 @@
   async function fontsReady() {
     try {
       await Promise.race([
-        Promise.all([document.fonts.load(`400 20px "Zen Maru Gothic"`), document.fonts.load(`300 20px Oswald`), document.fonts.load(`500 20px "Zen Maru Gothic"`)]),
+        Promise.all([document.fonts.load(`500 20px "ZKG EN"`, 'Aa1'), document.fonts.load(`500 20px "Zen Kaku Gothic New"`, 'あア字')]),
         sleep(2500)
       ]);
     } catch (e) { /* フォントなしでも続行 */ }
@@ -716,7 +716,7 @@
     const fm = await assetImg('frameAlbum');
     if (fm) x.drawImage(fm, 0, 0, W, H); else { x.strokeStyle = LIME; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); }
 
-    const setFont = (px, ls = 3) => { x.font = `700 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
+    const setFont = (px, ls = 3) => { x.font = `500 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
     x.fillStyle = LIME; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     setFont(26); x.fillText('Charm box Archive', 55, 76); x.fillText(rangeLabel(from, to), 55, 108);
 
@@ -1271,7 +1271,6 @@
     [...st.pieces].sort((a, b) => a.z - b.z).forEach(p => {
       const pw = p.w * W, ph = pw * p.ar;
       x.save(); x.translate(p.x * W, p.y * H); x.rotate(p.r * Math.PI / 180);
-      x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = 14; x.shadowOffsetY = 5;
       x.drawImage(p.im, -pw / 2, -ph / 2, pw, ph); x.restore();
     });
     return c;

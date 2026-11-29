@@ -1,4 +1,7 @@
+/* フォント:英数字は Zen Kaku Gothic New Bold、日本語は Zen Kaku Gothic New Medium */
+@font-face{font-family:"ZKG EN";font-style:normal;font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/s/zenkakugothicnew/v19/gNMVW2drQpDw0GjzrVNFf_valaDBcznOqodNWWPYTUtP2d4.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
+  --font:"ZKG EN","Zen Kaku Gothic New",-apple-system,"Hiragino Sans",sans-serif;
   --w: min(100vw, calc(100dvh * 360 / 693));
   --u: calc(var(--w) / 360);
   --crimson:#B03A5A; --line:#B03A5A; --blue:#6BB5D3; --ink:#1b1b1b;
@@ -7,15 +10,16 @@
   --bgs:calc(var(--u) * 24) auto; --bgr:repeat; --bgpos:0 0;
   --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+*{font-synthesis:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 /* 背景は html に敷く(iPhone のステータスバーや下のツールバーの裏まで描かれるのは html の背景だけ) */
 html{height:100%;min-height:100lvh;overflow:hidden;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:repeat;background-position:var(--bgpos)}
-body{height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:"Zen Maru Gothic",-apple-system,"Hiragino Sans",sans-serif;color:var(--ink)}
+body{font-synthesis:none;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:var(--font);color:var(--ink)}
 #stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-end;margin-bottom:env(safe-area-inset-bottom)}
 .screen{position:absolute;inset:0;display:none}
 .screen.active{display:block;animation:in .25s ease}
 @keyframes in{from{opacity:0}to{opacity:1}}
 button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
 
 /* ===== 画像スロット共通 ===== */
 .slot,.camArea,.pill,.titleRow,.dateOut,.count,.shapes,.hTitle{position:absolute}
@@ -32,10 +36,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .blob::before{background:var(--fill)}
 .blob::after{background:var(--noise);mix-blend-mode:multiply;opacity:.22}
 .lab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*5);line-height:1;text-align:center;color:#fff}
-.lab b{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;font-size:calc(var(--u)*30);letter-spacing:.03em}
+.lab b{font-family:var(--font);font-weight:400;font-size:calc(var(--u)*30);letter-spacing:.03em}
 .lab small{font-size:calc(var(--u)*9);font-weight:500;letter-spacing:.14em}
 .lab.row{flex-direction:row;gap:calc(var(--u)*9);font-size:calc(var(--u)*13)}
-.lab.row b{font-family:"Zen Maru Gothic",sans-serif;font-size:calc(var(--u)*13);font-weight:500;letter-spacing:.14em}
+.lab.row b{font-family:var(--font);font-size:calc(var(--u)*13);font-weight:500;letter-spacing:.14em}
 .plus{position:relative;display:inline-block;width:calc(var(--u)*18);height:calc(var(--u)*18)}
 .plus::before,.plus::after{content:"";position:absolute;background:currentColor;left:50%;top:50%;transform:translate(-50%,-50%)}
 .plus::before{width:100%;height:calc(var(--u)*1.4)}.plus::after{height:100%;width:calc(var(--u)*1.4)}
@@ -106,7 +110,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mpRow{text-align:center;font-size:calc(var(--u)*12);letter-spacing:.16em;color:#f6d4de;padding:calc(var(--u)*7) 0;cursor:pointer}
 .mpRow small{font-size:calc(var(--u)*8.5);letter-spacing:.1em;margin-left:calc(var(--u)*4);opacity:.85}
 .mpRow.on{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:calc(var(--u)*5)}
-.mpList.big .mpRow{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-size:calc(var(--u)*14);padding:calc(var(--u)*8) 0}
+.mpList.big .mpRow{font-family:var(--font);font-size:calc(var(--u)*14);padding:calc(var(--u)*8) 0}
 .mpRow.chk{display:flex;align-items:center;gap:calc(var(--u)*14);text-align:left;letter-spacing:.12em;color:#fff;padding:calc(var(--u)*6) calc(var(--u)*6)}
 .mpRow.chk.on{font-weight:500;text-decoration:none}
 .cb{flex:none;position:relative;width:calc(var(--u)*15);height:calc(var(--u)*15);border:calc(var(--u)*2) solid #fff;box-sizing:border-box}
@@ -122,7 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .boxArea{align-items:stretch;justify-content:stretch;flex-direction:column;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:none}
 .boxArea::-webkit-scrollbar{display:none}
 .pile{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;align-content:flex-end;padding:calc(var(--u)*8) calc(var(--u)*6) calc(var(--u)*16)}
-.tex{flex:none;border:0;background:transparent;padding:0;cursor:pointer;margin:calc(var(--u)*-6) calc(var(--u)*-3);filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.2));animation:drop .5s cubic-bezier(.3,1.4,.5,1) both}
+.tex{flex:none;border:0;background:transparent;padding:0;cursor:pointer;margin:calc(var(--u)*-6) calc(var(--u)*-3);animation:drop .5s cubic-bezier(.3,1.4,.5,1) both}
 .tex img{width:100%;height:100%;display:block;pointer-events:none;object-fit:contain}
 @keyframes drop{from{opacity:0;transform:translateY(calc(var(--u)*-60)) rotate(var(--r,0deg))}to{opacity:1;transform:rotate(var(--r,0deg))}}
 .empty{position:absolute;left:0;right:0;top:calc(var(--u)*190);text-align:center;font-size:calc(var(--u)*12);line-height:1.9;color:#fff;letter-spacing:.08em;pointer-events:none}
@@ -130,10 +134,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill i{font-style:normal;font-size:calc(var(--u)*12)}
 .calBtn svg{width:100%;height:100%;display:block}
 .count{font-size:calc(var(--u)*10);letter-spacing:.1em;color:#555;display:flex;align-items:center}
-.hTitle{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;font-size:calc(var(--u)*20);color:var(--crimson);letter-spacing:.06em}
+.hTitle{font-family:var(--font);font-weight:400;font-size:calc(var(--u)*20);color:var(--crimson);letter-spacing:.06em}
 
 /* ===== カレンダー ===== */
-#calendar{color:#111;font-family:-apple-system,"Hiragino Sans","Zen Maru Gothic",sans-serif}
+#calendar{color:#111;font-family:var(--font)}
 .calHead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*16) calc(var(--u)*14);font-size:calc(var(--u)*12);font-weight:600}
 .calHead button{width:calc(var(--u)*38);height:calc(var(--u)*38);border-radius:50%;border:1px solid #eee;background:#fff;font-size:calc(var(--u)*24);line-height:1;padding-bottom:calc(var(--u)*3);box-shadow:0 1px 4px rgba(0,0,0,.06)}
 .calHead .spacer{width:calc(var(--u)*38)}
@@ -150,9 +154,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #detail{position:fixed;inset:0;background:rgba(255,255,255,.93);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:40}
 #detail[hidden]{display:none}
 .dCard{width:calc(var(--u)*300);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*14);animation:in .25s ease}
-#dImg{width:calc(var(--u)*240);height:calc(var(--u)*240);object-fit:contain;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*6) rgba(0,0,0,.2))}
+#dImg{width:calc(var(--u)*240);height:calc(var(--u)*240);object-fit:contain}
 .dRow{display:flex;gap:calc(var(--u)*10);width:100%;font-size:calc(var(--u)*14);line-height:1.5}
-.dRow label{width:calc(var(--u)*56);flex:none;font-family:"Oswald",sans-serif;font-weight:300}
+.dRow label{width:calc(var(--u)*56);flex:none;font-family:var(--font);font-weight:300}
 .dRow p{color:var(--crimson);white-space:pre-wrap;flex:1}
 .dBtns{display:flex;gap:calc(var(--u)*12);margin-top:calc(var(--u)*6);flex-wrap:wrap;justify-content:center}
 .dBtns button{border:calc(var(--u)*1.5) solid var(--crimson);background:#fff;color:var(--crimson);border-radius:calc(var(--u)*20);padding:calc(var(--u)*8) calc(var(--u)*20);font-size:calc(var(--u)*13)}
@@ -161,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ===== サブ画面(アルバム/シール/キャラ/STADIO) ===== */
 .pHead{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*64);display:flex;align-items:center;gap:calc(var(--u)*12);padding:0 calc(var(--u)*16);z-index:2}
 .pHead .back{width:calc(var(--u)*36);height:calc(var(--u)*36);border-radius:50%;border:calc(var(--u)*1.5) solid var(--crimson);background:#fff;color:var(--crimson);font-size:calc(var(--u)*24);line-height:1;padding-bottom:calc(var(--u)*3)}
-.pHead h2{font-family:"Dela Gothic One","Oswald",sans-serif;font-weight:400;font-size:calc(var(--u)*20);color:var(--crimson)}
+.pHead h2{font-family:var(--font);font-weight:400;font-size:calc(var(--u)*20);color:var(--crimson)}
 .pBody{position:absolute;top:calc(var(--u)*64);bottom:0;left:0;right:0;overflow-y:auto;padding:calc(var(--u)*4) calc(var(--u)*16) calc(var(--u)*48);scrollbar-width:none;display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 .pBody.below{top:calc(var(--u)*92);bottom:calc(var(--u)*64);padding-bottom:calc(var(--u)*24)}
 .pBody::-webkit-scrollbar{display:none}
@@ -182,17 +186,17 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .out{display:flex;flex-direction:column;gap:calc(var(--u)*14)}
 .outCard{display:flex;flex-direction:column;gap:calc(var(--u)*6);align-items:flex-end}
 .outCard canvas,.out>canvas{width:100%;height:auto;display:block;border:1px solid rgba(176,58,90,.35);background:#fff}
-.sub{font-family:"Oswald",sans-serif;font-weight:300;font-size:calc(var(--u)*18);margin-top:calc(var(--u)*8)}
+.sub{font-family:var(--font);font-weight:300;font-size:calc(var(--u)*18);margin-top:calc(var(--u)*8)}
 .sub span{font-size:calc(var(--u)*12);opacity:.7}
 
 /* ===== キャラクター ===== */
 .card{border:calc(var(--u)*1.5) solid var(--crimson);border-radius:calc(var(--u)*14) calc(var(--u)*6) calc(var(--u)*14) calc(var(--u)*6);padding:calc(var(--u)*12) calc(var(--u)*14);font-size:calc(var(--u)*12);line-height:1.7;background:rgba(255,255,255,.8)}
-.card h4{font-family:"Oswald",sans-serif;font-weight:300;font-size:calc(var(--u)*14);margin-bottom:calc(var(--u)*4)}
+.card h4{font-family:var(--font);font-weight:300;font-size:calc(var(--u)*14);margin-bottom:calc(var(--u)*4)}
 .chips{display:flex;gap:calc(var(--u)*6);flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:calc(var(--u)*5);border:1px solid rgba(176,58,90,.6);border-radius:calc(var(--u)*14);padding:calc(var(--u)*2) calc(var(--u)*9);font-size:calc(var(--u)*11);color:var(--crimson)}
 .chip i{width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;display:inline-block}
 .charCard{position:relative;border:calc(var(--u)*1.5) solid #bbb;background:#fff;padding:calc(var(--u)*34) calc(var(--u)*16) calc(var(--u)*16);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*8);animation:in .35s ease}
-.charCard img{width:68%;height:auto;max-height:calc(var(--u)*240);object-fit:contain;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*5) rgba(0,0,0,.18))}
+.charCard img{width:68%;height:auto;max-height:calc(var(--u)*240);object-fit:contain}
 .charCard .cname{font-size:calc(var(--u)*18);color:var(--crimson);font-weight:500}
 .charCard .finds{position:absolute;left:calc(var(--u)*12);top:calc(var(--u)*10);width:calc(var(--u)*92);height:calc(var(--u)*34);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*15);color:var(--crimson)}
 .finds svg{position:absolute;inset:calc(var(--u)*-6);width:calc(100% + var(--u)*12);height:calc(100% + var(--u)*12);overflow:visible}
@@ -210,7 +214,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .btnRow .btn{flex:1}
 .collage{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;border:calc(var(--u)*1.5) solid rgba(0,0,0,.12);border-radius:calc(var(--u)*6);background:#fff;touch-action:none;flex:none}
 .collEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 calc(var(--u)*30);font-size:calc(var(--u)*12);line-height:1.8;color:#777}
-.piece{position:absolute;display:block;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:grab;filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*4) rgba(0,0,0,.2))}
+.piece{position:absolute;display:block;user-select:none;-webkit-user-drag:none;touch-action:none;cursor:grab}
 .piece.sel{outline:calc(var(--u)*1.5) dashed var(--crimson);outline-offset:calc(var(--u)*3)}
 .tools{display:flex;gap:calc(var(--u)*6);flex-wrap:wrap}
 
@@ -226,7 +230,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .cell{position:relative;aspect-ratio:1;min-width:0;min-height:0;overflow:hidden;background:transparent;box-shadow:0 0 0 calc(var(--u)*2) var(--lime)}
 .cell::before{content:"";position:absolute;inset:0;background:var(--noise);opacity:.06;pointer-events:none}
 .cell.has{cursor:pointer;animation:gemIn .45s cubic-bezier(.3,1.4,.5,1) both}
-.cell img{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*7);width:calc(100% - var(--u)*14);height:calc(100% - var(--u)*14);object-fit:contain;pointer-events:none;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1.5) rgba(0,0,0,.18))}
+.cell img{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*7);width:calc(100% - var(--u)*14);height:calc(100% - var(--u)*14);object-fit:contain;pointer-events:none}
 .cell.sel{box-shadow:0 0 0 calc(var(--u)*2) var(--lime),inset 0 0 0 calc(var(--u)*6) var(--lime)}
 @keyframes gemIn{from{opacity:0;transform:translateY(calc(var(--u)*-40)) scale(.8)}to{opacity:1;transform:none}}
 #box .empty{color:#9a9a4a;top:calc(var(--u)*270);z-index:2}
@@ -238,7 +242,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .bcTitle input{flex:1;min-width:0;border:0;border-bottom:1px dashed rgba(0,0,0,.25);background:transparent;font:inherit;letter-spacing:inherit;color:inherit;padding:0 0 calc(var(--u)*2);outline:none;border-radius:0}
 .bcTitle input:focus{border-bottom:1px solid var(--crimson)}
 .bcImg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*6) 0}
-.bcImg img{max-width:80%;max-height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*5) rgba(0,0,0,.18))}
+.bcImg img{max-width:80%;max-height:100%;object-fit:contain;pointer-events:none}
 .bcDate{text-align:right;font-size:calc(var(--u)*13);font-weight:700;letter-spacing:.14em}
 
 /* ===== ARCHIVE(ふりかえる) ===== */

@@ -7,7 +7,9 @@
 <meta name="theme-color" content="#FCFBFC">
 <title>CHARM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Oswald:wght@300;400&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -102,9 +104,6 @@
   <!-- ④ BOX(みる) -->
   <section class="screen" id="box">
     <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:14;top:14;width:34;height:34" role="button" aria-label="もどる"><span class="fb">‹</span></button>
-    <div class="slot blob v-box sm" id="boxBlob" data-asset="blobBox" style="left:197;top:10;width:160;height:86">
-      <span class="lab fb"><b>BOX</b></span>
-    </div>
     <button class="boxSel" id="boxSel" style="left:27;top:86;width:100;height:22"><i class="slot tri" data-asset="boxTri" style="left:0;top:2;width:24;height:17"></i><span id="boxName">main</span></button>
     <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:132;top:82;width:36;height:28" role="button" aria-label="カレンダー">
       <svg class="fb" viewBox="0 0 48 44"><rect x="7" y="9" width="34" height="28" rx="8" fill="none" stroke="#B03A5A" stroke-width="2.4"/><path d="M16 5V12M32 5V12M7 19H41" stroke="#B03A5A" stroke-width="2.4" stroke-linecap="round"/></svg>
