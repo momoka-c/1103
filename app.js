@@ -239,7 +239,14 @@
   on('#navMenu', openMenu);
   on('#hamburger', openMenu);
   on('#msBg', () => { $('#menuSheet').hidden = true; });
-  $$('#menuPanel .mpRow').forEach(r => { r.onclick = () => show(r.dataset.go); });
+  // 項目をタップ → ぷるっと揺れてから画面を切り替える
+  $$('#menuPanel .mpRow').forEach(r => {
+    r.onclick = () => {
+      if (r.classList.contains('tap')) return;
+      r.classList.add('tap');
+      setTimeout(() => { r.classList.remove('tap'); show(r.dataset.go); }, 280);
+    };
+  });
 
   /* ---------- 日付 ---------- */
   $('#dateOut').textContent = fmt(ymd(new Date()));

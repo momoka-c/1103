@@ -127,7 +127,7 @@ input,select,textarea{font-family:inherit}
 /* box 選択:文字を少し下げる・box が多いときはスクロール */
 #boxPick{padding-top:calc(var(--u)*22);padding-bottom:calc(var(--u)*40)}
 #boxPick .mpList{min-height:0;justify-content:center}
-.mpList.big .mpRow{font-family:var(--font);font-size:calc(var(--u)*14);padding:calc(var(--u)*8) 0}
+.mpList.big .mpRow{font-family:var(--font);font-size:calc(var(--u)*14);padding:calc(var(--u)*6) 0}
 .mpRow.chk{display:flex;align-items:center;gap:calc(var(--u)*14);text-align:left;letter-spacing:.12em;color:#fff;padding:calc(var(--u)*6) calc(var(--u)*6)}
 .mpRow.chk.on{font-weight:500;text-decoration:none}
 .cb{flex:none;position:relative;width:calc(var(--u)*15);height:calc(var(--u)*15);border:calc(var(--u)*2) solid #fff;box-sizing:border-box}
@@ -137,6 +137,13 @@ input,select,textarea{font-family:inherit}
 .menuPop.up{padding-bottom:calc(var(--u)*16)}
 #menuSheet{position:absolute;inset:0;z-index:30}
 #menuSheet[hidden]{display:none}
+/* メニュー:紙がぽんと置かれるように、少し回りながら出てくる */
+#menuSheet:not([hidden]) #menuPanel{animation:menuIn .42s cubic-bezier(.3,1.3,.5,1) both;transform-origin:85% 0%}
+@keyframes menuIn{0%{opacity:0;transform:scale(.55) rotate(-10deg)}60%{opacity:1;transform:scale(1.04) rotate(3deg)}82%{transform:scale(.99) rotate(-1deg)}100%{opacity:1;transform:none}}
+#menuSheet:not([hidden]) .msBg{animation:in .25s ease both}
+/* 項目をタップ:ぎゅっと縮んで、ぷるっと揺れる */
+.mpRow.tap{animation:rowTap .3s ease-out both}
+@keyframes rowTap{0%{transform:none}30%{transform:scale(.88) rotate(-4deg)}65%{transform:scale(1.08) rotate(3deg)}100%{transform:none}}
 .msBg{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(2px)}
 
 /* ===== BOX ===== */

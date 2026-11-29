@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#FCFBFC">
 <title>CHARM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <div id="stage">
@@ -46,7 +45,7 @@
     <div class="slot xbtn" id="shootClose" data-asset="iconClose" style="left:36;top:60;width:26;height:26" role="button" aria-label="とじる">
       <svg class="fb" viewBox="0 0 26 26"><path d="M4 4L22 22M22 4L4 22" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
-    <div class="slot lib" id="pickBtn" data-asset="btnLibrary" style="left:31;top:614;width:64;height:64" role="button" aria-label="端末の画像を選ぶ"></div>
+    <div class="slot lib" id="pickBtn" data-asset="btnLibrary" style="left:37;top:620;width:52;height:52" role="button" aria-label="端末の画像を選ぶ"></div>
     <div class="slot shutter" id="shutter" data-asset="btnShutter" style="left:150;top:618;width:66;height:66" role="button" aria-label="撮影"></div>
     <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileLib" accept="image/*" hidden>
@@ -244,8 +243,9 @@
   <!-- その他の機能(メニュー) -->
   <div id="menuSheet" hidden>
     <div class="msBg" id="msBg"></div>
-    <div class="slot blob jag menuPop" id="menuPanel" data-asset="menuPopup" style="left:136;top:402;width:214;height:228">
+    <div class="slot blob jag menuPop" id="menuPanel" data-asset="menuBg" style="left:136;top:330;width:214;height:300">
       <div class="mpList big">
+        <div class="mpRow" data-go="shoot">CHARM <small>あつめる</small></div>
         <div class="mpRow" data-go="box">BOX <small>みる</small></div>
         <div class="mpRow" data-go="studio">STADIO <small>つくる</small></div>
         <div class="mpRow" data-go="archive">ARCHIVE <small>ふりかえる</small></div>
@@ -268,7 +268,7 @@
   </div>
 
 </div>
-<script src="config.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
