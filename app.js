@@ -96,6 +96,7 @@
       const sp = document.getElementById('splash');
       if (!sp || sp.classList.contains('out')) return;
       sp.classList.add('out');
+      document.documentElement.classList.remove('booting'); // ここでホームのボタンが入ってくる動きを始める
       setTimeout(() => sp.remove(), 600);
     };
     Promise.all([Promise.all(assetLoads), sleep(800)]).then(hideSplash);

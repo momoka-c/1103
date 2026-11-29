@@ -427,4 +427,6 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .spDots i:nth-child(2){background:var(--crimson);animation-delay:.15s}
 .spDots i:nth-child(3){background:#D2D44A;animation-delay:.3s}
 @keyframes spDot{0%,60%,100%{translate:0 0;opacity:.5}30%{translate:0 -9px;opacity:1}}
+/* 待機画面が出ているあいだは、ホームの登場アニメーションを止めておく(消えたあとに見えるように) */
+.booting #home .blob,.booting #home .deco,.booting #home #tag,.booting #home #hamburger{animation:none !important;opacity:0}
 
