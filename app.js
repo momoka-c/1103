@@ -890,6 +890,7 @@
     const TXT = ($('#alColor') || {}).value || LIME; // 文字の色(「color」で選んだ色)
     const W = 1220, H = 905, S = 2; // 2倍の解像度で描く(ほぞんした画像もくっきり)
     const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+    c._txt = TXT; // 画面に出すときの枠も同じ色にする
     const x = c.getContext('2d'); x.scale(S, S);
     // 背景は白・枠はなし
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
@@ -956,7 +957,9 @@
         cv._blob = await canvasBlob(cv);
         alPages.push({ blob: cv._blob, name });
         const wrap = document.createElement('div'); wrap.className = 'outCard';
-        wrap.appendChild(previewCanvas(cv, out.clientWidth || 330));
+        const pv = previewCanvas(cv, out.clientWidth || 330);
+        pv.style.borderColor = cv._txt; // 枠は文字と同じ色
+        wrap.appendChild(pv);
         const sv = document.createElement('button'); sv.className = 'gSave'; sv.textContent = 'このページをほぞん';
         sv.onclick = () => downloadCanvas(cv, name);
         wrap.appendChild(sv);
