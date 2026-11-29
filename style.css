@@ -2,7 +2,8 @@
 @font-face{font-family:"ZKG EN";font-style:normal;font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/s/zenkakugothicnew/v19/gNMVW2drQpDw0GjzrVNFf_valaDBcznOqodNWWPYTUtP2d4.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   --font:"ZKG EN","Zen Kaku Gothic New",-apple-system,"Hiragino Sans",sans-serif;
-  --w: min(100vw, calc(100dvh * 360 / 693));
+  /* ステータスバー・下のホームバーの分を除いた高さに合わせる(上が詰まらないように) */
+  --w: min(100vw, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 360 / 693));
   --u: calc(var(--w) / 360);
   --crimson:#B03A5A; --line:#B03A5A; --blue:#6BB5D3; --ink:#1b1b1b;
   --orange:#D96F3C; --green:#55A14B; --pink:#F4C6D3; --cream:#fff;
@@ -58,7 +59,7 @@ input,select,textarea{font-family:inherit}
 .jag{--fill:var(--crimson);--poly:polygon(2% 3%,18% 0%,35% 4%,52% 1%,70% 4%,88% 0%,100% 6%,98% 30%,100% 55%,97% 80%,100% 97%,80% 100%,60% 96%,40% 100%,20% 97%,0% 100%,3% 70%,0% 45%,3% 20%)}
 
 /* ===== ホーム ===== */
-#tag{position:absolute;left:calc(var(--u)*76);top:calc(var(--u)*28);font-size:calc(var(--u)*8.5);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+#tag{position:absolute;left:calc(var(--u)*76);top:calc(var(--u)*40);font-size:calc(var(--u)*8.5);font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .hamb svg{width:100%;height:100%;display:block}
 
 /* ===== 下バナー ===== */
