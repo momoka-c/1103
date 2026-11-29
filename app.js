@@ -64,7 +64,9 @@
     el.style.backgroundPosition = `${b.nw > b.w ? b.x / (b.nw - b.w) * 100 : 0}% ${b.nh > b.h ? b.y / (b.nh - b.h) * 100 : 0}%`;
   }
   const findImage = (file, ok) => {
-    const candidates = ['assets/' + file, file];
+    // ?v= を付けて、画像を差し替えたときに iPhone が古い画像を使い続けないようにする(config.js の ASSET_VER)
+    const v = window.ASSET_VER ? '?v=' + window.ASSET_VER : '';
+    const candidates = ['assets/' + file + v, file + v];
     const tryLoad = i => {
       if (i >= candidates.length) return;
       const img = new Image();
@@ -546,7 +548,7 @@
       if (it) {
         c.classList.add('has');
         c.innerHTML = `<img src="${it.img}" alt="">`;
-        c.firstChild.style.animationDelay = Math.min(i * 0.04, 0.6) + 's';
+        c.firstChild.style.animationDelay = Math.min(i * 0.02, 0.25) + 's';
         c.onclick = () => openCard(it, c);
       }
       grid.appendChild(c);

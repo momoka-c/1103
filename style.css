@@ -235,7 +235,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .cell::before{content:"";position:absolute;inset:0;background:var(--noise);opacity:.06;pointer-events:none}
 .cell.has{cursor:pointer}
 /* box を開いたとき:charm が左右に少し揺れてとどまる */
-.cell.has img{animation:gemIn 1s ease-out both;transform-origin:50% 80%}
+.cell.has img{animation:gemIn .5s ease-out both;transform-origin:50% 80%}
 .cell img{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*7);width:calc(100% - var(--u)*14);height:calc(100% - var(--u)*14);object-fit:contain;pointer-events:none}
 .cell.sel{box-shadow:0 0 0 calc(var(--u)*2) var(--lime),inset 0 0 0 calc(var(--u)*6) var(--lime)}
 @keyframes gemIn{0%{opacity:0;transform:none}12%{opacity:1;transform:translateX(calc(var(--u)*-7)) rotate(-12deg)}32%{transform:translateX(calc(var(--u)*6)) rotate(10deg)}52%{transform:translateX(calc(var(--u)*-4)) rotate(-6deg)}72%{transform:translateX(calc(var(--u)*2)) rotate(3deg)}88%{transform:rotate(-1deg)}100%{opacity:1;transform:none}}
