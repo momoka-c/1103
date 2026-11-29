@@ -10,12 +10,12 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴは logo-charm.png) -->
 <div id="splash" role="status" aria-label="よみこみ中">
-  <div class="spLogo"><img src="logo-charm.png?v=28" alt="CHARM!"></div>
+  <div class="spLogo"><img src="logo-charm.png?v=29" alt="CHARM!"></div>
   <div class="spDots"><i></i><i></i><i></i></div>
 </div>
 <div id="stage">
@@ -106,7 +106,7 @@
 
   <!-- ④ BOX(みる) -->
   <section class="screen" id="box">
-    <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:10;top:16;width:110;height:56" role="button" aria-label="もどる"><span class="fb">‹</span></button>
+    <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button>
     <button class="boxSel" id="boxSel" style="left:27;top:86;width:100;height:22"><i class="slot tri" data-asset="boxTri" style="left:0;top:2;width:24;height:17"></i><span id="boxName">main</span></button>
     <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:132;top:82;width:36;height:28" role="button" aria-label="カレンダー">
       <svg class="fb" viewBox="0 0 48 44"><rect x="7" y="9" width="34" height="28" rx="8" fill="none" stroke="#B03A5A" stroke-width="2.4"/><path d="M16 5V12M32 5V12M7 19H41" stroke="#B03A5A" stroke-width="2.4" stroke-linecap="round"/></svg>
@@ -114,7 +114,7 @@
     <span class="count" id="boxCount" style="left:174;top:86;width:60;height:22"></span>
     <div class="gemBox" id="gemBox" style="left:27;top:111;width:306;height:480"><div class="gemGrid" id="gemGrid"></div></div>
     <p id="empty" class="empty">まだ charm がないよ<br>CHARM をあつめに行こう</p>
-    <div class="slot blob jag menuPop" id="boxPick" data-asset="boxPickBg" style="left:19;top:116;width:200;height:190" hidden>
+    <div class="slot blob jag menuPop" id="boxPick" data-asset="boxPickBg" style="left:14;top:112;width:256;height:243" hidden>
       <div class="mpList" id="pickList"></div>
     </div>
     <div id="boxCard" hidden>
@@ -139,7 +139,7 @@
   <!-- ⑥ ARCHIVE(ふりかえる) -->
   <section class="screen" id="archive">
     <!-- もどる・ふりかえる はスクロールしても動かない -->
-    <button class="slot backBtn" id="archBack" data-asset="iconBack" style="left:10;top:16;width:110;height:56" role="button" aria-label="もどる"><span class="fb">‹</span></button>
+    <button class="slot backBtn" id="archBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button>
     <div class="slot blob v-archive sm" id="archBlob" data-asset="blobArchive" style="left:197;top:10;width:160;height:86" role="button" aria-label="ふりかえる">
       <span class="lab fb"><b>ふりかえる</b></span>
     </div>
@@ -161,7 +161,7 @@
 
   <!-- ⑦ アルバム -->
   <section class="screen page" id="album">
-    <header class="pHead"><button class="slot backBtn" id="albumBack" data-asset="iconBack" style="left:10;top:16;width:110;height:56" role="button" aria-label="もどる"><span class="fb">‹</span></button></header>
+    <header class="pHead"><button class="slot backBtn" id="albumBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button></header>
     <div class="pBody gen">
       <div class="gGrid">
         <label class="gf"><span>from</span><input type="date" id="alFrom"></label>
@@ -182,7 +182,7 @@
 
   <!-- ⑧ シールシート -->
   <section class="screen page" id="sheet">
-    <header class="pHead"><button class="slot backBtn" id="sheetBack" data-asset="iconBack" style="left:10;top:16;width:110;height:56" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Sticker Sheet</h2></header>
+    <header class="pHead"><button class="slot backBtn" id="sheetBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Sticker Sheet</h2></header>
     <div class="pBody">
       <p class="note">期間内の charm をランダムにならべます。A4で印刷して切り取ればシールに。</p>
       <div class="range">
@@ -206,7 +206,7 @@
 
   <!-- ⑨ キャラクター -->
   <section class="screen page" id="chars">
-    <header class="pHead"><button class="slot backBtn" id="charsBack" data-asset="iconBack" style="left:10;top:16;width:110;height:56" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Finds</h2></header>
+    <header class="pHead"><button class="slot backBtn" id="charsBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Finds</h2></header>
     <div class="pBody">
       <div class="card" id="tend"></div>
       <button class="btn fill wide" id="genChar">キャラクターをさがす</button>
@@ -270,7 +270,7 @@
   </div>
 
 </div>
-<script src="config.js?v=28"></script>
-<script src="app.js?v=28"></script>
+<script src="config.js?v=29"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>

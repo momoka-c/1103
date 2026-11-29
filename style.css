@@ -423,10 +423,12 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .spLogo img{display:block;width:138.9%;margin:-42.8% 0 0 -21.5%}
 @keyframes spBounce{0%,100%{translate:0 0;scale:1 1}12%{scale:1.04 .94}40%{translate:0 -14px;scale:.98 1.03}65%{translate:0 0;scale:1.03 .97}80%{scale:1 1}}
 .spDots{display:flex;gap:10px}
-.spDots i{width:9px;height:9px;border-radius:50%;background:var(--green);animation:spDot 1.2s ease-in-out infinite}
+.spDots i{width:10px;height:10px;border-radius:50%;background:var(--green);animation:spDot 1.2s ease-in-out infinite}
 .spDots i:nth-child(2){background:var(--crimson);animation-delay:.15s}
-.spDots i:nth-child(3){background:#D2D44A;animation-delay:.3s}
-@keyframes spDot{0%,60%,100%{translate:0 0;opacity:.5}30%{translate:0 -9px;opacity:1}}
+.spDots i:nth-child(3){background:var(--orange);animation-delay:.3s}
+@keyframes spDot{0%,60%,100%{translate:0 0}30%{translate:0 -9px}}
 /* 待機画面が出ているあいだは、ホームの登場アニメーションを止めておく(消えたあとに見えるように) */
 .booting #home .blob,.booting #home .deco,.booting #home #tag,.booting #home #hamburger{animation:none !important;opacity:0}
+/* box の選択画面:文字はぜんぶ白・大きめ */
+#boxPick .mpRow{color:#fff;font-size:calc(var(--u)*15);padding:calc(var(--u)*8) 0}
 
