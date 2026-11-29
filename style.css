@@ -436,17 +436,13 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .tagMenu{position:absolute;inset:0;pointer-events:none}
 .mTag{
   /* 何番目か(--i)で、位置と傾きを少しずつずらす */
-  /* メニューボタンのすぐ左から、右下に向かって垂れ下がる */
-  --top:calc(var(--u)*(22 + var(--i)*29));
-  --right:calc(var(--u)*(60 - var(--i)*7 - var(--i)*var(--i)*0.6));
-  position:absolute;top:var(--top);right:var(--right);
-  rotate:calc(var(--i)*-3.8deg);transform-origin:100% 50%;
+  position:absolute;transform-origin:100% 50%;
   pointer-events:auto;display:flex;align-items:baseline;gap:calc(var(--u)*6);
   background:#fff;border:calc(var(--u)*1.1) solid var(--ink);border-radius:calc(var(--u)*2);
   padding:calc(var(--u)*4) calc(var(--u)*12) calc(var(--u)*3.5);
   font-family:var(--font);font-weight:700;font-size:calc(var(--u)*14);letter-spacing:.16em;line-height:1.15;color:var(--ink);
   box-shadow:calc(var(--u)*1.5) calc(var(--u)*2) 0 rgba(0,0,0,.08);
-  animation:tagDrop .5s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*.05s) both;
+  animation:tagDrop .5s cubic-bezier(.3,1.5,.5,1) both;
   transition:transform .15s ease;
 }
 .mTag:active{transform:scale(.95)}
@@ -455,7 +451,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 @keyframes tagDrop{0%{opacity:0;translate:0 calc(var(--u)*-28);rotate:0deg}100%{opacity:1;translate:0 0}}
 @keyframes tagTap{0%{transform:none}35%{transform:scale(.9) rotate(-3deg)}70%{transform:scale(1.06) rotate(2deg)}100%{transform:none}}
 /* 閉じるとき:上にすっと戻る */
-#menuSheet.closing .mTag{animation:tagUp .24s ease-in calc((5 - var(--i))*.025s) both}
+#menuSheet.closing .mTag{animation:tagUp .24s ease-in both}
 #menuSheet.closing .msBg{opacity:0;transition:opacity .24s}
 @keyframes tagUp{to{opacity:0;translate:0 calc(var(--u)*-24)}}
 /* × ボタン(ハンバーガーの場所に出る) */
@@ -464,4 +460,11 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .mClose::after{rotate:-28deg}
 /* 札の枠を画像にする(config.js の menuTag。全部の札で共通) */
 .has-menuTag .mTag{border:0;border-radius:0;box-shadow:none;background:var(--menuTag) center/100% 100% no-repeat}
-
+/* 札の位置と傾き:メニューボタンのすぐ左から、右下に向かって垂れ下がる(iPhone でも崩れないよう1枚ずつ数字で指定) */
+.mTag:nth-child(1){top:calc(var(--u)*22);right:calc(var(--u)*60.0);rotate:0deg;animation-delay:0.00s}
+.mTag:nth-child(2){top:calc(var(--u)*51);right:calc(var(--u)*52.4);rotate:-3.8deg;animation-delay:0.05s}
+.mTag:nth-child(3){top:calc(var(--u)*80);right:calc(var(--u)*43.6);rotate:-7.6deg;animation-delay:0.10s}
+.mTag:nth-child(4){top:calc(var(--u)*109);right:calc(var(--u)*33.6);rotate:-11.4deg;animation-delay:0.15s}
+.mTag:nth-child(5){top:calc(var(--u)*138);right:calc(var(--u)*22.4);rotate:-15.2deg;animation-delay:0.20s}
+.mTag:nth-child(6){top:calc(var(--u)*167);right:calc(var(--u)*10.0);rotate:-19.0deg;animation-delay:0.25s}
+.tagMenu .mTag.tap{animation-delay:0s}
