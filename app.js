@@ -14,7 +14,8 @@
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
   const byTime = (a, b) => (a.date + (a.time || '') + a.id).localeCompare(b.date + (b.time || '') + b.id);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const on = (sel, fn) => { $(sel).onclick = fn; };
+  // 要素が無くてもエラーで止まらないようにする(HTMLから消したボタンがあっても他の機能は動く)
+  const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
 
   /* ---------- 数値だけのstyleを画面サイズ基準(--u)に変換 ---------- */
   const boxes_ = new WeakMap(); // 各スロットの設計上の位置・大きさ(360×693基準)
@@ -173,10 +174,11 @@
   const show = id => {
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
     $('#detail').hidden = true; closePops();
-    $('#bar').hidden = !BAR.has(id);
-    $('#navHome').classList.toggle('on', id === 'home');
-    $('#navCharm').classList.toggle('on', id === 'shoot' || id === 'crop');
-    $('#navMenu').classList.toggle('on', ['box', 'archive', 'studio'].includes(id));
+    // 下バナー(HTMLに無ければ何もしない)
+    if ($('#bar')) $('#bar').hidden = !BAR.has(id);
+    $('#navHome')?.classList.toggle('on', id === 'home');
+    $('#navCharm')?.classList.toggle('on', id === 'shoot' || id === 'crop');
+    $('#navMenu')?.classList.toggle('on', ['box', 'archive', 'studio'].includes(id));
     if (id === 'box') renderBox();
     if (id === 'archive') renderArchive(); else stopCar();
     if (id === 'calendar') renderCalendar();
