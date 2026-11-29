@@ -310,7 +310,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .acImg{position:relative}
 .acImg img{position:absolute;left:calc(var(--u)*10);top:calc(var(--u)*10);width:calc(100% - var(--u)*20);height:calc(100% - var(--u)*20);object-fit:contain;display:block}
 .acDate{font-size:calc(var(--u)*7);font-weight:700;letter-spacing:.1em;color:var(--lime);margin-left:calc(var(--u)*4)}
-.acTitle{font-size:calc(var(--u)*8.5);font-weight:700;letter-spacing:.1em;margin-left:calc(var(--u)*4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acTitle{font-size:calc(var(--u)*10);font-weight:700;letter-spacing:.1em;margin-left:calc(var(--u)*4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== ふりかえる(アルバム生成) ===== */
 .gen{padding-top:calc(var(--u)*30);gap:calc(var(--u)*14)}
