@@ -10,7 +10,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <div id="stage">
@@ -158,20 +158,19 @@
   <section class="screen page" id="album">
     <header class="pHead"><button class="slot backBtn" id="albumBack" data-asset="iconBack" style="left:10;top:16;width:110;height:56" role="button" aria-label="もどる"><span class="fb">‹</span></button></header>
     <div class="pBody gen">
-      <div class="gRow">
+      <div class="gGrid">
         <label class="gf"><span>from</span><input type="date" id="alFrom"></label>
         <label class="gf"><span>to</span><input type="date" id="alTo"></label>
         <button class="gPill" id="alAll">all</button>
-      </div>
-      <div class="gRow">
-        <label class="gf s"><span>box</span><select id="alBox"></select></label>
-        <label class="gf s"><span>color</span>
+        <label class="gf"><span>box</span><select id="alBox"></select></label>
+        <label class="gf"><span>color</span>
           <select id="alColor"><option value="#D2D44A">きいろ</option><option value="#55A14B">みどり</option><option value="#B03A5A">あか</option><option value="#D96F3C">オレンジ</option><option value="#E79AB4">ピンク</option><option value="#4A7BC8">あお</option><option value="#8A5BB5">むらさき</option><option value="#333333">くろ</option><option value="#ffffff">しろ</option></select>
         </label>
+        <!-- 作るボタン(config.js の btnMake で画像を指定) -->
+        <button class="gMake" id="alGo">tukuru</button>
+        <div class="gKinds" id="alKinds"><button data-k="charm">charm</button><button data-k="work">collage</button><button class="on" data-k="both">both</button></div>
       </div>
-      <div class="gKinds" id="alKinds"><button data-k="charm">charm</button><button data-k="work">collage</button><button class="on" data-k="both">both</button></div>
-      <button class="gPill big" id="alGo">tukuru</button>
-      <div id="alTools" hidden><button class="btn wide" id="alSaveAll">すべてほぞん</button></div>
+      <div id="alTools" hidden><button class="gSave wide" id="alSaveAll">すべてほぞん</button></div>
       <div class="out" id="alOut"></div>
     </div>
   </section>
@@ -266,7 +265,7 @@
   </div>
 
 </div>
-<script src="config.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

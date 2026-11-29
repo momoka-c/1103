@@ -118,7 +118,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine',
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake',
       chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
     const bb = (window.ASSETS || {}).boxBg;
@@ -711,12 +711,32 @@
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
   }
-  function downloadCanvas(cv, name) {
-    cv.toBlob(b => {
-      const u = URL.createObjectURL(b);
-      downloadURL(u, name);
+  // iPhone では共有シートを開く →「画像を保存」で写真アプリに入る。使えない端末では今までどおりダウンロード
+  async function saveBlobs(files) {
+    const fs = files.map(f => new File([f.blob], f.name, { type: 'image/png' }));
+    if (navigator.canShare && navigator.share) {
+      try { if (navigator.canShare({ files: fs })) { await navigator.share({ files: fs }); return; } }
+      catch (e) { if (e && e.name === 'AbortError') return; } // キャンセルしたときは何もしない
+    }
+    for (const f of files) {
+      const u = URL.createObjectURL(f.blob);
+      downloadURL(u, f.name);
       setTimeout(() => URL.revokeObjectURL(u), 3000);
-    }, 'image/png');
+      await sleep(400);
+    }
+  }
+  const canvasBlob = cv => cv._blob ? Promise.resolve(cv._blob) : new Promise(r => cv.toBlob(r, 'image/png'));
+  function downloadCanvas(cv, name) {
+    // 画像を先に作っておけば、タップした瞬間に共有シートを開ける(iPhone はタップ直後でないと開けない)
+    if (cv._blob) return saveBlobs([{ blob: cv._blob, name }]);
+    canvasBlob(cv).then(b => saveBlobs([{ blob: b, name }]));
+  }
+  // 大きなキャンバスを、画面で見る用にきれいに縮める
+  function previewCanvas(cv, cssW) {
+    const k = Math.min(1, cssW * Math.min(3, window.devicePixelRatio || 1) / cv.width);
+    const p = document.createElement('canvas'); p.width = Math.round(cv.width * k); p.height = Math.round(cv.height * k);
+    drawHQ(p.getContext('2d'), cv, 0, 0, cv.width, cv.height, 0, 0, p.width, p.height);
+    return p;
   }
 
   /* ---------- カレンダー ---------- */
@@ -841,7 +861,8 @@
   // 大きな画像をいきなり小さく描くとガタガタになるので、半分ずつ縮めてから描く(ロゴなどをきれいに)
   function drawHQ(ctx, im, sx, sy, sw, sh, dx, dy, dw, dh) {
     let src = im, x0 = sx, y0 = sy, w = sw, h = sh;
-    while (w / 2 >= dw && h / 2 >= dh) {
+    const sc = Math.abs((ctx.getTransform && ctx.getTransform().a) || 1), tw = dw * sc, th = dh * sc; // 実際に描かれるピクセル数
+    while (w / 2 >= tw && h / 2 >= th) {
       const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w / 2)); c.height = Math.max(1, Math.round(h / 2));
       const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
       cx.drawImage(src, x0, y0, w, h, 0, 0, c.width, c.height);
@@ -855,9 +876,9 @@
   // 1ページ=1つ(charm か 作品)
   async function drawPage(e, from, to) {
     const TXT = ($('#alColor') || {}).value || LIME; // 文字の色(「color」で選んだ色)
-    const W = 1220, H = 905;
-    const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d');
+    const W = 1220, H = 905, S = 2; // 2倍の解像度で描く(ほぞんした画像もくっきり)
+    const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+    const x = c.getContext('2d'); x.scale(S, S);
     x.fillStyle = '#FCFBFC'; x.fillRect(0, 0, W, H);
     const bg = await assetImg('bgPattern');
     if (bg) { const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); }
@@ -913,6 +934,7 @@
     return { list: list.sort(byTime), from, to };
   }
 
+  let alPages = [];
   on('#alGo', async () => {
     const out = $('#alOut'), btn = $('#alGo');
     out.innerHTML = ''; $('#alTools').hidden = true;
@@ -921,12 +943,16 @@
     btn.disabled = true; btn.textContent = '...';
     try {
       await fontsReady();
+      alPages = [];
       for (let i = 0; i < list.length; i++) {
         const cv = await drawPage(list[i], from, to);
+        const name = `album_${from}_${to}_${i + 1}.png`;
+        cv._blob = await canvasBlob(cv);
+        alPages.push({ blob: cv._blob, name });
         const wrap = document.createElement('div'); wrap.className = 'outCard';
-        wrap.appendChild(cv);
-        const sv = document.createElement('button'); sv.className = 'btn small'; sv.textContent = `このページをほぞん (${i + 1})`;
-        sv.onclick = () => downloadCanvas(cv, `album_${from}_${to}_${i + 1}.png`);
+        wrap.appendChild(previewCanvas(cv, out.clientWidth || 330));
+        const sv = document.createElement('button'); sv.className = 'gSave'; sv.textContent = 'このページをほぞん';
+        sv.onclick = () => downloadCanvas(cv, name);
         wrap.appendChild(sv);
         out.appendChild(wrap);
       }
@@ -937,9 +963,7 @@
     btn.disabled = false; btn.textContent = 'tukuru';
   });
   on('#alSaveAll', async () => {
-    const { from, to } = { from: $('#alFrom').value, to: $('#alTo').value };
-    const cvs = $$('#alOut canvas');
-    for (let i = 0; i < cvs.length; i++) { downloadCanvas(cvs[i], `album_${from}_${to}_${i + 1}.png`); await sleep(500); }
+    if (alPages.length) saveBlobs(alPages); // まとめて共有シートへ(写真アプリにまとめて保存できる)
   });
 
   /* =====================================================================
