@@ -65,12 +65,12 @@
     el.style.backgroundSize = `${b.nw / b.w * 100}% ${b.nh / b.h * 100}%`;
     el.style.backgroundPosition = `${b.nw > b.w ? b.x / (b.nw - b.w) * 100 : 0}% ${b.nh > b.h ? b.y / (b.nh - b.h) * 100 : 0}%`;
   }
-  const findImage = (file, ok) => {
+  const findImage = (file, ok, fail) => {
     // ?v= を付けて、画像を差し替えたときに iPhone が古い画像を使い続けないようにする(config.js の ASSET_VER)
     const v = window.ASSET_VER ? '?v=' + window.ASSET_VER : '';
     const candidates = ['assets/' + file + v, file + v];
     const tryLoad = i => {
-      if (i >= candidates.length) return;
+      if (i >= candidates.length) { if (fail) fail(); return; }
       const img = new Image();
       img.onload = () => ok(img, candidates[i]);
       img.onerror = () => tryLoad(i + 1);
@@ -78,17 +78,28 @@
     };
     tryLoad(0);
   };
+  const assetLoads = []; // 待機画面を消すタイミングに使う
   $$('[data-asset]').forEach(el => {
     const file = (window.ASSETS || {})[el.dataset.asset];
     if (!file) return;
-    findImage(file, (img, url) => {
+    assetLoads.push(new Promise(done => findImage(file, (img, url) => {
       if (el.classList.contains('slot')) fitSlot(el, img);
       const z = (window.SCALE || {})[el.dataset.asset];
       if (z && z !== 1) el.style.scale = z; // 中心を基準に拡大
       el.classList.add('hasimg');
       el.style.backgroundImage = `url("${url}")`;
-    });
+      done();
+    }, done)));
   });
+  // 待機画面:画像がそろったら(最低0.8秒は見せる / 最大8秒で)ふわっと消す
+  { const hideSplash = () => {
+      const sp = document.getElementById('splash');
+      if (!sp || sp.classList.contains('out')) return;
+      sp.classList.add('out');
+      setTimeout(() => sp.remove(), 600);
+    };
+    Promise.all([Promise.all(assetLoads), sleep(800)]).then(hideSplash);
+    setTimeout(hideSplash, 8000); }
   // 背景パターン
   if ((window.ASSETS || {}).bgPattern) findImage(window.ASSETS.bgPattern, (img, url) => {
     const r = document.documentElement.style;
@@ -118,7 +129,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake',
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', frameAlbum: '--frAlbum',
       chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
     const bb = (window.ASSETS || {}).boxBg;

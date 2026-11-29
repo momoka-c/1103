@@ -405,7 +405,26 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 /* ほぞんボタンは日付(from・to)と同じ枠 */
 .gSave{border-radius:0}
 .has-field .gSave{border:0;background:var(--field) center/100% 100% no-repeat;color:var(--green)}
-#alTools{margin-top:calc(var(--u)*18)}
+#alTools{margin-top:calc(var(--u)*18);display:flex;justify-content:flex-end}
+#alTools[hidden]{display:none}
 /* 「all」は えらんでいない時の枠(chip)と同じ見た目 */
 .gGrid #alAll{border:calc(var(--u)*2) solid var(--green);background:#fff;color:var(--green)}
 .has-chip .gGrid #alAll{border:0;border-radius:0;background:var(--chip) center/100% 100% no-repeat}
+/* アルバムを画面に出すときだけ枠をつける(ほぞんする画像には枠なし)。config.js の frameAlbum で画像にできる */
+.gen .outCard canvas{border:calc(var(--u)*2) solid var(--green);box-sizing:border-box}
+.has-frameAlbum .gen .outCard canvas{border:0;padding:calc(var(--u)*6);background:var(--frAlbum) center/100% 100% no-repeat,#fff}
+
+/* ===== 待機画面(ロゴがぽよんと跳ねて、点が順番にはずむ) ===== */
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u,1px)*26);background:#FCFBFC;transition:opacity .5s ease,visibility .5s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash.out .spLogo{scale:1.08;transition:scale .5s ease}
+/* ロゴ画像のまわりの透明な余白を切り落として表示 */
+.spLogo{width:min(64vw,260px);aspect-ratio:1620/432;overflow:hidden;animation:spBounce 1.2s cubic-bezier(.3,1.4,.5,1) infinite;transform-origin:50% 100%}
+.spLogo img{display:block;width:138.9%;margin:-42.8% 0 0 -21.5%}
+@keyframes spBounce{0%,100%{translate:0 0;scale:1 1}12%{scale:1.04 .94}40%{translate:0 -14px;scale:.98 1.03}65%{translate:0 0;scale:1.03 .97}80%{scale:1 1}}
+.spDots{display:flex;gap:10px}
+.spDots i{width:9px;height:9px;border-radius:50%;background:var(--green);animation:spDot 1.2s ease-in-out infinite}
+.spDots i:nth-child(2){background:var(--crimson);animation-delay:.15s}
+.spDots i:nth-child(3){background:#D2D44A;animation-delay:.3s}
+@keyframes spDot{0%,60%,100%{translate:0 0;opacity:.5}30%{translate:0 -9px;opacity:1}}
+

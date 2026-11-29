@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 25;
+window.ASSET_VER = 27;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -72,6 +72,7 @@ window.ASSETS = {
   boxPickBg:    "box-pick-bg.png",    // 「▼ メイン」を押したときの box 選択画面の背景
  
   // ---- ふりかえる(アルバム画像) ----
+  frameAlbum:   "frame-album.png",    // 画面に表示するアルバムの枠(ほぞんする画像には入らない)
  
   // ---- ARCHIVE / ふりかえる で共通のボタン・枠(画像が無ければ今の緑の見た目) ----
   chip:         "chip.png",           // えらんでいない時のボタン(All・charm・collage・both・all)
