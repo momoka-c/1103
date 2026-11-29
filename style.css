@@ -8,9 +8,11 @@
   --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-html{height:100dvh;background-color:#fff;background-image:var(--bgp);background-size:var(--bgs);background-repeat:var(--bgr);background-position:var(--bgpos);overflow:hidden}
+html{height:100%;background-color:#FCFBFC;overflow:hidden}
+/* 背景は画面より上下に大きく広げて描く(iPhoneのバーの下やステータスバー周りまで届かせる) */
+body::before{content:"";position:fixed;left:0;right:0;top:-160px;bottom:-160px;z-index:-1;pointer-events:none;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:var(--bgr);background-position:var(--bgpos)}
 body{height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:"Zen Maru Gothic",-apple-system,"Hiragino Sans",sans-serif;color:var(--ink)}
-#stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-end}
+#stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-end;margin-bottom:env(safe-area-inset-bottom)}
 .screen{position:absolute;inset:0;display:none}
 .screen.active{display:block;animation:in .25s ease}
 @keyframes in{from{opacity:0}to{opacity:1}}
@@ -53,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jag{--fill:var(--crimson);--poly:polygon(2% 3%,18% 0%,35% 4%,52% 1%,70% 4%,88% 0%,100% 6%,98% 30%,100% 55%,97% 80%,100% 97%,80% 100%,60% 96%,40% 100%,20% 97%,0% 100%,3% 70%,0% 45%,3% 20%)}
 
 /* ===== ホーム ===== */
-#tag{position:absolute;left:calc(var(--u)*84);top:calc(var(--u)*32);font-size:calc(var(--u)*8.5);font-weight:700;letter-spacing:.04em;white-space:nowrap}
+#tag{position:absolute;left:calc(var(--u)*76);top:calc(var(--u)*28);font-size:calc(var(--u)*8.5);font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .hamb svg{width:100%;height:100%;display:block}
 
 /* ===== 下バナー ===== */
