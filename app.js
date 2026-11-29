@@ -119,7 +119,7 @@
     r.onupgradeneeded = () => {
       const db = r.result;
       ['items', 'chars', 'works'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); });
-      if (!db.objectStoreNames.contains('boxes')) db.createObjectStore('boxes', { keyPath: 'id' }).put({ id: 'main', name: 'メイン', created: 0 });
+      if (!db.objectStoreNames.contains('boxes')) db.createObjectStore('boxes', { keyPath: 'id' }).put({ id: 'main', name: 'main', created: 0 });
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -143,11 +143,14 @@
   const saveCur = () => { try { localStorage.setItem('tb_box', curBox); } catch (e) { /* 保存できなくてもOK */ } };
   async function loadBoxes() {
     boxes = (await getAll('boxes')).sort((a, b) => (a.created || 0) - (b.created || 0));
-    if (!boxes.length) { const m = { id: 'main', name: 'メイン', created: 0 }; await put('boxes', m); boxes = [m]; }
+    if (!boxes.length) { const m = { id: 'main', name: 'main', created: 0 }; await put('boxes', m); boxes = [m]; }
+    // 以前の名前「メイン」は「main」に直す
+    const mb = boxes.find(b => b.id === 'main' && b.name === 'メイン');
+    if (mb) { mb.name = 'main'; await put('boxes', mb); }
     if (!boxes.some(b => b.id === curBox)) curBox = 'main';
     return boxes;
   }
-  const boxLabel = id => (boxes.find(b => b.id === id) || { name: 'メイン' }).name;
+  const boxLabel = id => (boxes.find(b => b.id === id) || { name: 'main' }).name;
   const inBox = (it, id) => id === 'all' || (it.boxes || [it.box || 'main']).includes(id);
   async function newBox() {
     const name = (prompt('あたらしい box の名前') || '').trim();
@@ -165,7 +168,7 @@
       list.appendChild(r);
     });
     const n = document.createElement('div');
-    n.className = 'mpRow'; n.textContent = '新規 box';
+    n.className = 'mpRow add'; n.textContent = '新規boxの追加';
     n.onclick = async e => { e.stopPropagation(); const b = await newBox(); if (b) onNew(b.id); };
     list.appendChild(n);
   }
@@ -381,8 +384,8 @@
       list.appendChild(r);
     });
     const n = document.createElement('div');
-    n.className = 'mpRow chk';
-    n.innerHTML = '<i class="cb"></i><span>新規 boxを追加</span>';
+    n.className = 'mpRow chk add';
+    n.innerHTML = '<i class="cb"></i><span>新規boxの追加</span>';
     n.onclick = async e => { e.stopPropagation(); const b = await newBox(); if (b) { chosenBoxes.add(b.id); renderBoxMenu(); } };
     list.appendChild(n);
   }
@@ -529,7 +532,7 @@
       if (it) {
         c.classList.add('has');
         c.innerHTML = `<img src="${it.img}" alt="">`;
-        c.style.animationDelay = Math.min(i * 0.03, 0.6) + 's';
+        c.firstChild.style.animationDelay = Math.min(i * 0.04, 0.6) + 's';
         c.onclick = () => openCard(it, c);
       }
       grid.appendChild(c);
