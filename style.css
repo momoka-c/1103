@@ -2,8 +2,10 @@
 @font-face{font-family:"ZKG EN";font-style:normal;font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/s/zenkakugothicnew/v19/gNMVW2drQpDw0GjzrVNFf_valaDBcznOqodNWWPYTUtP2d4.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   --font:"ZKG EN","Zen Kaku Gothic New",-apple-system,"Hiragino Sans",sans-serif;
-  /* ステータスバー・下のホームバーの分を除いた高さに合わせる(上が詰まらないように) */
-  --w: min(100vw, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 360 / 693));
+  /* ステータスバーの分を除いた高さに合わせる(上が詰まらないように)。
+     下の余白(--sb)は、ホーム画面に追加したアプリのときだけ取る。Safari では下のツールバーが既に避けてくれるので不要 */
+  --sb: 0px;
+  --w: min(100vw, calc((100dvh - env(safe-area-inset-top) - var(--sb)) * 360 / 693));
   --u: calc(var(--w) / 360);
   --crimson:#B03A5A; --line:#B03A5A; --blue:#6BB5D3; --ink:#1b1b1b;
   --orange:#D96F3C; --green:#55A14B; --pink:#F4C6D3; --cream:#fff;
@@ -15,7 +17,8 @@
 /* 背景は html に敷く(iPhone のステータスバーや下のツールバーの裏まで描かれるのは html の背景だけ) */
 html{height:100%;min-height:100lvh;overflow:hidden;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:repeat;background-position:var(--bgpos)}
 body{font-synthesis:none;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:var(--font);color:var(--ink)}
-#stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-end;margin-bottom:env(safe-area-inset-bottom)}
+#stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-end;margin-bottom:var(--sb)}
+@media (display-mode: standalone){:root{--sb:env(safe-area-inset-bottom)}}
 .screen{position:absolute;inset:0;display:none}
 .screen.active{display:block;animation:in .25s ease}
 @keyframes in{from{opacity:0}to{opacity:1}}
