@@ -68,6 +68,8 @@ window.ASSETS = {
   // ---- BOX ----
   boxTri:       "box-tri.png",        // 「▼ main」の三角
   frameBoxCard: "frame-boxcard.png",  // タップで出る記録カードの枠
+  boxBg:        "box-bg.png",         // box(黄色い枠)の中の背景。枠いっぱいに敷く(無ければ白)
+  boxPickBg:    "box-pick-bg.png",    // 「▼ メイン」を押したときの box 選択画面の背景
  
   // ---- ふりかえる(アルバム画像) ----
   frameAlbum:   "frame-album.png",    // アルバム1ページ全体の枠(横長 1220×905 の比率)

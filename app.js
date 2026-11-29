@@ -98,7 +98,7 @@
     }
   });
   // 枠画像(あれば、CSSの枠の代わりに使う)
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard' };
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', boxBg: '--boxBg' };
     Object.entries(FR).forEach(([k, v]) => { const f = (window.ASSETS || {})[k]; if (f) findImage(f, (im, url) => { document.documentElement.style.setProperty(v, `url("${url}")`); document.documentElement.classList.add('has-' + k); }); }); }
   // ほしアイコンの形
   { const n = 12, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 5.6 : 8.6; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
@@ -459,10 +459,12 @@
     card.style.transition = 'transform .22s ease'; card.style.transform = 'translateY(105%)';
     setTimeout(() => { card.hidden = true; card.style.transition = ''; card.style.transform = ''; }, 220);
   }
+  let cardItem = null; // いまカードに出している charm
   function openCard(it, cell) {
     $$('#gemGrid .cell.sel').forEach(c => c.classList.remove('sel'));
     cell.classList.add('sel');
-    $('#bcTitle').textContent = it.notice || '';
+    cardItem = it;
+    $('#bcTitle').value = it.notice || '';
     $('#bcImg').src = it.img;
     $('#bcDate').textContent = longDate(it.date);
     card.style.transition = ''; card.style.transform = '';
@@ -471,7 +473,7 @@
   // 下にスワイプで閉じる
   (() => {
     let sy = null, dy = 0;
-    card.addEventListener('pointerdown', e => { sy = e.clientY; dy = 0; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
+    card.addEventListener('pointerdown', e => { if (e.target.closest('input')) return; sy = e.clientY; dy = 0; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
     card.addEventListener('pointermove', e => {
       if (sy === null) return;
       dy = Math.max(0, e.clientY - sy);
@@ -485,6 +487,19 @@
     };
     card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
   })();
+
+  // カードの title をその場で編集して保存
+  const bcTitle = $('#bcTitle');
+  const saveTitle = async () => {
+    if (!cardItem) return;
+    const v = bcTitle.value.trim();
+    if (v === (cardItem.notice || '')) return;
+    cardItem.notice = v;
+    await put('items', cardItem);
+  };
+  bcTitle.addEventListener('change', saveTitle);
+  bcTitle.addEventListener('blur', saveTitle);
+  bcTitle.addEventListener('keydown', e => { if (e.key === 'Enter') bcTitle.blur(); });
 
   async function renderBox() {
     await loadBoxes();
