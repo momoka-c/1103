@@ -53,9 +53,30 @@ window.ASSETS = {
   blobStudio:   "blob-studio.png",
   blobArchive:  "blob-archive.png",
 
+  logoCharm:    "logo-charm.png",     // アルバム画像の右上に入る「CHARM!」ロゴ(無ければ文字で代用)
+ 
+  // ---- 戻るボタン(BOX / ARCHIVE / STADIO / カレンダー / ふりかえる などで共通) ----
+  iconBack:     "icon-back.png",
+ 
+  // ---- ARCHIVE ----
+  arrowPrev:    "arrow-prev.png",     // カルーセルの ◀
+  arrowNext:    "arrow-next.png",     // カルーセルの ▶
+  archLine:     "arch-line.png",      // カルーセル下のうねうね線
+  frameCarousel:"frame-carousel.png", // カルーセルの黒い手描き枠(正方形)
+  frameCard:    "frame-card.png",     // 一覧カードの緑の枠(正方形)
+ 
+  // ---- BOX ----
+  boxTri:       "box-tri.png",        // 「▼ main」の三角
+  frameBoxCard: "frame-boxcard.png",  // タップで出る記録カードの枠
+ 
+  // ---- ふりかえる(アルバム画像) ----
+  frameAlbum:   "frame-album.png",    // アルバム1ページ全体の枠(横長 1220×905 の比率)
+ 
   // ---- BOX / ARCHIVE ----
   iconCalendar: "icon-calendar.png",  // BOX 画面のカレンダーボタン
   btnAlbum:     "btn-album.png",      // ARCHIVE:アルバム
   btnSheet:     "btn-sheet.png",      // ARCHIVE:シール
   btnChars:     "btn-chars.png"       // ARCHIVE:キャラクター
+
+
 };

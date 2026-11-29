@@ -96,15 +96,18 @@
       r.setProperty('--bgs', 'cover'); r.setProperty('--bgr', 'no-repeat'); r.setProperty('--bgpos', 'center');
     }
   });
+  // 枠画像(あれば、CSSの枠の代わりに使う)
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard' };
+    Object.entries(FR).forEach(([k, v]) => { const f = (window.ASSETS || {})[k]; if (f) findImage(f, (im, url) => { document.documentElement.style.setProperty(v, `url("${url}")`); document.documentElement.classList.add('has-' + k); }); }); }
   // ほしアイコンの形
   { const n = 12, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 5.6 : 8.6; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
 
   /* ---------- IndexedDB (items=charm / chars=キャラ / boxes=box) ---------- */
   const dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('texturebox', 3);
+    const r = indexedDB.open('texturebox', 4);
     r.onupgradeneeded = () => {
       const db = r.result;
-      ['items', 'chars'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); });
+      ['items', 'chars', 'works'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); });
       if (!db.objectStoreNames.contains('boxes')) db.createObjectStore('boxes', { keyPath: 'id' }).put({ id: 'main', name: 'メイン', created: 0 });
     };
     r.onsuccess = () => res(r.result);
@@ -134,7 +137,7 @@
     return boxes;
   }
   const boxLabel = id => (boxes.find(b => b.id === id) || { name: 'メイン' }).name;
-  const inBox = (it, id) => id === 'all' || (it.box || 'main') === id;
+  const inBox = (it, id) => id === 'all' || (it.boxes || [it.box || 'main']).includes(id);
   async function newBox() {
     const name = (prompt('あたらしい box の名前') || '').trim();
     if (!name) return null;
@@ -165,7 +168,7 @@
   }
 
   /* ---------- 画面遷移 ---------- */
-  const BAR = new Set(['home', 'box', 'archive', 'studio']);
+  const BAR = new Set([]); // 下バナーはどの画面にも出さない(戻したいときは 'home','box','archive','studio' を入れる)
   const closePops = () => { $('#boxMenu').hidden = true; $('#boxPick').hidden = true; $('#menuSheet').hidden = true; $('#boxBtn').style.visibility = ''; };
   const show = id => {
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -175,6 +178,7 @@
     $('#navCharm').classList.toggle('on', id === 'shoot' || id === 'crop');
     $('#navMenu').classList.toggle('on', ['box', 'archive', 'studio'].includes(id));
     if (id === 'box') renderBox();
+    if (id === 'archive') renderArchive(); else stopCar();
     if (id === 'calendar') renderCalendar();
     if (id === 'album') { initRange('al'); fillBoxSelects(); }
     if (id === 'sheet') { initRange('sh'); fillBoxSelects(); }
@@ -191,9 +195,8 @@
   on('#cropBlob', () => show('home'));
   on('#goCal', () => show('calendar'));
   on('#calBack', () => show('box'));
-  on('#goAlbum', () => show('album'));
-  on('#goSheet', () => show('sheet'));
-  on('#goChars', () => show('chars'));
+  on('#archBlob', () => show('album'));
+  ['box', 'arch', 'studio'].forEach(n => on(`#${n}Back`, () => show('home')));
   ['album', 'sheet', 'chars'].forEach(n => on(`#${n}Back`, () => show('archive')));
   // 下バナー
   on('#navHome', () => show('home'));
@@ -251,8 +254,9 @@
   const area = $('#cropArea'), img = $('#cropImg'), frame = $('#frame'), handle = $('#handle');
   const lassoCv = $('#lasso'), hint = $('#cropHint'), fpoly = $('#fpoly');
   let g = null; // {scale, offX, offY, dw, dh}
-  let fr = { x: 0, y: 0, s: 0 };
+  let fr = { x: 0, y: 0, w: 0, h: 0 };
   let mode = 'square', lasso = [], lassoDone = false, drawing = false, chosenBox = 'main';
+  let chosenBoxes = new Set(['main']);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
 
   function setMode(m) {
@@ -283,14 +287,14 @@
     const scale = Math.min(aw / nw, ah / nh);
     g = { scale, dw: nw * scale, dh: nh * scale, offX: (aw - nw * scale) / 2, offY: (ah - nh * scale) / 2 };
     const s = Math.min(g.dw, g.dh) * 0.6;
-    fr = { x: g.offX + (g.dw - s) / 2, y: g.offY + (g.dh - s) / 2, s };
+    fr = { x: g.offX + (g.dw - s) / 2, y: g.offY + (g.dh - s) / 2, w: s, h: s };
     lassoCv.width = aw * dpr; lassoCv.height = ah * dpr;
     drawFrame();
     setMode('square');
   }
   function drawFrame() {
     frame.style.left = fr.x + 'px'; frame.style.top = fr.y + 'px';
-    frame.style.width = fr.s + 'px'; frame.style.height = fr.s + 'px';
+    frame.style.width = fr.w + 'px'; frame.style.height = fr.h + 'px';
   }
   function drag(el, onMove) {
     el.addEventListener('pointerdown', e => {
@@ -303,14 +307,14 @@
     });
   }
   drag(frame, (dx, dy) => {
-    fr.x = clamp(fr.x + dx, g.offX, g.offX + g.dw - fr.s);
-    fr.y = clamp(fr.y + dy, g.offY, g.offY + g.dh - fr.s);
+    fr.x = clamp(fr.x + dx, g.offX, g.offX + g.dw - fr.w);
+    fr.y = clamp(fr.y + dy, g.offY, g.offY + g.dh - fr.h);
   });
-  drag(handle, (dx, dy) => {
-    const d = (dx + dy) / 2;
-    const max = Math.min(g.offX + g.dw - fr.x, g.offY + g.dh - fr.y);
-    fr.s = clamp(fr.s + d, 40, max);
-  });
+  const growW = dx => { fr.w = clamp(fr.w + dx, 40, g.offX + g.dw - fr.x); };
+  const growH = dy => { fr.h = clamp(fr.h + dy, 40, g.offY + g.dh - fr.y); };
+  drag(handle, (dx, dy) => { growW(dx); growH(dy); });          // 右下の角:縦横を自由に
+  drag($('#handleR'), (dx, dy) => growW(dx));                    // 右の辺:横幅だけ
+  drag($('#handleB'), (dx, dy) => growH(dy));                    // 下の辺:高さだけ
 
   /* なぞり(自由な形) */
   function drawLasso() {
@@ -352,7 +356,24 @@
 
   /* + charm box → box を選ぶポップアップ → 保存 */
   const boxMenu = $('#boxMenu');
-  function renderBoxMenu() { renderRows($('#boxList'), chosenBox, id => { chosenBox = id; renderBoxMenu(); }, id => { chosenBox = id; renderBoxMenu(); }); }
+  function renderBoxMenu() {
+    const list = $('#boxList');
+    list.innerHTML = '';
+    boxes.forEach(b => {
+      const r = document.createElement('div');
+      const on = chosenBoxes.has(b.id);
+      r.className = 'mpRow chk' + (on ? ' on' : '');
+      r.innerHTML = '<i class="cb"></i><span></span>';
+      r.lastChild.textContent = b.name;
+      r.onclick = e => { e.stopPropagation(); chosenBoxes.has(b.id) ? chosenBoxes.delete(b.id) : chosenBoxes.add(b.id); renderBoxMenu(); };
+      list.appendChild(r);
+    });
+    const n = document.createElement('div');
+    n.className = 'mpRow chk';
+    n.innerHTML = '<i class="cb"></i><span>新規 boxを追加</span>';
+    n.onclick = async e => { e.stopPropagation(); const b = await newBox(); if (b) { chosenBoxes.add(b.id); renderBoxMenu(); } };
+    list.appendChild(n);
+  }
   on('#boxBtn', async () => {
     if (!g) return;
     if (mode === 'free' && !lassoDone) {
@@ -362,7 +383,7 @@
       return;
     }
     await loadBoxes();
-    chosenBox = curBox;
+    chosenBoxes = new Set([curBox === 'all' ? 'main' : curBox]);
     renderBoxMenu();
     boxMenu.hidden = false;
     $('#boxBtn').style.visibility = 'hidden';
@@ -374,9 +395,16 @@
 
   on('#boxConfirm', async () => {
     if (!g) return;
+    if (!chosenBoxes.size) {
+      const m = $('#boxConfirm b'); m.textContent = 'boxを選んでね';
+      setTimeout(() => { m.textContent = 'charm box'; }, 1400);
+      return;
+    }
+    const picked = boxes.filter(b => chosenBoxes.has(b.id)).map(b => b.id);
+    chosenBox = picked[0];
     let pts, smooth = false; // area座標のパス
     if (mode === 'free') { pts = lasso; smooth = true; }
-    else pts = SHAPES[mode]().map(([x, y]) => [fr.x + x * fr.s, fr.y + y * fr.s]);
+    else pts = SHAPES[mode]().map(([x, y]) => [fr.x + x * fr.w, fr.y + y * fr.h]);
     // 画像範囲との共通部分
     let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0]));
     let y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
@@ -406,6 +434,7 @@
       orig: oc.toDataURL('image/jpeg', 0.85),
       shape: mode,
       box: chosenBox,
+      boxes: picked,
       notice: $('#titleIn').value.trim(), // title
       date: ymd(now),
       time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
@@ -418,25 +447,66 @@
   });
 
   /* ---------- BOX ---------- */
+  const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const longDate = d => { const [y, m, dd] = d.split('-').map(Number); return `${dd} ${MON[m - 1]} ${y}`; };
+  const card = $('#boxCard');
+  function closeCard(animate = true) {
+    if (card.hidden) return;
+    $$('#gemGrid .cell.sel').forEach(c => c.classList.remove('sel'));
+    if (!animate) { card.hidden = true; return; }
+    card.style.transition = 'transform .22s ease'; card.style.transform = 'translateY(105%)';
+    setTimeout(() => { card.hidden = true; card.style.transition = ''; card.style.transform = ''; }, 220);
+  }
+  function openCard(it, cell) {
+    $$('#gemGrid .cell.sel').forEach(c => c.classList.remove('sel'));
+    cell.classList.add('sel');
+    $('#bcTitle').textContent = it.notice || '';
+    $('#bcImg').src = it.img;
+    $('#bcDate').textContent = longDate(it.date);
+    card.style.transition = ''; card.style.transform = '';
+    card.hidden = false;
+  }
+  // 下にスワイプで閉じる
+  (() => {
+    let sy = null, dy = 0;
+    card.addEventListener('pointerdown', e => { sy = e.clientY; dy = 0; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
+    card.addEventListener('pointermove', e => {
+      if (sy === null) return;
+      dy = Math.max(0, e.clientY - sy);
+      card.style.transform = `translateY(${dy}px)`;
+    });
+    const end = () => {
+      if (sy === null) return;
+      sy = null;
+      if (dy > 60) closeCard();
+      else { card.style.transition = 'transform .18s ease'; card.style.transform = ''; }
+    };
+    card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+  })();
+
   async function renderBox() {
     await loadBoxes();
+    closeCard(false);
     const all = await getAll('items');
-    const items = all.filter(i => inBox(i, curBox)).sort((a, b) => byTime(b, a));
+    const items = all.filter(i => inBox(i, curBox)).sort(byTime); // 古い順に上から並べる
     $('#boxName').textContent = boxLabel(curBox);
     $('#boxCount').textContent = `${items.length} charm`;
-    const pile = $('#pile');
-    pile.innerHTML = '';
+    const grid = $('#gemGrid');
+    grid.innerHTML = '';
     $('#empty').style.display = items.length ? 'none' : 'block';
-    items.forEach(it => {
-      const b = document.createElement('button');
-      b.className = 'tex';
-      b.style.width = b.style.height = `calc(var(--u) * ${it.size})`;
-      b.style.setProperty('--r', it.rot + 'deg');
-      b.style.animationDelay = Math.random() * 0.25 + 's';
-      b.innerHTML = `<img src="${it.img}" alt="">`;
-      b.onclick = () => openDetailX('item', it);
-      pile.appendChild(b);
-    });
+    const total = Math.max(28, Math.ceil(items.length / 4) * 4 + 4); // 最低7段。たまったら段が増える
+    for (let i = 0; i < total; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      const it = items[i];
+      if (it) {
+        c.classList.add('has');
+        c.innerHTML = `<img src="${it.img}" alt="">`;
+        c.style.animationDelay = Math.min(i * 0.03, 0.6) + 's';
+        c.onclick = () => openCard(it, c);
+      }
+      grid.appendChild(c);
+    }
   }
   const pick = $('#boxPick');
   function renderPick() {
@@ -454,7 +524,7 @@
   function openDetailX(type, obj) {
     current = { type, obj };
     $('#dImg').src = obj.img;
-    if (type === 'item') {
+    if (type === 'item' || type === 'work') {
       $('#dL1').textContent = 'title:';
       $('#dNotice').textContent = obj.notice || '(titleなし)';
       $('#dDate').textContent = `${fmt(obj.date)}  ${obj.time || ''}`;
@@ -469,10 +539,10 @@
   $('#detail').onclick = e => { if (e.target.id === 'detail') $('#detail').hidden = true; };
   on('#dDel', async () => {
     if (!current || !confirm('これを削除しますか?')) return;
-    await del(current.type === 'item' ? 'items' : 'chars', current.obj.id);
+    await del(current.type === 'item' ? 'items' : current.type === 'work' ? 'works' : 'chars', current.obj.id);
     $('#detail').hidden = true;
     const active = $('.screen.active').id;
-    if (active === 'box') renderBox(); else if (active === 'calendar') renderCalendar(); else if (active === 'chars') renderChars();
+    if (active === 'box') renderBox(); else if (active === 'calendar') renderCalendar(); else if (active === 'chars') renderChars(); else if (active === 'archive') renderArchive();
   });
   on('#dDl', () => { if (current) downloadURL(current.obj.img, `${current.type}-${current.obj.id}.png`); });
 
@@ -541,12 +611,12 @@
   async function initRange(p) {
     const f = $(`#${p}From`), t = $(`#${p}To`);
     if (f.value && t.value) return;
-    const items = await getAll('items');
+    const items = [...await getAll('items'), ...await getAll('works')];
     const last = items.length ? items.map(i => i.date).sort().at(-1) : ymd(new Date());
     t.value = last; f.value = dayAdd(last, -6);
   }
   [['al', '#alAll'], ['sh', '#shAll']].forEach(([p, sel]) => on(sel, async () => {
-    const items = await getAll('items');
+    const items = p === 'al' ? [...await getAll('items'), ...await getAll('works')] : await getAll('items');
     if (!items.length) return;
     const ds = items.map(i => i.date).sort();
     $(`#${p}From`).value = ds[0]; $(`#${p}To`).value = ds.at(-1);
@@ -590,87 +660,185 @@
     return lines.slice(0, maxLines);
   }
 
-  async function drawSpread(a, b, page) {
-    const W = 1280, H = 900;
+  const LIME = '#D2D44A';
+  const rangeLabel = (f, t) => {
+    const [fy] = f.split('-'), [ty] = t.split('-');
+    const a = longDate(f).replace(' ' + fy, ''), b = longDate(t);
+    return fy === ty ? `${a} - ${b}` : `${longDate(f)} - ${b}`;
+  };
+  const assetCache = {};
+  const assetImg = name => assetCache[name] || (assetCache[name] = new Promise(res => {
+    const f = (window.ASSETS || {})[name];
+    if (!f) return res(null);
+    const tryLoad = i => {
+      const c = ['assets/' + f, f];
+      if (i >= c.length) return res(null);
+      const im = new Image(); im.onload = () => res(im); im.onerror = () => tryLoad(i + 1); im.src = c[i];
+    };
+    tryLoad(0);
+  }));
+
+  // 1ページ=1つ(charm か 作品)
+  async function drawPage(e, from, to) {
+    const W = 1220, H = 905;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
-    x.fillStyle = CREAM; x.fillRect(0, 0, W, H);
-    x.strokeStyle = ORANGE; x.fillStyle = ORANGE; x.lineWidth = 3; x.lineJoin = 'round'; x.lineCap = 'round';
+    x.fillStyle = '#FCFBFC'; x.fillRect(0, 0, W, H);
+    const bg = await assetImg('bgPattern');
+    if (bg) { const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); }
+    const fm = await assetImg('frameAlbum');
+    if (fm) x.drawImage(fm, 0, 0, W, H); else { x.strokeStyle = LIME; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); }
 
-    // タイトル(ギザギザ枠)
-    x.beginPath();
-    jaggedPts(312, 64, 16, 5).forEach(([px, py], i) => i ? x.lineTo(34 + px, 34 + py) : x.moveTo(34 + px, 34 + py));
-    x.closePath(); x.stroke();
-    x.font = `400 34px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('Texture Archive', 190, 68);
+    const setFont = (px, ls = 3) => { x.font = `700 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
+    x.fillStyle = LIME; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    setFont(26); x.fillText('Charm box Archive', 55, 76); x.fillText(rangeLabel(from, to), 55, 108);
 
-    // 中央のうねり線
-    x.beginPath();
-    for (let y = 115; y <= 815; y += 4) { const px = 660 + Math.sin((y - 115) / 34) * 5; y === 115 ? x.moveTo(px, y) : x.lineTo(px, y); }
-    x.stroke();
+    // ロゴ(右上)
+    const logo = await assetImg('logoCharm');
+    if (logo) { const w = 215, h = w * logo.height / logo.width; x.drawImage(logo, W - 52 - w, 58, w, h); }
+    else { setFont(52, 2); x.textAlign = 'right'; x.fillText('CHARM!', W - 52, 105); x.textAlign = 'left'; }
 
-    const half = async (it, side) => {
-      if (!it) return;
-      const [photo, cut] = await Promise.all([loadImg(it.orig || it.img), loadImg(it.img)]);
-      const k = Math.min(330 / photo.width, 440 / photo.height);
-      const pw = photo.width * k, ph = photo.height * k;
-      const px = side === 0 ? 50 : 1200 - pw;
-      const py = side === 0 ? 148 : 740 - ph;
-      x.drawImage(photo, px, py, pw, ph);
-      const cs = clamp(150 + (it.size || 90) * 1.0, 190, 262);
-      const ck = cs / Math.max(cut.width, cut.height), cw = cut.width * ck, ch = cut.height * ck;
-      const cx = side === 0 ? px + pw - 40 : px + 20 - cw / 2;
-      const cy = side === 0 ? py + ph - 30 - ch / 2 : py + 30 - ch;
-      x.drawImage(cut, cx, cy, cw, ch);
+    // 左:元写真(作品のときはコラージュ)
+    const photo = await loadImg(e.kind === 'work' ? e.img : (e.orig || e.img));
+    const bw = 522, bh = 698, k = Math.min(bw / photo.width, bh / photo.height);
+    x.drawImage(photo, 47, 160, photo.width * k, photo.height * k);
 
-      // notice / date
-      const lx = side === 0 ? 101 : 779, tx = side === 0 ? 123 : 801;
-      x.fillStyle = ORANGE; x.textBaseline = 'alphabetic';
-      x.font = `400 17px ${FONT}`;
-      try { x.letterSpacing = '1.5px'; } catch (e) { /* 未対応ブラウザは無視 */ }
-      const lines = wrapText(x, it.notice || '', 470, 3);
-      x.textAlign = 'right'; x.fillText('notice:', lx, 812);
-      x.textAlign = 'left'; lines.forEach((l, i) => x.fillText(l, tx, 812 + i * 24));
-      const dy = 843 + Math.max(0, lines.length - 1) * 24;
-      x.textAlign = 'right'; x.fillText('date:', lx, dy);
-      x.textAlign = 'left'; x.fillText(fmt(it.date), tx, dy);
-      try { x.letterSpacing = '0px'; } catch (e) { /* noop */ }
-    };
-    await half(a, 0);
-    await half(b, 1);
-    x.textAlign = 'center'; x.font = `300 16px ${COND}`; x.fillStyle = ORANGE;
-    x.fillText(String(page + 1), W / 2, 880);
+    // 右:title / charm / date
+    setFont(26); x.fillStyle = LIME;
+    x.fillText('title:', 643, 188);
+    const lx = 643 + x.measureText('title:').width + 18;
+    wrapText(x, e.notice || '', 1168 - lx, 3).forEach((l, i) => x.fillText(l, lx, 188 + i * 34));
+    if (e.kind !== 'work') {
+      const cut = await loadImg(e.img), ck = Math.min(380 / cut.width, 380 / cut.height);
+      const cw = cut.width * ck, ch = cut.height * ck;
+      x.drawImage(cut, 900 - cw / 2, 520 - ch / 2, cw, ch);
+    }
+    x.textAlign = 'right'; setFont(26); x.fillText(longDate(e.date), W - 52, 838);
+    try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
     return c;
+  }
+
+  // 何を入れるか(charm / 作品 / どちらも)
+  let alKind = 'both';
+  $$('#alKinds button').forEach(b => { b.onclick = () => { alKind = b.dataset.k; $$('#alKinds button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  const workInBox = (w, id) => id === 'all' || !w.box || w.box === 'all' || w.box === id;
+  async function albumEntries() {
+    let from = $('#alFrom').value, to = $('#alTo').value;
+    if (from > to) [from, to] = [to, from];
+    const bx = $('#alBox').value || 'all', colr = $('#alColor').value;
+    let list = [];
+    if (alKind !== 'work') list.push(...(await getAll('items')).filter(i => i.date >= from && i.date <= to && inBox(i, bx)).map(i => ({ ...i, kind: 'charm' })));
+    if (alKind !== 'charm') list.push(...(await getAll('works')).filter(w => w.date >= from && w.date <= to && workInBox(w, bx)).map(w => ({ ...w, kind: 'work' })));
+    if (colr !== 'all') {
+      const keep = [];
+      for (const e of list) { const m = await metrics(e, e.kind === 'work' ? 'works' : 'items'); if (famIdx(m) === +colr) keep.push(e); }
+      list = keep;
+    }
+    return { list: list.sort(byTime), from, to };
   }
 
   on('#alGo', async () => {
     const out = $('#alOut'), btn = $('#alGo');
     out.innerHTML = ''; $('#alTools').hidden = true;
-    const { items, from, to } = await itemsInRange('al');
-    if (!items.length) { out.innerHTML = '<p class="note">この期間のテクスチャーはまだないよ</p>'; return; }
-    btn.disabled = true; btn.textContent = 'つくっています…';
+    const { list, from, to } = await albumEntries();
+    if (!list.length) { out.innerHTML = '<p class="note">この条件のものはまだないよ</p>'; return; }
+    btn.disabled = true; btn.textContent = '...';
     try {
       await fontsReady();
-      for (let i = 0; i < items.length; i += 2) {
-        const cv = await drawSpread(items[i], items[i + 1], i / 2);
+      for (let i = 0; i < list.length; i++) {
+        const cv = await drawPage(list[i], from, to);
         const wrap = document.createElement('div'); wrap.className = 'outCard';
         wrap.appendChild(cv);
-        const sv = document.createElement('button'); sv.className = 'btn small'; sv.textContent = `このページをほぞん (${i / 2 + 1})`;
-        sv.onclick = () => downloadCanvas(cv, `album_${from}_${to}_${i / 2 + 1}.png`);
+        const sv = document.createElement('button'); sv.className = 'btn small'; sv.textContent = `このページをほぞん (${i + 1})`;
+        sv.onclick = () => downloadCanvas(cv, `album_${from}_${to}_${i + 1}.png`);
         wrap.appendChild(sv);
         out.appendChild(wrap);
       }
       $('#alTools').hidden = false;
-    } catch (e) {
+    } catch (er) {
       out.innerHTML = '<p class="note">うまく作れませんでした。もう一度ためしてね。</p>';
     }
-    btn.disabled = false; btn.textContent = 'アルバムをつくる';
+    btn.disabled = false; btn.textContent = 'tukuru';
   });
   on('#alSaveAll', async () => {
     const { from, to } = { from: $('#alFrom').value, to: $('#alTo').value };
     const cvs = $$('#alOut canvas');
     for (let i = 0; i < cvs.length; i++) { downloadCanvas(cvs[i], `album_${from}_${to}_${i + 1}.png`); await sleep(500); }
   });
+
+  /* =====================================================================
+     ARCHIVE(上:ランダムに流れる / 下:一覧)
+     ===================================================================== */
+  let archFilter = 'all', archAll = [], carList = [], carIdx = 0, carTimer = null, swiped = false;
+  const shuffle = arr => { const r = arr.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+  $('#wavyP').setAttribute('d', 'M0 3q4-3 8 0' + 't8 0'.repeat(39));
+  const openEntry = e => openDetailX(e.kind === 'work' ? 'work' : 'item', e);
+  function stopCar() { clearInterval(carTimer); carTimer = null; }
+  function restartCar() {
+    stopCar();
+    if (carList.length > 1) carTimer = setInterval(() => { if ($('#archive').classList.contains('active')) carGo(1, true); }, 3200);
+  }
+  function carGo(d, auto) {
+    const n = carList.length; if (!n) return;
+    carIdx = ((carIdx + d) % n + n) % n; layoutCar();
+    if (!auto) restartCar();
+  }
+  function layoutCar() {
+    const n = carList.length;
+    $$('#carTrack .carItem').forEach((el, i) => {
+      let d = ((i - carIdx) % n + n) % n; if (d > n / 2) d -= n;
+      el.style.transform = `translateX(calc(var(--u) * ${d * 172})) scale(${d === 0 ? 1 : .73})`;
+      el.style.opacity = Math.abs(d) <= 1 ? 1 : 0;
+      el.style.zIndex = d === 0 ? 2 : 1;
+      el.style.pointerEvents = Math.abs(d) <= 1 ? 'auto' : 'none';
+    });
+    const e = carList[carIdx];
+    $('#carTitle').textContent = e ? `title: ${e.notice || ''}` : '';
+  }
+  on('#carPrev', () => carGo(-1));
+  on('#carNext', () => carGo(1));
+  (() => {
+    const tr = $('#carTrack'); let sx = null;
+    tr.addEventListener('pointerdown', e => { sx = e.clientX; swiped = false; });
+    tr.addEventListener('pointerup', e => {
+      if (sx === null) return;
+      const dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) { swiped = true; carGo(dx < 0 ? 1 : -1); }
+    });
+    tr.addEventListener('pointercancel', () => { sx = null; });
+  })();
+
+  function renderArchList() {
+    const list = $('#archList'); list.innerHTML = '';
+    const rows = archAll.filter(e => archFilter === 'all' || e.kind === archFilter);
+    if (!rows.length) { list.innerHTML = '<p class="note archNone">まだないよ</p>'; return; }
+    rows.forEach(e => {
+      const b = document.createElement('button'); b.className = 'acCard';
+      b.innerHTML = '<div class="acImg"><img alt=""></div><span class="acDate"></span><span class="acTitle"></span>';
+      b.querySelector('img').src = e.img;
+      b.querySelector('.acDate').textContent = longDate(e.date);
+      b.querySelector('.acTitle').textContent = 'title: ' + (e.notice || '');
+      b.onclick = () => openEntry(e);
+      list.appendChild(b);
+    });
+  }
+  $$('#archChips button').forEach(b => { b.onclick = () => { archFilter = b.dataset.k; $$('#archChips button').forEach(x => x.classList.toggle('on', x === b)); renderArchList(); }; });
+
+  async function renderArchive() {
+    const [items, works] = await Promise.all([getAll('items'), getAll('works')]);
+    archAll = [...items.map(i => ({ ...i, kind: 'charm' })), ...works.map(w => ({ ...w, kind: 'work' }))].sort((p, q) => byTime(q, p));
+    carList = shuffle(archAll.slice(0, 14)); carIdx = 0;
+    const tr = $('#carTrack'); tr.innerHTML = '';
+    carList.forEach((e, i) => {
+      const el = document.createElement('button'); el.className = 'carItem';
+      el.innerHTML = '<img alt="">'; el.firstChild.src = e.img;
+      el.onclick = () => { if (swiped) { swiped = false; return; } if (i === carIdx) openEntry(e); else { carIdx = i; layoutCar(); restartCar(); } };
+      tr.appendChild(el);
+    });
+    $('#carEmpty').style.display = carList.length ? 'none' : 'block';
+    layoutCar(); restartCar(); renderArchList();
+    $('#archScroll').scrollTop = 0;
+  }
 
   /* =====================================================================
      2. シールシート(A4 / 150dpi)
@@ -795,7 +963,7 @@
   const SUF = ['ん', 'ぽん', 'すけ', 'たろ', 'り', 'っち', 'ぴ', 'もん', 'ぽよ'];
 
   /* 1素材の色・きめを測る */
-  async function metrics(it) {
+  async function metrics(it, store = 'items') {
     if (it.m) return it.m;
     const im = await loadImg(it.img), S = 40;
     const c = document.createElement('canvas'); c.width = c.height = S;
@@ -821,7 +989,7 @@
       if (lum[i] >= 0 && lum[i + S] >= 0) { diff += Math.abs(lum[i] - lum[i + S]); dc++; }
     }
     const m = { h, s: clamp(s, 0, 1), l, r: clamp((dc ? diff / dc : 0) / 30, 0, 1), rgb: [r, gg, b] };
-    it.m = m; put('items', it);
+    it.m = m; put(store, it);
     return m;
   }
 
@@ -1069,8 +1237,7 @@
     st.sel = null; renderCollage();
     btn.disabled = false; btn.textContent = 'つくりなおす';
   });
-  on('#stSave', () => {
-    if (!st.pieces.length) return;
+  function collageCanvas() {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
     x.fillStyle = st.bg; x.fillRect(0, 0, W, H);
@@ -1080,8 +1247,28 @@
       x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = 14; x.shadowOffsetY = 5;
       x.drawImage(p.im, -pw / 2, -ph / 2, pw, ph); x.restore();
     });
-    downloadCanvas(c, `collage_${ymd(new Date())}.png`);
+    return c;
+  }
+  // ほぞん = ARCHIVE に作品として記録
+  on('#stSave', async () => {
+    if (!st.pieces.length) return;
+    const title = prompt('さくひんの title を入れてね', '');
+    if (title === null) return;
+    const s = document.createElement('canvas'); s.width = 720; s.height = 900;
+    s.getContext('2d').drawImage(collageCanvas(), 0, 0, 720, 900);
+    const now = new Date();
+    await put('works', {
+      id: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      img: s.toDataURL('image/jpeg', 0.86),
+      notice: title.trim(),
+      date: ymd(now), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      box: $('#stBox').value || 'all'
+    });
+    const b = $('#stSave'); b.textContent = 'ほぞんした!';
+    setTimeout(() => { b.textContent = 'ほぞん'; }, 1600);
   });
+  // 画像として端末にダウンロード
+  on('#stDl', () => { if (st.pieces.length) downloadCanvas(collageCanvas(), `collage_${ymd(new Date())}.png`); });
 
   show('home');
   loadBoxes();

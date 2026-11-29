@@ -59,6 +59,7 @@
           <polygon id="fpoly"/>
           <path class="br" d="M0 22V0H22M78 0H100V22M100 78V100H78M22 100H0V78"/>
         </svg>
+        <i id="handleR"></i><i id="handleB"></i>
         <i id="handle"></i>
       </div>
       <span id="cropHint">指でなぞって切り抜こう</span>
@@ -85,14 +86,14 @@
       <svg class="fb" viewBox="0 0 24 24"><path d="M12 4L19 8V16L12 20L5 16V8Z" fill="#1b1b1b"/></svg></div>
 
     <!-- title -->
-    <div class="titleRow" style="left:31;top:572;width:299;height:34"><input id="titleIn" placeholder="title" maxlength="40" autocomplete="off"></div>
+    <div class="titleRow" style="left:31;top:572;width:299;height:34"><span class="tl">title:</span><input id="titleIn" maxlength="40" autocomplete="off"></div>
     <span class="dateOut" id="dateOut" style="left:31;top:610;width:200;height:16"></span>
 
     <!-- + charm box -->
     <div class="slot blob v-charm wide" id="boxBtn" data-asset="btnCharmBox" style="left:155;top:620;width:191;height:58" role="button">
       <span class="lab fb row"><i class="plus"></i><b>charm box</b></span>
     </div>
-    <div class="slot blob jag menuPop" id="boxMenu" data-asset="menuPopup" style="left:130;top:490;width:200;height:185" hidden>
+    <div class="slot blob jag menuPop" id="boxMenu" data-asset="menuPopup" style="left:130;top:430;width:200;height:245" hidden>
       <div class="mpList" id="boxList"></div>
       <div class="mpConfirm" id="boxConfirm"><i class="plus"></i><b>charm box</b></div>
     </div>
@@ -100,20 +101,25 @@
 
   <!-- ④ BOX(みる) -->
   <section class="screen" id="box">
+    <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:14;top:14;width:34;height:34" role="button" aria-label="もどる"><span class="fb">‹</span></button>
     <div class="slot blob v-box sm" id="boxBlob" data-asset="blobBox" style="left:197;top:10;width:160;height:86">
       <span class="lab fb"><b>BOX</b></span>
     </div>
-    <div class="camArea boxArea" id="boxArea" style="left:19;top:60;width:322;height:470">
-      <div class="pile" id="pile"></div>
-      <p id="empty" class="empty">まだ charm がないよ<br>CHARM をあつめに行こう</p>
-    </div>
-    <button class="pill" id="boxSel" style="left:19;top:545;width:196;height:44"><span id="boxName">メイン</span><i>▾</i></button>
-    <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:226;top:545;width:48;height:44" role="button" aria-label="カレンダー">
+    <button class="boxSel" id="boxSel" style="left:27;top:86;width:100;height:22"><i class="slot tri" data-asset="boxTri" style="left:0;top:2;width:24;height:17"></i><span id="boxName">main</span></button>
+    <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:132;top:82;width:36;height:28" role="button" aria-label="カレンダー">
       <svg class="fb" viewBox="0 0 48 44"><rect x="7" y="9" width="34" height="28" rx="8" fill="none" stroke="#B03A5A" stroke-width="2.4"/><path d="M16 5V12M32 5V12M7 19H41" stroke="#B03A5A" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
-    <span class="count" id="boxCount" style="left:282;top:556;width:62;height:22"></span>
-    <div class="slot blob jag menuPop up" id="boxPick" data-asset="menuPopup" style="left:19;top:345;width:200;height:190" hidden>
+    <span class="count" id="boxCount" style="left:174;top:86;width:60;height:22"></span>
+    <div class="gemBox" id="gemBox" style="left:27;top:111;width:306;height:480"><div class="gemGrid" id="gemGrid"></div></div>
+    <p id="empty" class="empty">まだ charm がないよ<br>CHARM をあつめに行こう</p>
+    <div class="slot blob jag menuPop" id="boxPick" data-asset="menuPopup" style="left:19;top:116;width:200;height:190" hidden>
       <div class="mpList" id="pickList"></div>
+    </div>
+    <div id="boxCard" hidden>
+      <i class="bcGrab"></i>
+      <p class="bcTitle"><span>title:</span><b id="bcTitle"></b></p>
+      <div class="bcImg"><img id="bcImg" alt=""></div>
+      <p class="bcDate" id="bcDate"></p>
     </div>
   </section>
 
@@ -129,33 +135,43 @@
 
   <!-- ⑥ ARCHIVE(ふりかえる) -->
   <section class="screen" id="archive">
-    <div class="slot blob v-archive sm" id="archBlob" data-asset="blobArchive" style="left:197;top:10;width:160;height:86">
-      <span class="lab fb"><b>ARCHIVE</b></span>
-    </div>
-    <h2 class="hTitle" style="left:26;top:40">ふりかえる</h2>
-    <div class="slot blob v-charm" id="goAlbum" data-asset="btnAlbum" style="left:22;top:130;width:300;height:125" role="button">
-      <span class="lab fb"><b>ALBUM</b><small>アルバムをつくる</small></span>
-    </div>
-    <div class="slot blob v-studio" id="goSheet" data-asset="btnSheet" style="left:70;top:275;width:280;height:125" role="button">
-      <span class="lab fb"><b>STICKER</b><small>シールをつくる</small></span>
-    </div>
-    <div class="slot blob v-blue" id="goChars" data-asset="btnChars" style="left:20;top:420;width:290;height:125" role="button">
-      <span class="lab fb"><b>FINDS</b><small>キャラクターをあつめる</small></span>
+    <div class="archScroll" id="archScroll">
+      <div class="archTop">
+        <button class="slot backBtn" id="archBack" data-asset="iconBack" style="left:14;top:14;width:34;height:34" role="button" aria-label="もどる"><span class="fb">‹</span></button>
+        <div class="slot blob v-archive sm" id="archBlob" data-asset="blobArchive" style="left:197;top:10;width:160;height:86" role="button" aria-label="ふりかえる">
+          <span class="lab fb"><b>ふりかえる</b></span>
+        </div>
+        <div class="carTrack" id="carTrack" style="left:0;top:125;width:360;height:176"></div>
+        <p class="carEmpty" id="carEmpty" style="left:0;top:195;width:360;height:40">まだ charm も作品もないよ</p>
+        <button class="slot carArr l" id="carPrev" data-asset="arrowPrev" style="left:40;top:313;width:14;height:22" aria-label="まえ"></button>
+        <button class="slot carArr r" id="carNext" data-asset="arrowNext" style="left:306;top:313;width:14;height:22" aria-label="つぎ"></button>
+        <p class="carTitle" id="carTitle" style="left:62;top:313;width:236;height:22"></p>
+        <div class="slot wavy" data-asset="archLine" style="left:20;top:361;width:320;height:12"><svg class="fb" viewBox="0 0 320 6" preserveAspectRatio="none"><path id="wavyP"/></svg></div>
+        <div class="chips2" id="archChips" style="left:23;top:392;width:320;height:24">
+          <button class="on" data-k="all">All</button><button data-k="charm">charm</button><button data-k="work">collage</button>
+        </div>
+      </div>
+      <div class="archList" id="archList"></div>
     </div>
   </section>
 
   <!-- ⑦ アルバム -->
   <section class="screen page" id="album">
-    <header class="pHead"><button class="back" id="albumBack" aria-label="もどる">‹</button><h2>Album</h2></header>
-    <div class="pBody">
-      <p class="note">元画像・title・日付をならべた見開きページを自動でつくります。</p>
-      <div class="range">
-        <label>から<input type="date" id="alFrom"></label>
-        <label>まで<input type="date" id="alTo"></label>
-        <button class="btn small" id="alAll">ぜんぶ</button>
+    <header class="pHead"><button class="back" id="albumBack" data-asset="iconBack" aria-label="もどる">‹</button></header>
+    <div class="pBody gen">
+      <div class="gRow">
+        <label class="gf"><span>from</span><input type="date" id="alFrom"></label>
+        <label class="gf"><span>to</span><input type="date" id="alTo"></label>
+        <button class="gPill" id="alAll">all</button>
       </div>
-      <div class="opts"><label class="chk">box <select id="alBox"></select></label></div>
-      <button class="btn fill wide" id="alGo">アルバムをつくる</button>
+      <div class="gRow">
+        <label class="gf s"><span>box</span><select id="alBox"></select></label>
+        <label class="gf s"><span>color</span>
+          <select id="alColor"><option value="all">all</option><option value="0">あか</option><option value="1">オレンジ</option><option value="2">きいろ</option><option value="3">みどり</option><option value="4">あお</option><option value="5">むらさき</option><option value="6">はいいろ</option></select>
+        </label>
+      </div>
+      <div class="gKinds" id="alKinds"><button data-k="charm">charm</button><button data-k="work">collage</button><button class="on" data-k="both">both</button></div>
+      <button class="gPill big" id="alGo">tukuru</button>
       <div id="alTools" hidden><button class="btn wide" id="alSaveAll">すべてほぞん</button></div>
       <div class="out" id="alOut"></div>
     </div>
@@ -210,7 +226,7 @@
         <label>こすう<select id="stN"><option value="5">5</option><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option></select></label>
       </div>
       <div class="swatches" id="swatches"></div>
-      <div class="btnRow"><button class="btn fill" id="stGo">つくる</button><button class="btn" id="stSave">ほぞん</button></div>
+      <div class="btnRow"><button class="btn fill" id="stGo">つくる</button><button class="btn" id="stSave">ほぞん</button><button class="btn" id="stDl">画像</button></div>
       <div id="collage" class="collage"><p class="collEmpty">「つくる」を押すと、集めた charm でコラージュを作ります</p></div>
       <div class="tools" id="stTools" hidden>
         <button class="btn small" id="stBig">＋おおきく</button>
@@ -223,18 +239,7 @@
     </div>
   </section>
 
-  <!-- 下バナー -->
-  <nav id="bar" hidden>
-    <div class="slot nav" id="navHome" data-asset="navHome" style="left:62;top:647;width:35;height:33" role="button" aria-label="ホーム">
-      <svg class="fb" viewBox="0 0 40 40"><path d="M5 20L20 5L35 20V35H5Z" fill="#E4E58C" stroke="#46571c" stroke-width="2" stroke-linejoin="round"/><rect x="16" y="23" width="8" height="12" fill="#fff" stroke="#46571c" stroke-width="2"/></svg>
-    </div>
-    <div class="slot nav" id="navCharm" data-asset="navCharm" style="left:147;top:640;width:49;height:46" role="button" aria-label="CHARM">
-      <svg class="fb" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#fff" stroke="#1b1b1b" stroke-width="2.4"/><circle cx="24" cy="24" r="15" fill="#E4E58C"/><path d="M24 12V27" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.6" fill="#1b1b1b"/></svg>
-    </div>
-    <div class="slot nav" id="navMenu" data-asset="navMenu" style="left:250;top:647;width:27;height:33" role="button" aria-label="その他">
-      <svg class="fb" viewBox="0 0 38 40"><circle cx="19" cy="12" r="7" fill="#E4E58C" stroke="#46571c" stroke-width="2"/><path d="M5 36C5 24 33 24 33 36Z" fill="#E4E58C" stroke="#46571c" stroke-width="2" stroke-linejoin="round"/></svg>
-    </div>
-  </nav>
+  
 
   <!-- その他の機能(メニュー) -->
   <div id="menuSheet" hidden>
@@ -245,6 +250,8 @@
         <div class="mpRow" data-go="studio">STADIO <small>つくる</small></div>
         <div class="mpRow" data-go="archive">ARCHIVE <small>ふりかえる</small></div>
         <div class="mpRow" data-go="calendar">CALENDAR <small>日付で見る</small></div>
+        <div class="mpRow" data-go="sheet">STICKER <small>シールをつくる</small></div>
+        <div class="mpRow" data-go="chars">FINDS <small>キャラクター</small></div>
         <div class="mpRow" data-go="home">HOME</div>
       </div>
     </div>
