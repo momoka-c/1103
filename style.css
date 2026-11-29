@@ -200,7 +200,7 @@ input,select,textarea{font-family:inherit}
 /* ===== サブ画面(アルバム/シール/キャラ/STADIO) ===== */
 .pHead{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*64);display:flex;align-items:center;gap:calc(var(--u)*12);padding:0 calc(var(--u)*16);z-index:2}
 .pHead .back{width:calc(var(--u)*36);height:calc(var(--u)*36);border-radius:50%;border:calc(var(--u)*1.5) solid var(--crimson);background:#fff;color:var(--crimson);font-size:calc(var(--u)*24);line-height:1;padding-bottom:calc(var(--u)*3)}
-.pHead h2{font-family:var(--font);font-weight:400;font-size:calc(var(--u)*20);color:var(--crimson)}
+.pHead h2{margin-left:calc(var(--u)*108);font-family:var(--font);font-weight:400;font-size:calc(var(--u)*20);color:var(--crimson)}
 .pBody{position:absolute;top:calc(var(--u)*64);bottom:0;left:0;right:0;overflow-y:auto;padding:calc(var(--u)*4) calc(var(--u)*16) calc(var(--u)*48);scrollbar-width:none;display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 .pBody.below{top:calc(var(--u)*92);bottom:calc(var(--u)*64);padding-bottom:calc(var(--u)*24)}
 .pBody::-webkit-scrollbar{display:none}
@@ -317,12 +317,12 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .gRow{display:flex;gap:calc(var(--u)*16);align-items:flex-end}
 .gf{display:flex;flex-direction:column;gap:calc(var(--u)*3);font-size:calc(var(--u)*10.5);font-weight:700;letter-spacing:.08em;flex:1;min-width:0}
 .gf.s{flex:none}
-.gf input,.gf select{border:calc(var(--u)*2) solid var(--lime);border-radius:0;background:rgba(255,255,255,.75);text-align:center;text-align-last:center;font-weight:700;font-size:calc(var(--u)*11);color:var(--ink);height:calc(var(--u)*26);padding:0 calc(var(--u)*4);width:100%;min-width:calc(var(--u)*56)}
-.gPill{border:0;background:var(--lime);color:#fff;border-radius:999px;font-weight:700;font-size:calc(var(--u)*13);letter-spacing:.14em;height:calc(var(--u)*26);padding:0 calc(var(--u)*14);flex:none}
-.gPill.big{align-self:center;width:calc(var(--u)*174);color:var(--ink);font-size:calc(var(--u)*11)}
+.gf input,.gf select{border:calc(var(--u)*2) solid var(--green);border-radius:0;background:rgba(255,255,255,.75);text-align:center;text-align-last:center;font-weight:700;font-size:calc(var(--u)*11);color:var(--ink);height:calc(var(--u)*26);padding:0 calc(var(--u)*4);width:100%;min-width:calc(var(--u)*56)}
+.gPill{border:0;background:var(--green);color:#fff;border-radius:999px;font-weight:700;font-size:calc(var(--u)*13);letter-spacing:.14em;height:calc(var(--u)*26);padding:0 calc(var(--u)*14);flex:none}
+.gPill.big{align-self:center;width:calc(var(--u)*174);color:#fff;font-size:calc(var(--u)*11)}
 .gKinds{display:flex;gap:calc(var(--u)*8);justify-content:center}
-.gKinds button{border:calc(var(--u)*2) solid var(--lime);background:#fff;color:var(--ink);border-radius:999px;font-weight:700;font-size:calc(var(--u)*10);letter-spacing:.1em;padding:calc(var(--u)*4) calc(var(--u)*14)}
-.gKinds button.on{background:var(--lime)}
+.gKinds button{border:calc(var(--u)*2) solid var(--green);background:#fff;color:var(--ink);border-radius:999px;font-weight:700;font-size:calc(var(--u)*10);letter-spacing:.1em;padding:calc(var(--u)*4) calc(var(--u)*14)}
+.gKinds button.on{background:var(--green);color:#fff}
 .gen .outCard canvas,.gen .out>canvas{border:0}
 
 /* ===== 戻るボタン / 画像の差し替え ===== */
