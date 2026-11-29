@@ -69,6 +69,7 @@ window.ASSETS = {
   boxTri:       "box-tri.png",        // 「▼ main」の三角
   frameBoxCard: "frame-boxcard.png",  // タップで出る記録カードの枠
   boxBg:        "box-bg.png",         // box(黄色い枠)の中の背景。枠いっぱいに敷く(無ければ白)
+  titleLine:    "title-line.png",     // box のカードの「title:」の下の線(無ければ点線)
   boxPickBg:    "box-pick-bg.png",    // 「▼ メイン」を押したときの box 選択画面の背景
  
   // ---- ふりかえる(アルバム画像) ----

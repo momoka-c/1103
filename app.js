@@ -98,6 +98,20 @@
     }
   });
   // 枠画像(あれば、CSSの枠の代わりに使う)
+  // title の下線画像:透明な余白を切り落としてから使う
+  { const tl = (window.ASSETS || {}).titleLine;
+    if (tl) findImage(tl, (im, url) => {
+      const b = opaqueBounds(im);
+      if (b && b.w > 1 && b.h > 1) {
+        try {
+          const c = document.createElement('canvas'); c.width = b.w; c.height = b.h;
+          c.getContext('2d').drawImage(im, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
+          url = c.toDataURL('image/png');
+        } catch (e) { /* 切り抜けなければそのまま使う */ }
+      }
+      document.documentElement.style.setProperty('--titleLine', `url("${url}")`);
+      document.documentElement.classList.add('has-titleLine');
+    }); }
   { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
     const bb = (window.ASSETS || {}).boxBg;

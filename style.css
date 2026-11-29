@@ -110,10 +110,10 @@ input,select,textarea{font-family:inherit}
 .mpRow{text-align:center;font-size:calc(var(--u)*12);letter-spacing:.16em;color:#f6d4de;padding:calc(var(--u)*7) 0;cursor:pointer}
 .mpRow small{font-size:calc(var(--u)*8.5);letter-spacing:.1em;margin-left:calc(var(--u)*4);opacity:.85}
 .mpRow.on{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:calc(var(--u)*5)}
-.mpRow.add{color:#fff}
+#pickList .mpRow.add,.mpRow.add{color:#fff}
 /* box 選択:文字を少し下げる・box が多いときはスクロール */
-#boxPick{padding-top:calc(var(--u)*40);padding-bottom:calc(var(--u)*24)}
-#boxPick .mpList{min-height:0}
+#boxPick{padding-top:calc(var(--u)*22);padding-bottom:calc(var(--u)*40)}
+#boxPick .mpList{min-height:0;justify-content:center}
 .mpList.big .mpRow{font-family:var(--font);font-size:calc(var(--u)*14);padding:calc(var(--u)*8) 0}
 .mpRow.chk{display:flex;align-items:center;gap:calc(var(--u)*14);text-align:left;letter-spacing:.12em;color:#fff;padding:calc(var(--u)*6) calc(var(--u)*6)}
 .mpRow.chk.on{font-weight:500;text-decoration:none}
@@ -235,10 +235,10 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .cell::before{content:"";position:absolute;inset:0;background:var(--noise);opacity:.06;pointer-events:none}
 .cell.has{cursor:pointer}
 /* box を開いたとき:charm が左右に少し揺れてとどまる */
-.cell.has img{animation:gemIn .8s ease-out both;transform-origin:50% 60%}
+.cell.has img{animation:gemIn 1s ease-out both;transform-origin:50% 80%}
 .cell img{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*7);width:calc(100% - var(--u)*14);height:calc(100% - var(--u)*14);object-fit:contain;pointer-events:none}
 .cell.sel{box-shadow:0 0 0 calc(var(--u)*2) var(--lime),inset 0 0 0 calc(var(--u)*6) var(--lime)}
-@keyframes gemIn{0%{opacity:0;transform:rotate(0)}15%{opacity:1;transform:rotate(-9deg)}35%{transform:rotate(7deg)}55%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes gemIn{0%{opacity:0;transform:none}12%{opacity:1;transform:translateX(calc(var(--u)*-7)) rotate(-12deg)}32%{transform:translateX(calc(var(--u)*6)) rotate(10deg)}52%{transform:translateX(calc(var(--u)*-4)) rotate(-6deg)}72%{transform:translateX(calc(var(--u)*2)) rotate(3deg)}88%{transform:rotate(-1deg)}100%{opacity:1;transform:none}}
 #box .empty{color:#9a9a4a;top:calc(var(--u)*270);z-index:2}
 #boxCard{position:absolute;z-index:20;left:calc(var(--u)*6);right:calc(var(--u)*6);bottom:calc(var(--u)*6);height:calc(var(--u)*266);background:#fff;border:calc(var(--u)*3) solid var(--lime);border-radius:calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3)/calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3) calc(var(--u)*5);padding:calc(var(--u)*18) calc(var(--u)*20) calc(var(--u)*14);display:flex;flex-direction:column;touch-action:none;animation:cardUp .28s ease}
 #boxCard[hidden]{display:none}
@@ -247,6 +247,8 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .bcTitle{display:flex;gap:calc(var(--u)*8);font-size:calc(var(--u)*13);font-weight:700;letter-spacing:.14em;min-height:calc(var(--u)*18)}
 .bcTitle input{flex:1;min-width:0;border:0;border-bottom:1px dashed rgba(0,0,0,.25);background:transparent;font:inherit;letter-spacing:inherit;color:inherit;padding:0 0 calc(var(--u)*2);outline:none;border-radius:0}
 .bcTitle input:focus{border-bottom:1px solid var(--crimson)}
+/* title の下線を画像にする(config.js の titleLine) */
+.has-titleLine .bcTitle input,.has-titleLine .bcTitle input:focus{border-bottom:0;padding-bottom:calc(var(--u)*6);background:var(--titleLine) left bottom/100% auto no-repeat}
 .bcImg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*6) 0}
 .bcImg img{max-width:80%;max-height:100%;object-fit:contain;pointer-events:none}
 .bcDate{text-align:right;font-size:calc(var(--u)*13);font-weight:700;letter-spacing:.14em}
