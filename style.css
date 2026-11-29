@@ -436,20 +436,19 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .tagMenu{position:absolute;inset:0;pointer-events:none}
 .mTag{
   /* 何番目か(--i)で、位置と傾きを少しずつずらす */
-  --top:calc(var(--u)*(58 + var(--i)*28));
-  --right:calc(var(--u)*(26 + var(--i)*var(--i)*1.6 + var(--i)*3));
+  /* メニューボタンのすぐ左から、右下に向かって垂れ下がる */
+  --top:calc(var(--u)*(22 + var(--i)*29));
+  --right:calc(var(--u)*(60 - var(--i)*7 - var(--i)*var(--i)*0.6));
   position:absolute;top:var(--top);right:var(--right);
-  rotate:calc(var(--i)*-3.6deg + 1deg);transform-origin:100% 50%;
+  rotate:calc(var(--i)*-3.8deg);transform-origin:100% 50%;
   pointer-events:auto;display:flex;align-items:baseline;gap:calc(var(--u)*6);
   background:#fff;border:calc(var(--u)*1.1) solid var(--ink);border-radius:calc(var(--u)*2);
   padding:calc(var(--u)*4) calc(var(--u)*12) calc(var(--u)*3.5);
-  font-family:var(--font);font-weight:500;font-size:calc(var(--u)*15);letter-spacing:.06em;line-height:1.15;color:var(--ink);
+  font-family:var(--font);font-weight:700;font-size:calc(var(--u)*14);letter-spacing:.16em;line-height:1.15;color:var(--ink);
   box-shadow:calc(var(--u)*1.5) calc(var(--u)*2) 0 rgba(0,0,0,.08);
   animation:tagDrop .5s cubic-bezier(.3,1.5,.5,1) calc(var(--i)*.05s) both;
   transition:transform .15s ease;
 }
-.mTag small{font-size:calc(var(--u)*8.5);letter-spacing:.08em;color:#777;font-weight:500}
-.mTag:nth-child(odd){background:#fff}
 .mTag:active{transform:scale(.95)}
 .mTag.tap{animation:tagTap .3s ease-out both}
 /* 上から札がぶら下がるように出てくる */
@@ -463,4 +462,6 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .mClose{position:absolute;z-index:2;left:calc(var(--u)*304);top:calc(var(--u)*24);width:calc(var(--u)*32);height:calc(var(--u)*32);border:0;background:none;padding:0;animation:popIn .3s ease-out both}
 .mClose::before,.mClose::after{content:"";position:absolute;left:calc(var(--u)*5);right:calc(var(--u)*5);top:50%;height:calc(var(--u)*1.4);background:var(--ink);border-radius:9px;rotate:28deg}
 .mClose::after{rotate:-28deg}
+/* 札の枠を画像にする(config.js の menuTag。全部の札で共通) */
+.has-menuTag .mTag{border:0;border-radius:0;box-shadow:none;background:var(--menuTag) center/100% 100% no-repeat}
 
