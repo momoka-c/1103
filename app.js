@@ -879,14 +879,8 @@
     const W = 1220, H = 905, S = 2; // 2倍の解像度で描く(ほぞんした画像もくっきり)
     const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
     const x = c.getContext('2d'); x.scale(S, S);
-    x.fillStyle = '#FCFBFC'; x.fillRect(0, 0, W, H);
-    const bg = await assetImg('bgPattern');
-    if (bg) { const k = Math.max(W / bg.width, H / bg.height); x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); }
-    const fm = await assetImg('frameAlbum');
-    // 枠画像は透明な余白を切り落としてページいっぱいに描く
-    const fb = fm && opaqueBounds(fm);
-    if (fm && fb && fb.w > 1 && fb.h > 1) drawHQ(x, fm, fb.x, fb.y, fb.w, fb.h, 0, 0, W, H);
-    else if (fm) drawFit(x, fm, 0, 0, W, H); else { x.strokeStyle = TXT; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6); }
+    // 背景は白・枠はなし
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
 
     const setFont = (px, ls = 3) => { x.font = `500 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
     x.fillStyle = TXT; x.textBaseline = 'alphabetic'; x.textAlign = 'left';

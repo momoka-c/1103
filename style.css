@@ -385,7 +385,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 
 /* ===== ARCHIVE / ふりかえる のボタン・枠を画像にする(config.js の chip / chipOn / field を共通で使う) ===== */
 .has-chip .chips2 button,.has-chip .gKinds button{border:0;border-radius:0;background:var(--chip) center/100% 100% no-repeat}
-.has-chipOn .chips2 button.on,.has-chipOn .gKinds button.on,.has-chipOn .gPill{border:0;border-radius:0;background:var(--chipOn) center/100% 100% no-repeat}
+.has-chipOn .chips2 button.on,.has-chipOn .gKinds button.on{border:0;border-radius:0;background:var(--chipOn) center/100% 100% no-repeat}
 .has-field .gf input,.has-field .gf select{border:0;border-radius:0;background:var(--field) center/100% 100% no-repeat}
 
 /* ===== ふりかえる:入力のならび(左:えらぶところ / 右下:作るボタン) ===== */
@@ -402,5 +402,10 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .gSave{border:calc(var(--u)*2) solid var(--green);background:#fff;color:var(--green);border-radius:999px;font-weight:700;font-size:calc(var(--u)*11);letter-spacing:.1em;padding:calc(var(--u)*7) calc(var(--u)*18);transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
 .gSave:active{transform:scale(.94)}
 .gSave.wide{width:100%}
-.has-chip .gSave{border:0;border-radius:0;background:var(--chip) center/100% 100% no-repeat;color:var(--green)}
-
+/* ほぞんボタンは日付(from・to)と同じ枠 */
+.gSave{border-radius:0}
+.has-field .gSave{border:0;background:var(--field) center/100% 100% no-repeat;color:var(--green)}
+#alTools{margin-top:calc(var(--u)*18)}
+/* 「all」は えらんでいない時の枠(chip)と同じ見た目 */
+.gGrid #alAll{border:calc(var(--u)*2) solid var(--green);background:#fff;color:var(--green)}
+.has-chip .gGrid #alAll{border:0;border-radius:0;background:var(--chip) center/100% 100% no-repeat}
