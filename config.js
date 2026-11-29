@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 33;
+window.ASSET_VER = 34;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -45,7 +45,6 @@ window.ASSETS = {
   cropTitleLine:"crop-title-line.png",// 切り抜き画面:「title」の下の線
   btnCharmBox:  "btn-charm-box.png",  // 右下の「+ charm box」
   menuPopup:    "menu-popup.png",     // ギザギザの赤いポップアップ(box選択・メニュー共通)
-  menuBg:       "menu-bg.png",        // ハンバーガーを押したときに出るメニューの背景
 
   // ---- 各画面の右上タイトル ----
   blobBox:      "blob-box.png",

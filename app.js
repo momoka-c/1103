@@ -250,16 +250,24 @@
   // 下バナー
   on('#navHome', () => show('home'));
   on('#navCharm', () => show('shoot'));
-  const openMenu = () => { $('#menuSheet').hidden = false; };
+  const openMenu = () => { const m = $('#menuSheet'); m.classList.remove('closing'); m.hidden = false; };
+  // 閉じるときは札が上にすっと戻ってから消える
+  const closeMenu = () => {
+    const m = $('#menuSheet');
+    if (m.hidden || m.classList.contains('closing')) return;
+    m.classList.add('closing');
+    setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 260);
+  };
   on('#navMenu', openMenu);
   on('#hamburger', openMenu);
-  on('#msBg', () => { $('#menuSheet').hidden = true; });
+  on('#msBg', closeMenu);
+  on('#menuClose', closeMenu);
   // 項目をタップ → ぷるっと揺れてから画面を切り替える
-  $$('#menuPanel .mpRow').forEach(r => {
+  $$('#menuPanel .mTag').forEach(r => {
     r.onclick = () => {
       if (r.classList.contains('tap')) return;
       r.classList.add('tap');
-      setTimeout(() => { r.classList.remove('tap'); show(r.dataset.go); }, 280);
+      setTimeout(() => { r.classList.remove('tap'); $('#menuSheet').hidden = true; show(r.dataset.go); }, 280);
     };
   });
 
