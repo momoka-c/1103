@@ -15,8 +15,9 @@
 }
 *{font-synthesis:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 /* 背景は html に敷く(iPhone のステータスバーや下のツールバーの裏まで描かれるのは html の背景だけ) */
-html{height:100%;min-height:100lvh;overflow:hidden;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:repeat;background-position:var(--bgpos)}
-body{font-synthesis:none;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:var(--font);color:var(--ink)}
+html{height:100%;overflow:hidden;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:repeat;background-position:var(--bgpos)}
+/* ページ全体を画面に固定(iPhone の Safari が勝手にスクロールして上にずれないように) */
+body{position:fixed;left:0;right:0;top:0;font-synthesis:none;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;display:flex;justify-content:center;font-family:var(--font);color:var(--ink)}
 #stage{position:relative;width:var(--w);height:calc(var(--u)*693);max-height:100dvh;align-self:flex-end;margin-bottom:var(--sb)}
 @media (display-mode: standalone){:root{--sb:env(safe-area-inset-bottom)}}
 .screen{position:absolute;inset:0;display:none}
