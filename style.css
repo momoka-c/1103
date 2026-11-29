@@ -269,7 +269,8 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .cell.has img{animation:gemIn .9s ease-in-out both;transform-origin:50% 80%}
 .cell img{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*7);width:calc(100% - var(--u)*14);height:calc(100% - var(--u)*14);object-fit:contain;pointer-events:none}
 .cell.sel{box-shadow:0 0 0 calc(var(--u)*2) var(--lime),inset 0 0 0 calc(var(--u)*6) var(--lime)}
-@keyframes gemIn{0%{opacity:0;transform:none}15%{opacity:1;transform:translateX(calc(var(--u)*-3)) rotate(-5deg)}40%{transform:translateX(calc(var(--u)*2.5)) rotate(4deg)}65%{transform:translateX(calc(var(--u)*-1.5)) rotate(-2deg)}85%{transform:rotate(1deg)}100%{opacity:1;transform:none}}
+/* --a:マスごとの揺れの向きと大きさ(app.js でランダムに決める) */
+@keyframes gemIn{0%{opacity:0;transform:none}15%{opacity:1;transform:translateX(calc(var(--u)*-3*var(--a,1))) rotate(calc(-5deg*var(--a,1)))}40%{transform:translateX(calc(var(--u)*2.5*var(--a,1))) rotate(calc(4deg*var(--a,1)))}65%{transform:translateX(calc(var(--u)*-1.5*var(--a,1))) rotate(calc(-2deg*var(--a,1)))}85%{transform:rotate(calc(1deg*var(--a,1)))}100%{opacity:1;transform:none}}
 #box .empty{color:#9a9a4a;top:calc(var(--u)*270);z-index:2}
 #boxCard{position:absolute;z-index:20;left:calc(var(--u)*6);right:calc(var(--u)*6);bottom:calc(var(--u)*6);height:calc(var(--u)*266);background:#fff;border:calc(var(--u)*3) solid var(--lime);border-radius:calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3)/calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3) calc(var(--u)*5);padding:calc(var(--u)*18) calc(var(--u)*20) calc(var(--u)*14);display:flex;flex-direction:column;touch-action:none;animation:cardUp .28s ease}
 #boxCard[hidden]{display:none}

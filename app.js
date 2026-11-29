@@ -673,7 +673,11 @@
       if (it) {
         c.classList.add('has');
         c.innerHTML = `<img src="${it.img}" alt="">`;
-        c.firstChild.style.animationDelay = Math.min(i * 0.02, 0.25) + 's';
+        // マスごとに揺れ方を少しずつ変える(向き・大きさ・速さ・始まるタイミング)
+        const im = c.firstChild, dir = Math.random() < .5 ? -1 : 1;
+        im.style.setProperty('--a', (dir * (0.6 + Math.random() * 0.7)).toFixed(2));
+        im.style.animationDuration = (0.75 + Math.random() * 0.4).toFixed(2) + 's';
+        im.style.animationDelay = (Math.min(i * 0.02, 0.25) + Math.random() * 0.08).toFixed(2) + 's';
         c.onclick = () => openCard(it, c);
       }
       grid.appendChild(c);
