@@ -641,3 +641,9 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #crop #boxMenu{--fill:var(--cr)}
 /* box 選択の「( ほぞんする )」の文字を大きく */
 #crop #boxConfirm b{font-size:calc(var(--u)*17);letter-spacing:.18em}
+/* box 選択(切り抜き画面):背景を大きくしたぶん、内側の余白もゆったり */
+#crop #boxMenu{padding:calc(var(--u)*38) calc(var(--u)*34) calc(var(--u)*26)}
+/* 「( ほぞんする )」の上の仕切り線:title の下の線と同じ線(白) */
+#crop #boxConfirm{border-top:calc(var(--u)*2.4) solid #fff;padding-top:calc(var(--u)*14)}
+.has-cropTitleLine #crop #boxConfirm{border-top:0}
+.has-cropTitleLine #crop #boxConfirm::before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-5);height:calc(var(--u)*10);background:#fff;-webkit-mask:var(--cropTitleLine) left center/100% 100% no-repeat;mask:var(--cropTitleLine) left center/100% 100% no-repeat}
