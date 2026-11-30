@@ -440,8 +440,8 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
   position:absolute;transform-origin:100% 50%;
   pointer-events:auto;display:flex;align-items:baseline;gap:calc(var(--u)*6);
   background:#fff;border:calc(var(--u)*1.1) solid var(--ink);border-radius:calc(var(--u)*2);
-  padding:calc(var(--u)*4) calc(var(--u)*12) calc(var(--u)*3.5);
-  font-family:var(--font);font-weight:700;font-size:calc(var(--u)*14);letter-spacing:.16em;line-height:1.15;color:var(--ink);
+  padding:calc(var(--u)*5) calc(var(--u)*16) calc(var(--u)*4.5);
+  font-family:var(--font);font-weight:700;font-size:calc(var(--u)*19);letter-spacing:.16em;line-height:1.15;color:var(--ink);
   box-shadow:calc(var(--u)*1.5) calc(var(--u)*2) 0 rgba(0,0,0,.08);
   animation:tagDrop .5s cubic-bezier(.3,1.5,.5,1) both;
   transition:transform .15s ease;
@@ -456,18 +456,33 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #menuSheet.closing .msBg{opacity:0;transition:opacity .24s}
 @keyframes tagUp{to{opacity:0;translate:0 calc(var(--u)*-24)}}
 /* × ボタン(ハンバーガーの場所に出る) */
-.mClose{position:absolute;z-index:2;left:calc(var(--u)*304);top:calc(var(--u)*24);width:calc(var(--u)*32);height:calc(var(--u)*32);border:0;background:none;padding:0;animation:popIn .3s ease-out both}
-.mClose::before,.mClose::after{content:"";position:absolute;left:calc(var(--u)*5);right:calc(var(--u)*5);top:50%;height:calc(var(--u)*1.4);background:var(--ink);border-radius:9px;rotate:28deg}
-.mClose::after{rotate:-28deg}
+/* × ボタン:ハンバーガーとぴったり同じ場所・同じ線。開くと三本線が × に、閉じると × が三本線に戻る */
+.mClose{position:absolute;z-index:2;left:calc(var(--u)*308);top:calc(var(--u)*42);width:calc(var(--u)*22);height:calc(var(--u)*18);border:0;background:none;padding:0}
+.mClose::after{content:"";position:absolute;inset:calc(var(--u)*-12)}
+.mClose i{position:absolute;left:calc(var(--u)*1.1);right:calc(var(--u)*1.1);top:50%;height:calc(var(--u)*1.8);margin-top:calc(var(--u)*-.9);background:#1b1b1b;border-radius:9px}
+.mClose i:nth-child(1){animation:hbTop .3s cubic-bezier(.4,1.4,.5,1) both}
+.mClose i:nth-child(2){animation:hbMid .2s ease both}
+.mClose i:nth-child(3){animation:hbBot .3s cubic-bezier(.4,1.4,.5,1) both}
+#menuSheet.closing .mClose i:nth-child(1){animation:hbTopB .28s ease-in-out both}
+#menuSheet.closing .mClose i:nth-child(2){animation:hbMidB .28s ease both}
+#menuSheet.closing .mClose i:nth-child(3){animation:hbBotB .28s ease-in-out both}
+@keyframes hbTop{0%{translate:0 calc(var(--u)*-6);rotate:0deg}45%{translate:0 0;rotate:0deg}100%{translate:0 0;rotate:40deg}}
+@keyframes hbBot{0%{translate:0 calc(var(--u)*6);rotate:0deg}45%{translate:0 0;rotate:0deg}100%{translate:0 0;rotate:-40deg}}
+@keyframes hbMid{0%{opacity:1}100%{opacity:0;scale:.2 1}}
+@keyframes hbTopB{0%{translate:0 0;rotate:40deg}55%{translate:0 0;rotate:0deg}100%{translate:0 calc(var(--u)*-6);rotate:0deg}}
+@keyframes hbBotB{0%{translate:0 0;rotate:-40deg}55%{translate:0 0;rotate:0deg}100%{translate:0 calc(var(--u)*6);rotate:0deg}}
+@keyframes hbMidB{0%,50%{opacity:0;scale:.2 1}100%{opacity:1;scale:1 1}}
+/* メニューが開いているあいだは、下のハンバーガーを隠す(線が二重に見えないように) */
+.menuOpen #hamburger{visibility:hidden}
 /* 札の枠を画像にする(config.js の menuTag。全部の札で共通) */
 .has-menuTag .mTag{border:0;border-radius:0;box-shadow:none;background:var(--menuTag) center/100% 100% no-repeat}
 /* 札の位置と傾き:メニューボタンのすぐ左から、右下に向かって垂れ下がる(iPhone でも崩れないよう1枚ずつ数字で指定) */
-.mTag:nth-child(1){top:calc(var(--u)*22);right:calc(var(--u)*60.0);rotate:0deg;animation-delay:0.00s}
-.mTag:nth-child(2){top:calc(var(--u)*51);right:calc(var(--u)*52.4);rotate:-3.8deg;animation-delay:0.05s}
-.mTag:nth-child(3){top:calc(var(--u)*80);right:calc(var(--u)*43.6);rotate:-7.6deg;animation-delay:0.10s}
-.mTag:nth-child(4){top:calc(var(--u)*109);right:calc(var(--u)*33.6);rotate:-11.4deg;animation-delay:0.15s}
-.mTag:nth-child(5){top:calc(var(--u)*138);right:calc(var(--u)*22.4);rotate:-15.2deg;animation-delay:0.20s}
-.mTag:nth-child(6){top:calc(var(--u)*167);right:calc(var(--u)*10.0);rotate:-19.0deg;animation-delay:0.25s}
+.mTag:nth-child(1){top:calc(var(--u)*40);right:calc(var(--u)*128);rotate:0deg;animation-delay:0.00s}
+.mTag:nth-child(2){top:calc(var(--u)*78);right:calc(var(--u)*121);rotate:-4deg;animation-delay:0.05s}
+.mTag:nth-child(3){top:calc(var(--u)*116);right:calc(var(--u)*106);rotate:-9deg;animation-delay:0.10s}
+.mTag:nth-child(4){top:calc(var(--u)*154);right:calc(var(--u)*83);rotate:-15deg;animation-delay:0.15s}
+.mTag:nth-child(5){top:calc(var(--u)*192);right:calc(var(--u)*53);rotate:-22deg;animation-delay:0.20s}
+.mTag:nth-child(6){top:calc(var(--u)*230);right:calc(var(--u)*18);rotate:-30deg;animation-delay:0.25s}
 .tagMenu .mTag.tap{animation-delay:0s}
 
 /* ===== STADIO(コラージュ) ===== */

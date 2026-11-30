@@ -10,12 +10,12 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴは logo-charm.png) -->
 <div id="splash" role="status" aria-label="よみこみ中">
-  <div class="spLogo"><img src="logo-charm.png?v=52" alt="CHARM!"></div>
+  <div class="spLogo"><img src="logo-charm.png?v=55" alt="CHARM!"></div>
   <div class="spDots"><i></i><i></i><i></i></div>
 </div>
 <!-- はみ出した飾りなどで画面が横にずれないよう、ここで切る -->
@@ -26,7 +26,7 @@
   <section class="screen active" id="home">
     <!-- 上下の飾り(config.js の decoTop / decoBottom。画像が無ければ何も出ない) -->
     <div class="slot deco" id="decoTop" data-asset="decoTop" style="left:144;top:-88;width:362;height:222" aria-hidden="true"></div>
-    <div class="slot deco" id="decoBottom" data-asset="decoBottom" style="left:-160;top:600;width:452;height:262" aria-hidden="true"></div>
+    <div class="slot deco" id="decoBottom" data-asset="decoBottom" style="left:-160;top:548;width:452;height:262" aria-hidden="true"></div>
     <div class="slot" id="homeLogo" data-asset="homeLogo" style="left:17;top:30;width:134;height:56" aria-label="the everyday discovery &amp; creation app">
       <span class="fb logoFb"><i>the everyday</i><i>discovery</i><i>&amp; creation app</i></span>
     </div>
@@ -34,16 +34,16 @@
       <svg class="fb" viewBox="0 0 28 24"><path d="M2 4H26M2 12H26M2 20H26" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
 
-    <div class="slot blob v-charm" id="goCharm" data-asset="homeCharm" style="left:-52;top:90;width:400;height:226" role="button">
+    <div class="slot blob v-charm" id="goCharm" data-asset="homeCharm" style="left:-70;top:77;width:400;height:226" role="button">
       <span class="lab fb"><b>CHARM</b><small>CHARM をあつめる</small></span>
     </div>
-    <div class="slot blob v-box" id="goBox" data-asset="homeBox" style="left:-122;top:322;width:290;height:300" role="button">
+    <div class="slot blob v-box" id="goBox" data-asset="homeBox" style="left:-122;top:274;width:302;height:280" role="button">
       <span class="lab fb"><b>BOX</b><small>みる</small></span>
     </div>
-    <div class="slot blob v-studio" id="goStudio" data-asset="homeStudio" style="left:153;top:312;width:285;height:185" role="button">
+    <div class="slot blob v-studio" id="goStudio" data-asset="homeStudio" style="left:140;top:282;width:322;height:166" role="button">
       <span class="lab fb"><b>STADIO</b><small>つくる</small></span>
     </div>
-    <div class="slot blob v-archive" id="goArchive" data-asset="homeArchive" style="left:156;top:505;width:320;height:200" role="button">
+    <div class="slot blob v-archive" id="goArchive" data-asset="homeArchive" style="left:126;top:458;width:385;height:206" role="button">
       <span class="lab fb"><b>ARCHIVE</b><small>ふりかえる</small></span>
     </div>
   </section>
@@ -278,7 +278,7 @@
   <div id="menuSheet" hidden>
     <div class="msBg" id="msBg"></div>
     <!-- 紙の札が重なって垂れ下がるメニュー(右上の × で閉じる) -->
-    <button class="mClose" id="menuClose" aria-label="メニューをとじる"></button>
+    <button class="mClose" id="menuClose" aria-label="メニューをとじる"><i></i><i></i><i></i></button>
     <nav class="tagMenu" id="menuPanel">
       <button class="mTag" data-go="shoot" style="--i:0">charm</button>
       <button class="mTag" data-go="box" style="--i:1">box</button>
@@ -301,7 +301,7 @@
 
 </div>
 </div>
-<script src="config.js?v=52"></script>
-<script src="app.js?v=52"></script>
+<script src="config.js?v=55"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>

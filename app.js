@@ -277,13 +277,13 @@
   // 下バナー
   on('#navHome', () => show('home'));
   on('#navCharm', () => show('shoot'));
-  const openMenu = () => { const m = $('#menuSheet'); m.classList.remove('closing'); m.hidden = false; };
+  const openMenu = () => { const m = $('#menuSheet'); m.classList.remove('closing'); m.hidden = false; document.documentElement.classList.add('menuOpen'); };
   // 閉じるときは札が上にすっと戻ってから消える
   const closeMenu = () => {
     const m = $('#menuSheet');
     if (m.hidden || m.classList.contains('closing')) return;
     m.classList.add('closing');
-    setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 260);
+    setTimeout(() => { m.hidden = true; m.classList.remove('closing'); document.documentElement.classList.remove('menuOpen'); }, 300);
   };
   on('#navMenu', openMenu);
   on('#hamburger', openMenu);
@@ -294,7 +294,7 @@
     r.onclick = () => {
       if (r.classList.contains('tap')) return;
       r.classList.add('tap');
-      setTimeout(() => { r.classList.remove('tap'); $('#menuSheet').hidden = true; show(r.dataset.go); }, 280);
+      setTimeout(() => { r.classList.remove('tap'); $('#menuSheet').hidden = true; document.documentElement.classList.remove('menuOpen'); show(r.dataset.go); }, 280);
     };
   });
 
