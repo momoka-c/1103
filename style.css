@@ -476,13 +476,15 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .menuOpen #hamburger{visibility:hidden}
 /* 札の枠を画像にする(config.js の menuTag。全部の札で共通) */
 .has-menuTag .mTag{border:0;border-radius:0;box-shadow:none;background:var(--menuTag) center/100% 100% no-repeat}
-/* 札の位置と傾き:メニューボタンのすぐ左から、右下に向かって垂れ下がる(iPhone でも崩れないよう1枚ずつ数字で指定) */
-.mTag:nth-child(1){top:calc(var(--u)*40);right:calc(var(--u)*128);rotate:0deg;animation-delay:0.00s}
-.mTag:nth-child(2){top:calc(var(--u)*78);right:calc(var(--u)*121);rotate:-4deg;animation-delay:0.05s}
-.mTag:nth-child(3){top:calc(var(--u)*116);right:calc(var(--u)*106);rotate:-9deg;animation-delay:0.10s}
-.mTag:nth-child(4){top:calc(var(--u)*154);right:calc(var(--u)*83);rotate:-15deg;animation-delay:0.15s}
-.mTag:nth-child(5){top:calc(var(--u)*192);right:calc(var(--u)*53);rotate:-22deg;animation-delay:0.20s}
-.mTag:nth-child(6){top:calc(var(--u)*230);right:calc(var(--u)*18);rotate:-30deg;animation-delay:0.25s}
+/* 札はぜんぶ同じ幅(枠の画像も同じ幅で使う)。文字は真ん中 */
+.mTag{width:calc(var(--u)*136);justify-content:center;text-indent:.16em;transform-origin:50% 50%}
+/* 札の位置と傾き:正円の弧にそって、右下に向かって垂れ下がる(iPhone でも崩れないよう1枚ずつ数字で指定) */
+.mTag:nth-child(1){top:calc(var(--u)*40.5);left:calc(var(--u)*82.0);rotate:0deg;animation-delay:0.00s}
+.mTag:nth-child(2){top:calc(var(--u)*88.3);left:calc(var(--u)*87.0);rotate:-6deg;animation-delay:0.05s}
+.mTag:nth-child(3){top:calc(var(--u)*134.0);left:calc(var(--u)*101.9);rotate:-12deg;animation-delay:0.10s}
+.mTag:nth-child(4){top:calc(var(--u)*175.7);left:calc(var(--u)*125.9);rotate:-18deg;animation-delay:0.15s}
+.mTag:nth-child(5){top:calc(var(--u)*211.4);left:calc(var(--u)*158.1);rotate:-24deg;animation-delay:0.20s}
+.mTag:nth-child(6){top:calc(var(--u)*239.7);left:calc(var(--u)*197.0);rotate:-30deg;animation-delay:0.25s}
 .tagMenu .mTag.tap{animation-delay:0s}
 
 /* ===== STADIO(コラージュ) ===== */
