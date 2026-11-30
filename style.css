@@ -612,5 +612,28 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #homeLogo{z-index:3}
 .logoFb{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*1.5)}
 .logoFb i{font-style:normal;font-family:var(--font);font-weight:500;font-size:calc(var(--u)*13.5);line-height:1;letter-spacing:.02em;color:#1b1b1b;padding:calc(var(--u)*1.6) calc(var(--u)*8) calc(var(--u)*1.2);border:calc(var(--u)*1.3) solid #1b1b1b;border-radius:calc(var(--u)*9);background:#fff;white-space:nowrap}
-
+/* ===== 切り抜き画面(撮影のあと):赤・緑・オレンジを基調に ===== */
+#crop{--cr:#D45064;--mint:#74DFB2;--og:#F0952E}
+/* 写真の余った部分は水色ではなく、うすいグレー */
+#cropArea:has(#cropImg[src]:not([src=""])){background:#ECE9EB}
+/* 形ボタン:赤い四角の枠。えらんでいる形は赤くぬって、中の形を白に */
+#crop .shp{border:calc(var(--u)*1.6) solid var(--cr);border-radius:0;background:#fff;padding:calc(var(--u)*7);box-shadow:none;transition:background .15s}
+#crop .shp svg [fill]:not([fill=none]){fill:var(--cr)}
+#crop .shp svg [stroke]{stroke:var(--cr)}
+#crop .shp.on{background:var(--cr);box-shadow:none;filter:none}
+#crop .shp.on svg [fill]:not([fill=none]){fill:#fff}
+#crop .shp.on svg [stroke]{stroke:#fff}
+.has-shapeFrame #crop .shp{border:0;background:var(--shpFrame) center/100% 100% no-repeat;padding:calc(var(--u)*8)}
+.has-shapeFrame #crop .shp.on{background:var(--shpFrame) center/100% 100% no-repeat,var(--cr)}
+/* title:緑の帯の上に白い文字と白い線 */
+.cropTitleBg{position:absolute;background:var(--mint)}
+#crop .titleRow{border-bottom:calc(var(--u)*1.4) solid #fff}
+.has-cropTitleLine #crop .titleRow{border-bottom:0;background:none}
+.has-cropTitleLine #crop .titleRow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*6);background:#fff;-webkit-mask:var(--cropTitleLine) left bottom/100% 100% no-repeat;mask:var(--cropTitleLine) left bottom/100% 100% no-repeat}
+#crop .titleRow .tl,#crop .titleRow input{color:#fff;font-size:calc(var(--u)*15);letter-spacing:.14em}
+#crop .titleRow input::placeholder{color:rgba(255,255,255,.75)}
+#crop .dateOut{color:var(--og);font-size:calc(var(--u)*10.5);letter-spacing:.14em}
+/* ほぞんするボタン(画像が無いときは赤い紙) */
+#crop #boxBtn{--fill:var(--cr)}
+#crop #boxBtn .lab b{font-size:calc(var(--u)*14);letter-spacing:.2em}
 
