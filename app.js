@@ -564,7 +564,7 @@
     if (!g) return;
     if (!chosenBoxes.size) {
       const m = $('#boxConfirm b'); m.textContent = 'boxを選んでね';
-      setTimeout(() => { m.textContent = 'charm box'; }, 1400);
+      setTimeout(() => { m.textContent = '( ほぞんする )'; }, 1400);
       return;
     }
     const picked = boxes.filter(b => chosenBoxes.has(b.id)).map(b => b.id);
