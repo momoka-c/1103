@@ -504,9 +504,9 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #stDecoDate{right:5%}
 
 /* 下のパネル(config.js の studioPanel / studioTab / studioTabOn で画像にできる) */
-.stPanel{position:absolute;left:0;right:0;top:calc(var(--u)*450);bottom:0;z-index:20;display:flex;flex-direction:column;transition:translate .38s cubic-bezier(.3,1.2,.5,1)}
+.stPanel{position:absolute;left:calc(var(--u)*-10);right:calc(var(--u)*-10);top:calc(var(--u)*450);bottom:0;z-index:20;display:flex;flex-direction:column;transition:translate .38s cubic-bezier(.3,1.2,.5,1)}
 .stPanel.min{translate:0 calc(var(--u)*201)}
-.stTabs{position:relative;display:flex;gap:calc(var(--u)*8);padding:0 calc(var(--u)*14);height:calc(var(--u)*34);flex:none;touch-action:none}
+.stTabs{position:relative;display:flex;gap:calc(var(--u)*8);padding:0 calc(var(--u)*24);height:calc(var(--u)*34);flex:none;touch-action:none}
 .stTab{position:relative;top:calc(var(--u)*3);flex:1;height:calc(var(--u)*34);min-width:0;padding:0 calc(var(--u)*6);border:calc(var(--u)*2.2) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*8) calc(var(--u)*8) 0 0;background:#fff;color:var(--orange);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*13);letter-spacing:.1em;transition:transform .18s}
 .stTab.on{background:var(--orange);color:#fff;z-index:1}
 .stTab:active{transform:scale(.95)}
@@ -514,7 +514,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .has-studioTabOn .stTab.on{border:0;border-radius:0;background:var(--studioTabOn) center/100% 100% no-repeat}
 .stGrab{margin-left:auto;margin-right:calc(var(--u)*12);align-self:center;width:calc(var(--u)*34);height:calc(var(--u)*20);border:0;background:none;position:relative}
 .stGrab::before{content:"";position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:50%;height:calc(var(--u)*2.4);border-radius:9px;background:var(--orange)}
-.stBody{flex:1;min-height:0;background:#fff;border:calc(var(--u)*2.4) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*4) calc(var(--u)*6) 0 0;overflow-y:auto;scrollbar-width:none;padding:calc(var(--u)*12) calc(var(--u)*12) calc(var(--u)*30)}
+.stBody{flex:1;min-height:0;background:#fff;border:calc(var(--u)*2.4) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*4) calc(var(--u)*6) 0 0;overflow-y:auto;scrollbar-width:none;padding:calc(var(--u)*12) calc(var(--u)*20) calc(var(--u)*30)}
 .stBody::-webkit-scrollbar{display:none}
 .has-studioPanel .stBody{border:0;border-radius:0;background:var(--studioPanel) top center/100% 100% no-repeat}
 .stPane[hidden]{display:none}
@@ -522,13 +522,15 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .stTri{width:calc(var(--u)*26);height:calc(var(--u)*19);background-color:var(--lime);clip-path:polygon(0 0,100% 0,50% 100%)}
 .stTri.hasimg{clip-path:none;background-color:transparent;background-size:contain;background-repeat:no-repeat;background-position:center}
 .stGrid{display:grid;grid-template-columns:repeat(4,1fr);border:calc(var(--u)*7) solid var(--lime);background:var(--lime);gap:calc(var(--u)*4)}
-.stCell{aspect-ratio:1;border:0;padding:calc(var(--u)*6);background:#fff;min-width:0}
-.stCell img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.stCell{position:relative;aspect-ratio:1;border:0;padding:0;background:#fff;min-width:0;min-height:0;overflow:hidden;display:block;width:100%}
+/* 画像の大きさでマスの高さが変わらないように、中に浮かせて置く */
+.stCell img{position:absolute;left:calc(var(--u)*6);top:calc(var(--u)*6);width:calc(100% - var(--u)*12);height:calc(100% - var(--u)*12);object-fit:contain;display:block;pointer-events:none}
 .stCell.tap{animation:pop .3s ease-out}
 .stNote{font-size:calc(var(--u)*11);color:#888;text-align:center;line-height:1.8;padding:calc(var(--u)*12) 0;letter-spacing:.06em}
 .stNote[hidden]{display:none}
 #stFxBody[hidden]{display:none}
-.stChips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin-bottom:calc(var(--u)*14)}
+.stChips{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*10);margin-bottom:calc(var(--u)*16)}
+.stChips .stChip{width:100%;height:calc(var(--u)*36);padding:0;font-size:calc(var(--u)*12.5)}
 .stChip{border:calc(var(--u)*2) solid var(--orange);background:#fff;color:var(--orange);border-radius:999px;font-weight:700;font-size:calc(var(--u)*10.5);letter-spacing:.08em;padding:calc(var(--u)*5) calc(var(--u)*13);transition:transform .18s}
 .stChip.on{background:var(--orange);color:#fff}
 .stChip:active{transform:scale(.94)}
@@ -570,4 +572,10 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .stCfFrame .stCfImg{position:static;display:block;width:100%;height:100%;border:0;animation:none}
 /* title の下の線(config.js の studioTitleLine。無ければ切り抜き画面と同じ線) */
 .has-studioTitleLine #stConfirm .titleRow{border-bottom:0;background:var(--stTitleLine) left bottom/100% auto no-repeat}
+/* effect / background の行:ラベルの幅をそろえて、ボタンも大きめに */
+.stRow>span{width:calc(var(--u)*78);font-size:calc(var(--u)*11.5)}
+.stRow .stChip{height:calc(var(--u)*34);padding:0 calc(var(--u)*16);font-size:calc(var(--u)*12);display:inline-flex;align-items:center;justify-content:center}
+.stSw,.stPick{width:calc(var(--u)*24);height:calc(var(--u)*24)}
+.stSws{gap:calc(var(--u)*8)}
+#stFxAmt{height:calc(var(--u)*30)}
 
