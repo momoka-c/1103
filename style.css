@@ -470,7 +470,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .tagMenu .mTag.tap{animation-delay:0s}
 
 /* ===== STADIO(コラージュ) ===== */
-#studio{overflow:hidden}
+#studio{overflow:visible}
 /* 黒い手描きっぽい枠(config.js の studioFrame で画像にできる) */
 .stFrame{position:absolute;z-index:1;border:calc(var(--u)*2.4) solid var(--orange);border-radius:calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*5) calc(var(--u)*3)/calc(var(--u)*2) calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*4);box-sizing:border-box;background:#fff}
 /* コラージュの枠は、下のパネルと同じオレンジの枠(studioPanel)を使う */
@@ -578,4 +578,9 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .stSw,.stPick{width:calc(var(--u)*24);height:calc(var(--u)*24)}
 .stSws{gap:calc(var(--u)*8)}
 #stFxAmt{height:calc(var(--u)*30)}
+/* 下のパネルを画面のはしからはしまで広げる(左右・下のオレンジの線は画面の外へ) */
+.stPanel{--ex:calc((100vw - var(--u)*360) / 2 + var(--u)*10);left:calc(var(--ex) * -1);right:calc(var(--ex) * -1);bottom:calc(var(--u)*-120)}
+.stPanel.min{translate:0 calc(var(--u)*321)}
+.stTabs{padding:0 calc(var(--ex) + var(--u)*14)}
+.stBody{padding:calc(var(--u)*12) calc(var(--ex) + var(--u)*10) calc(var(--u)*150)}
 
