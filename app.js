@@ -16,6 +16,15 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // 要素が無くてもエラーで止まらないようにする(HTMLから消したボタンがあっても他の機能は動く)
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
+  // 画面を時計・ツールバーの裏までいっぱいに使うため、ページは固定していない。
+  // そのかわり、iPhone が勝手にスクロールしてずれたら、すぐ元の位置に戻す
+  const unscroll = () => {
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // 文字を入力中は、入力欄が見えるようにずらしたままにする
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  };
+  window.addEventListener('scroll', unscroll, { passive: true });
+  document.addEventListener('focusout', () => setTimeout(unscroll, 60));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(unscroll, 60));
   // 例: 25 October 2026(切り抜き画面の日付)
   const todayLong = (d = new Date()) => `${d.getDate()} ${['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]} ${d.getFullYear()}`;
 
