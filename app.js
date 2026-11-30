@@ -130,7 +130,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', studioFrame: '--studioFrame', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
       menuTag: '--menuTag', frameAlbum: '--frAlbum',
       chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
@@ -1419,17 +1419,17 @@
 
   /* =====================================================================
      STADIO(コラージュ)
-     - charm タブ:box の charm をタップして黒い枠の中に置く
-     - 置いた charm はドラッグで移動、ハンドルで 大きさ / 縦横 / 角度 を変える
+     - charm タブ:box の charm をタップして黒い枠(正方形)の中に置く
+     - 置いた charm はドラッグで移動、ハンドルや二本指で 大きさ / 縦横 / 角度 を変える
      - effect タブ:えらんだ charm に なみなみ・せん など
-     - color タブ:背景の色、ロゴ・タイトル・日付
-     - かんせい:ARCHIVE に作品として保存(あとから何度でも編集できる)
+     - background タブ:背景の色、または端末の画像を背景にする
+     - かんせい:title を確認して ARCHIVE に保存(あとから何度でも編集できる)
      ===================================================================== */
-  const CW = 1080, CH = 1350; // 書き出すときの大きさ(4:5)
+  const CW = 1080, CH = 1080; // 書き出すときの大きさ(正方形)
   const ST_BGS = ['#ffffff', '#FBFAEC', '#F4C6D3', '#6BB5D3', '#D2D44A', '#55A14B', '#D96F3C', '#B03A5A', '#1b1b1b'];
   const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
   const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['line', 'せん'], ['edge', 'ふちどり'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
-  const newStudio = () => ({ pieces: [], sel: null, bg: '#ffffff', logo: false, title: '', showDate: false, date: ymd(new Date()), ink: '#1b1b1b', editId: null, editDate: null, box: curBox });
+  const newStudio = () => ({ pieces: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, title: '', editId: null, editDate: null, box: curBox });
   let st = newStudio();
   const col = $('#collage');
 
@@ -1502,6 +1502,7 @@
   // 見た目の幅・高さ(枠の幅に対する割合)。effect で広がった分も入れる
   const pieceBox = p => ({ w: p.w * (p.exW || 1), h: p.h * (p.exH || 1) });
   function placeEl(el, p) {
+    if (!el) return;
     const b = pieceBox(p);
     el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%';
     el.style.width = b.w * 100 + '%'; el.style.height = (b.h / ratio()) * 100 + '%';
@@ -1516,7 +1517,7 @@
       placeEl(el, p); col.appendChild(el);
     });
     $('#stEmpty').hidden = !!st.pieces.length;
-    renderDeco(); renderFxPane();
+    renderBg(); renderFxPane();
   }
   function selectPiece(id) {
     st.sel = id;
@@ -1524,61 +1525,85 @@
     renderFxPane();
   }
   const topZ = () => Math.max(0, ...st.pieces.map(q => q.z)) + 1;
+  const pieceEl = p => $(`.stPiece[data-id="${p.id}"]`, col);
 
   // charm を置く
   async function addPiece(it) {
     const im = await loadImg(it.img), ar = im.height / im.width;
-    const w = ar > 1.25 ? 0.34 / ar * 1.25 : 0.34;
-    const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), itemId: it.id, src: it.img, im, ar, w, h: w * ar, x: .5 + rnd(-.12, .12), y: .42 + rnd(-.1, .1), r: rnd(-8, 8), z: topZ(), fx: { type: 'none', color: '#1b1b1b', amt: 1 } };
+    const w = ar > 1 ? 0.36 / ar : 0.36;
+    const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), itemId: it.id, src: it.img, im, ar, w, h: w * ar, x: .5 + rnd(-.12, .12), y: .5 + rnd(-.12, .12), r: rnd(-8, 8), z: topZ(), fx: { type: 'none', color: '#1b1b1b', amt: 1 } };
     await applyFx(p);
     st.pieces.push(p); st.sel = p.id;
     renderStudio();
-    const el = $(`.stPiece[data-id="${p.id}"]`, col); if (el) el.classList.add('pop');
+    const el = pieceEl(p); if (el) el.classList.add('pop');
   }
 
-  // 動かす・大きさ・縦横・角度
+  // 動かす・大きさ・縦横・角度(1本指)/ 二本指で拡大・縮小
+  const ptrs = new Map(); let gest = null;
+  const twoDist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
   col.addEventListener('pointerdown', e => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { col.setPointerCapture(e.pointerId); } catch (er) { /* noop */ }
+    if (ptrs.size === 2) {
+      // 二本指になったら、選んでいる charm をピンチで拡大・縮小
+      const p = st.pieces.find(x => x.id === st.sel);
+      gest = p ? { type: 'pinch', p, el: pieceEl(p), d0: twoDist(), w: p.w, h: p.h } : null;
+      e.preventDefault(); return;
+    }
+    if (ptrs.size > 2) return;
     const el = e.target.closest('.stPiece');
-    if (!el) { if (!e.target.closest('.stDeco')) selectPiece(null); return; }
+    if (!el) { selectPiece(null); gest = null; return; }
     e.preventDefault();
     const p = st.pieces.find(x => x.id === el.dataset.id); if (!p) return;
     const h = e.target.dataset.h;
-    if (p.id !== st.sel) { selectPiece(p.id); if (h) return; }
-    if (h === 'del') { st.pieces = st.pieces.filter(q => q !== p); st.sel = null; renderStudio(); return; }
-    if (h === 'front') { p.z = topZ(); placeEl(el, p); return; }
-    const r = col.getBoundingClientRect(), W = r.width;
+    if (p.id !== st.sel) selectPiece(p.id);
+    if (h === 'del') { st.pieces = st.pieces.filter(q => q !== p); st.sel = null; gest = null; renderStudio(); return; }
+    if (h === 'front') { p.z = topZ(); placeEl(el, p); gest = null; return; }
+    const r = col.getBoundingClientRect();
     const cx = r.left + p.x * r.width, cy = r.top + p.y * r.height;
-    const a0 = p.r * Math.PI / 180, start = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, w: p.w, h: p.h, d: Math.hypot(e.clientX - cx, e.clientY - cy) || 1 };
-    col.setPointerCapture(e.pointerId);
-    const mv = ev => {
-      const dx = ev.clientX - cx, dy = ev.clientY - cy;
-      if (!h) {
-        p.x = clamp(start.px + (ev.clientX - start.x) / r.width, 0, 1); p.y = clamp(start.py + (ev.clientY - start.y) / r.height, 0, 1);
-      } else if (h === 'rot') {
-        let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
-        deg = ((deg % 360) + 540) % 360 - 180;
-        const near = Math.round(deg / 45) * 45; if (Math.abs(deg - near) < 4) deg = near; // 45°ごとにぴたっと止まる
-        p.r = deg;
-      } else if (h === 'sc') {
-        const k = clamp(Math.hypot(dx, dy) / start.d, .15, 6);
-        p.w = clamp(start.w * k, .04, 1.6); p.h = p.w * start.h / start.w;
-      } else if (h === 'w') {
-        const lx = dx * Math.cos(a0) + dy * Math.sin(a0);
-        p.w = clamp(Math.abs(lx) * 2 / W, .04, 1.6);
-      } else if (h === 'h') {
-        const ly = -dx * Math.sin(a0) + dy * Math.cos(a0);
-        p.h = clamp(Math.abs(ly) * 2 / W, .04, 2);
-      }
-      placeEl(el, p);
-    };
-    const up = () => { col.removeEventListener('pointermove', mv); col.removeEventListener('pointerup', up); col.removeEventListener('pointercancel', up); };
-    col.addEventListener('pointermove', mv); col.addEventListener('pointerup', up); col.addEventListener('pointercancel', up);
+    gest = { type: h || 'move', p, el, r, cx, cy, a0: p.r * Math.PI / 180, sx: e.clientX, sy: e.clientY, px: p.x, py: p.y, w: p.w, h: p.h, d: Math.hypot(e.clientX - cx, e.clientY - cy) || 1 };
   });
+  col.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const g = gest; if (!g) return;
+    const p = g.p;
+    if (g.type === 'pinch') {
+      if (ptrs.size < 2) return;
+      const k = clamp(twoDist() / g.d0, .15, 6);
+      p.w = clamp(g.w * k, .04, 1.6); p.h = p.w * g.h / g.w;
+      placeEl(g.el, p); return;
+    }
+    const { r } = g, W = r.width, dx = e.clientX - g.cx, dy = e.clientY - g.cy;
+    if (g.type === 'move') {
+      p.x = clamp(g.px + (e.clientX - g.sx) / r.width, 0, 1); p.y = clamp(g.py + (e.clientY - g.sy) / r.height, 0, 1);
+    } else if (g.type === 'rot') {
+      let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      deg = ((deg % 360) + 540) % 360 - 180;
+      const near = Math.round(deg / 45) * 45; if (Math.abs(deg - near) < 4) deg = near; // 45°ごとにぴたっと止まる
+      p.r = deg;
+    } else if (g.type === 'sc') {
+      const k = clamp(Math.hypot(dx, dy) / g.d, .15, 6);
+      p.w = clamp(g.w * k, .04, 1.6); p.h = p.w * g.h / g.w;
+    } else if (g.type === 'w') {
+      p.w = clamp(Math.abs(dx * Math.cos(g.a0) + dy * Math.sin(g.a0)) * 2 / W, .04, 1.6);
+    } else if (g.type === 'h') {
+      p.h = clamp(Math.abs(-dx * Math.sin(g.a0) + dy * Math.cos(g.a0)) * 2 / W, .04, 2);
+    }
+    placeEl(g.el, p);
+  });
+  const ptrEnd = e => {
+    ptrs.delete(e.pointerId);
+    // ピンチが終わったら、残った指で急に動かないように一度止める
+    if (gest && gest.type === 'pinch') { if (ptrs.size < 2) gest = null; }
+    else if (!ptrs.size) gest = null;
+  };
+  col.addEventListener('pointerup', ptrEnd); col.addEventListener('pointercancel', ptrEnd);
   // ダブルタップで角度をまっすぐに戻す
   col.addEventListener('dblclick', e => {
     if (e.target.dataset.h !== 'rot') return;
     const p = st.pieces.find(x => x.id === st.sel); if (!p) return;
-    p.r = 0; placeEl(e.target.closest('.stPiece'), p);
+    p.r = 0; placeEl(pieceEl(p), p);
   });
 
   /* ---------- タブ・パネル ---------- */
@@ -1600,7 +1625,7 @@
     $('#stBoxName').textContent = boxLabel(st.box);
     const items = (await getAll('items')).filter(i => inBox(i, st.box)).sort(byTime);
     const g = $('#stGrid'); g.innerHTML = '';
-    const total = Math.max(12, Math.ceil(items.length / 4) * 4);
+    const total = Math.max(8, Math.ceil(items.length / 4) * 4);
     for (let i = 0; i < total; i++) {
       const c = document.createElement('button'); c.className = 'stCell';
       const it = items[i];
@@ -1621,11 +1646,10 @@
   $('#studio').addEventListener('pointerdown', e => { if (!stPick.hidden && !e.target.closest('#stPick') && !e.target.closest('#stBoxSel')) stPick.hidden = true; });
 
   // effect タブ
-  const fxBox = $('#stFxList');
   FX.forEach(([k, n]) => {
     const b = document.createElement('button'); b.className = 'stChip'; b.dataset.k = k; b.textContent = n;
     b.onclick = () => setFx({ type: k });
-    fxBox.appendChild(b);
+    $('#stFxList').appendChild(b);
   });
   ST_INKS.forEach(c => {
     const b = document.createElement('button'); b.className = 'stSw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
@@ -1634,13 +1658,13 @@
   });
   $('#stFxAmt').oninput = e => setFx({ amt: +e.target.value }, true);
   let fxTimer = null;
-  async function setFx(ch, slow) {
+  function setFx(ch, slow) {
     const p = st.pieces.find(x => x.id === st.sel); if (!p) return;
     Object.assign(p.fx, ch);
     renderFxPane();
     const run = async () => {
       await applyFx(p);
-      const el = $(`.stPiece[data-id="${p.id}"]`, col);
+      const el = pieceEl(p);
       if (el) { el.querySelector('img').src = p.view; placeEl(el, p); }
     };
     clearTimeout(fxTimer);
@@ -1657,94 +1681,94 @@
     $('#stFxAmt').value = p.fx.amt || 1;
   }
 
-  // color タブ:背景・ロゴ・タイトル・日付
+  // background タブ:色 / 端末の画像
   ST_BGS.forEach(c => {
     const b = document.createElement('button'); b.className = 'stSw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
-    b.onclick = () => { st.bg = c; renderDeco(); };
+    b.onclick = () => { st.bg = c; st.bgImg = null; st.bgIm = null; renderBg(); };
     $('#stBgs').appendChild(b);
   });
-  $('#stBgPick').oninput = e => { st.bg = e.target.value; renderDeco(); };
-  ST_INKS.forEach(c => {
-    const b = document.createElement('button'); b.className = 'stSw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
-    b.onclick = () => { st.ink = c; renderDeco(); };
-    $('#stInks').appendChild(b);
-  });
-  on('#stLogo', () => { st.logo = !st.logo; renderDeco(); });
-  on('#stDateOn', () => { st.showDate = !st.showDate; renderDeco(); });
-  $('#stTitle').oninput = e => { st.title = e.target.value; renderDeco(); };
-  $('#stDate').onchange = e => { st.date = e.target.value || ymd(new Date()); renderDeco(); };
-  function renderDeco() {
-    col.style.background = st.bg;
-    $$('#stBgs .stSw').forEach(b => b.classList.toggle('on', b.dataset.c === st.bg));
-    $$('#stInks .stSw').forEach(b => b.classList.toggle('on', b.dataset.c === st.ink));
-    $('#stLogo').classList.toggle('on', st.logo); $('#stLogo').textContent = st.logo ? 'あり' : 'なし';
-    $('#stDateOn').classList.toggle('on', st.showDate); $('#stDateOn').textContent = st.showDate ? 'あり' : 'なし';
-    if ($('#stTitle').value !== st.title) $('#stTitle').value = st.title;
-    $('#stDate').value = st.date;
-    const d = $('#stDeco');
-    d.style.color = st.ink;
-    $('#stDecoLogo').hidden = !st.logo;
-    $('#stDecoTitle').textContent = st.title; $('#stDecoTitle').hidden = !st.title;
-    $('#stDecoDate').textContent = longDate(st.date); $('#stDecoDate').hidden = !st.showDate;
+  $('#stBgPick').oninput = e => { st.bg = e.target.value; st.bgImg = null; st.bgIm = null; renderBg(); };
+  $('#stBgFile').onchange = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    // 大きすぎる写真は、書き出す大きさ(1080)に合わせて小さくしてから使う
+    const url = URL.createObjectURL(f);
+    try {
+      const im = await loadImg(url), c = document.createElement('canvas');
+      const kk = Math.max(CW / im.width, CH / im.height); // 枠いっぱいに敷く(はみ出た分は切る)
+      c.width = CW; c.height = CH;
+      drawHQ(c.getContext('2d'), im, 0, 0, im.width, im.height, (CW - im.width * kk) / 2, (CH - im.height * kk) / 2, im.width * kk, im.height * kk);
+      st.bgImg = c.toDataURL('image/jpeg', 0.9); st.bgIm = await loadImg(st.bgImg);
+      renderBg();
+    } catch (er) { alert('この画像はつかえませんでした'); }
+    URL.revokeObjectURL(url);
+  };
+  on('#stBgClear', () => { st.bgImg = null; st.bgIm = null; renderBg(); });
+  function renderBg() {
+    col.style.backgroundColor = st.bg;
+    col.style.backgroundImage = st.bgImg ? `url("${st.bgImg}")` : 'none';
+    $$('#stBgs .stSw').forEach(b => b.classList.toggle('on', !st.bgImg && b.dataset.c === st.bg));
+    $('#stBgImgBtn').classList.toggle('on', !!st.bgImg);
+    $('#stBgClear').hidden = !st.bgImg;
   }
-  assetImg('logoCharm').then(im => { if (im) $('#stDecoLogo').src = im.src; });
 
   /* ---------- 書き出し ---------- */
-  async function collageCanvas() {
+  function collageCanvas() {
     const c = document.createElement('canvas'); c.width = CW; c.height = CH;
     const x = c.getContext('2d');
     x.fillStyle = st.bg; x.fillRect(0, 0, CW, CH);
+    if (st.bgIm) drawHQ(x, st.bgIm, 0, 0, st.bgIm.width, st.bgIm.height, 0, 0, CW, CH);
     [...st.pieces].sort((a, b) => a.z - b.z).forEach(p => {
       const b = pieceBox(p), pw = b.w * CW, ph = b.h * CW;
       x.save(); x.translate(p.x * CW, p.y * CH); x.rotate(p.r * Math.PI / 180);
       drawHQ(x, p.out, 0, 0, p.out.width, p.out.height, -pw / 2, -ph / 2, pw, ph); x.restore();
     });
-    const m = CW * 0.05;
-    if (st.logo) {
-      const logo = await assetImg('logoCharm');
-      if (logo) { const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }; const w = CW * 0.26, h = w * lb.h / lb.w; drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, CW - m - w, m, w, h); }
-    }
-    x.fillStyle = st.ink; x.textBaseline = 'alphabetic';
-    x.font = `500 ${Math.round(CW * 0.036)}px ${FONT}`;
-    try { x.letterSpacing = '3px'; } catch (e) { /* 未対応は無視 */ }
-    if (st.title) { x.textAlign = 'left'; x.fillText(st.title, m, CH - m); }
-    if (st.showDate) { x.textAlign = 'right'; x.fillText(longDate(st.date), CW - m, CH - m); }
     return c;
   }
 
-  // かんせい = ARCHIVE に作品として保存(同じ作品を編集していたら上書き)
-  on('#stDone', async () => {
+  // かんせい → title の確認 → ARCHIVE に保存(同じ作品を編集していたら上書き)
+  let cfImg = null;
+  on('#stDone', () => {
     if (!st.pieces.length) { alert('まず charm を置いてね'); return; }
-    await fontsReady();
-    const big = await collageCanvas();
-    const s = document.createElement('canvas'); s.width = 720; s.height = 900;
-    drawHQ(s.getContext('2d'), big, 0, 0, CW, CH, 0, 0, 720, 900);
+    const s = document.createElement('canvas'); s.width = 900; s.height = 900;
+    drawHQ(s.getContext('2d'), collageCanvas(), 0, 0, CW, CH, 0, 0, 900, 900);
+    cfImg = s.toDataURL('image/jpeg', 0.9);
+    $('#stCfImg').src = cfImg;
+    $('#stCfTitle').value = st.title || '';
+    $('#stCfDate').textContent = todayLong(st.editDate ? new Date(st.editDate + 'T00:00') : new Date());
+    $('#stConfirm').hidden = false;
+  });
+  on('#stCfBack', () => { $('#stConfirm').hidden = true; });
+  $('#stCfTitle').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+  on('#stCfSave', async () => {
+    if (!cfImg) return;
+    st.title = $('#stCfTitle').value.trim();
     const now = new Date();
     const id = st.editId || 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     await put('works', {
-      id, img: s.toDataURL('image/jpeg', 0.88),
-      notice: st.title.trim(),
+      id, img: cfImg,
+      notice: st.title,
       date: st.editDate || ymd(now), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
       box: st.box,
       used: [...new Set(st.pieces.map(p => p.itemId).filter(Boolean))],
       collage: {
-        v: 1, bg: st.bg, logo: st.logo, title: st.title, showDate: st.showDate, date: st.date, ink: st.ink,
+        v: 2, bg: st.bg, bgImg: st.bgImg,
         pieces: st.pieces.map(p => ({ itemId: p.itemId, src: p.src, x: p.x, y: p.y, w: p.w, h: p.h, r: p.r, z: p.z, fx: { ...p.fx } }))
       }
     });
     st.editId = id; st.editDate = st.editDate || ymd(now);
-    const b = $('#stDone'); b.classList.add('done');
-    const lab = b.querySelector('b'); if (lab) lab.textContent = 'ほぞんした!';
-    setTimeout(() => { b.classList.remove('done'); if (lab) lab.textContent = 'かんせい'; }, 1600);
+    $('#stConfirm').hidden = true;
+    show('archive'); // ARCHIVE に追加されたのを見せる
   });
 
   // ARCHIVE の作品をもう一度編集する
   async function editWork(w) {
     st = newStudio();
-    st.editId = w.id; st.editDate = w.date; st.box = w.box && w.box !== 'all' ? w.box : curBox;
+    st.editId = w.id; st.editDate = w.date; st.title = w.notice || ''; st.box = w.box && w.box !== 'all' ? w.box : curBox;
     const cd = w.collage;
     if (cd) {
-      Object.assign(st, { bg: cd.bg, logo: !!cd.logo, title: cd.title || w.notice || '', showDate: !!cd.showDate, date: cd.date || w.date, ink: cd.ink || '#1b1b1b' });
+      st.bg = cd.bg || '#ffffff';
+      if (cd.bgImg) { try { st.bgImg = cd.bgImg; st.bgIm = await loadImg(cd.bgImg); } catch (e) { st.bgImg = null; } }
       const items = await getAll('items');
       for (const q of cd.pieces) {
         const it = items.find(i => i.id === q.itemId);
@@ -1752,15 +1776,17 @@
         try {
           const im = await loadImg(src);
           const p = { ...q, id: 'p' + Math.random().toString(36).slice(2, 9), src, im, ar: im.height / im.width, fx: { type: 'none', color: '#1b1b1b', amt: 1, ...(q.fx || {}) } };
+          // 前の 4:5 の作品は、正方形に合わせて位置をつめる
+          if (cd.v === 1) { p.y = .5 + (p.y - .5) * 1.25; }
           await applyFx(p); st.pieces.push(p);
         } catch (e) { /* 読めない charm はとばす */ }
       }
     } else {
       // 前の作り方の作品:1枚の絵として置いて、その上に足していけるようにする
-      st.title = w.notice || '';
-      const im = await loadImg(w.img);
-      const p = { id: 'p0', itemId: null, src: w.img, im, ar: im.height / im.width, w: 1, h: im.height / im.width, x: .5, y: .5, r: 0, z: 1, fx: { type: 'none', color: '#1b1b1b', amt: 1 } };
-      p.h = Math.min(p.h, ratio()); await applyFx(p); st.pieces.push(p);
+      const im = await loadImg(w.img), ar = im.height / im.width;
+      const ww = ar > 1 ? 1 / ar : 1;
+      const p = { id: 'p0', itemId: null, src: w.img, im, ar, w: ww, h: ww * ar, x: .5, y: .5, r: 0, z: 1, fx: { type: 'none', color: '#1b1b1b', amt: 1 } };
+      await applyFx(p); st.pieces.push(p);
     }
     show('studio');
   }
@@ -1770,7 +1796,7 @@
   }
 
   async function initStudio() {
-    $('#stPanel').classList.remove('min');
+    $('#stPanel').classList.remove('min'); $('#stConfirm').hidden = true;
     renderStudio(); await renderStGrid();
   }
 

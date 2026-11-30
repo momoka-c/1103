@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 38;
+window.ASSET_VER = 40;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -51,10 +51,10 @@ window.ASSETS = {
 
   // ---- STADIO(コラージュ) ----
   btnDone:      "btn-done.png",       // 右上の「かんせい」ボタン(無ければオレンジの紙)
-  studioFrame:  "studio-frame.png",   // コラージュを作る黒い枠(縦横 4:5)
-  studioPanel:  "studio-panel.png",   // 下のパネルの枠(オレンジ)
+  studioPanel:  "studio-panel.png",   // 下のパネルとコラージュの枠(オレンジ。共通)
   studioTab:    "studio-tab.png",     // 「charm / effect / color」タブ(えらんでいない時)
   studioTabOn:  "studio-tab-on.png",  // 同じタブ(えらんでいる時)
+  btnStudioSave:"btn-studio-save.png",// かんせいのあとの title 確認画面の「ほぞん」ボタン
 
   // ---- 各画面の右上タイトル ----
   blobBox:      "blob-box.png",
