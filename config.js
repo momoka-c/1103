@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 37;
+window.ASSET_VER = 38;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -48,6 +48,13 @@ window.ASSETS = {
 
   // ---- ハンバーガーメニューの札の枠(文字は上にのる。無ければ白い紙+黒い線) ----
   menuTag:      "menu-tag.png",       // 全部の札で共通の枠
+
+  // ---- STADIO(コラージュ) ----
+  btnDone:      "btn-done.png",       // 右上の「かんせい」ボタン(無ければオレンジの紙)
+  studioFrame:  "studio-frame.png",   // コラージュを作る黒い枠(縦横 4:5)
+  studioPanel:  "studio-panel.png",   // 下のパネルの枠(オレンジ)
+  studioTab:    "studio-tab.png",     // 「charm / effect / color」タブ(えらんでいない時)
+  studioTabOn:  "studio-tab-on.png",  // 同じタブ(えらんでいる時)
 
   // ---- 各画面の右上タイトル ----
   blobBox:      "blob-box.png",

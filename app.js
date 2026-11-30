@@ -130,7 +130,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake',
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', studioFrame: '--studioFrame', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
       menuTag: '--menuTag', frameAlbum: '--frAlbum',
       chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
@@ -208,10 +208,10 @@
   }
   async function fillBoxSelects() {
     await loadBoxes();
-    ['alBox', 'shBox', 'stBox'].forEach(id => {
+    ['alBox', 'shBox'].forEach(id => {
       const s = $('#' + id), keep = s.value;
       s.innerHTML = '<option value="all">すべて</option>' + boxes.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-      s.value = [...s.options].some(o => o.value === keep) ? keep : (id === 'stBox' ? curBox : 'all');
+      s.value = [...s.options].some(o => o.value === keep) ? keep : 'all';
     });
   }
 
@@ -232,12 +232,12 @@
     if (id === 'calendar') renderCalendar();
     if (id === 'album') { initRange('al'); fillBoxSelects(); }
     if (id === 'sheet') { initRange('sh'); fillBoxSelects(); }
-    if (id === 'studio') fillBoxSelects();
+    if (id === 'studio') initStudio();
     if (id === 'chars') renderChars();
   };
   on('#goCharm', () => show('shoot'));
   on('#goBox', () => show('box'));
-  on('#goStudio', () => show('studio'));
+  on('#goStudio', () => openStudio());
   on('#goArchive', () => show('archive'));
   on('#shootClose', () => show('home'));
   on('#shootBlob', () => show('home'));
@@ -717,8 +717,10 @@
       $('#dNotice').textContent = `${obj.name}\n${obj.traits.join(' ・ ')}`;
       $('#dDate').textContent = fmt(obj.date);
     }
+    $('#dEdit').hidden = type !== 'work'; // 作品はいつでも編集しなおせる
     $('#detail').hidden = false;
   }
+  on('#dEdit', () => { if (current && current.type === 'work') { $('#detail').hidden = true; editWork(current.obj); } });
   on('#dClose', () => { $('#detail').hidden = true; });
   $('#detail').onclick = e => { if (e.target.id === 'detail') $('#detail').hidden = true; };
   on('#dDel', async () => {
@@ -886,7 +888,7 @@
   // 大きな画像をいきなり小さく描くとガタガタになるので、半分ずつ縮めてから描く(ロゴなどをきれいに)
   function drawHQ(ctx, im, sx, sy, sw, sh, dx, dy, dw, dh) {
     let src = im, x0 = sx, y0 = sy, w = sw, h = sh;
-    const sc = Math.abs((ctx.getTransform && ctx.getTransform().a) || 1), tw = dw * sc, th = dh * sc; // 実際に描かれるピクセル数
+    const tm = ctx.getTransform ? ctx.getTransform() : null, sc = (tm && Math.hypot(tm.a, tm.b)) || 1, tw = dw * sc, th = dh * sc; // 実際に描かれるピクセル数(回転していても正しく)
     while (w / 2 >= tw && h / 2 >= th) {
       const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w / 2)); c.height = Math.max(1, Math.round(h / 2));
       const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
@@ -897,6 +899,32 @@
     ctx.drawImage(src, x0, y0, w, h, dx, dy, dw, dh);
   }
   const drawFit = (ctx, im, dx, dy, dw, dh) => drawHQ(ctx, im, 0, 0, im.width, im.height, dx, dy, dw, dh);
+
+  // 作品に使った charm の元写真(なければ切り抜いた charm)
+  async function workOrigins(w) {
+    const ids = w.used || (w.collage ? [...new Set(w.collage.pieces.map(p => p.itemId).filter(Boolean))] : []);
+    if (!ids.length) return [];
+    const items = await getAll('items'), out = [];
+    for (const id of ids.slice(0, 12)) {
+      const it = items.find(i => i.id === id); if (!it) continue;
+      try { out.push(await loadImg(it.orig || it.img)); } catch (er) { /* 読めないものはとばす */ }
+    }
+    return out;
+  }
+  // 画像を枠の中にできるだけ大きく、きれいにならべる
+  function drawGrid(ctx, ims, X, Y, W, H) {
+    const n = ims.length, gap = 14;
+    let best = { c: 1, s: 0 };
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), s = Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1)) / r); if (s > best.s) best = { c, s }; }
+    const c = best.c, r = Math.ceil(n / c), cw = (W - gap * (c - 1)) / c, chh = (H - gap * (r - 1)) / r;
+    const cell = Math.min(cw, chh), gw = c * cell + gap * (c - 1), gh = r * cell + gap * (r - 1);
+    const ox = X + (W - gw) / 2, oy = Y + (H - gh) / 2;
+    ims.forEach((im, i) => {
+      const cx = ox + (i % c) * (cell + gap), cy = oy + Math.floor(i / c) * (cell + gap);
+      const k = Math.min(cell / im.width, cell / im.height), w = im.width * k, h = im.height * k;
+      drawFit(ctx, im, cx + (cell - w) / 2, cy + (cell - h) / 2, w, h);
+    });
+  }
 
   // 1ページ=1つ(charm か 作品)
   async function drawPage(e, from, to) {
@@ -918,19 +946,29 @@
     if (logo) { const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }; const w = 215, h = w * lb.h / lb.w; drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, W - 52 - w, 58, w, h); }
     else { setFont(52, 2); x.textAlign = 'right'; x.fillText('CHARM!', W - 52, 105); x.textAlign = 'left'; }
 
-    // 左:元写真(作品のときはコラージュ)
-    const photo = await loadImg(e.kind === 'work' ? e.img : (e.orig || e.img));
-    // 写真のわくの中で、たて・よこ ともに真ん中にそろえる
-    const bx0 = 47, by0 = 160, bw = 522, bh = 698, k = Math.min(bw / photo.width, bh / photo.height);
-    const pw = photo.width * k, ph = photo.height * k;
-    drawFit(x, photo, bx0 + (bw - pw) / 2, by0 + (bh - ph) / 2, pw, ph);
+    // 左:元写真(作品のときは、使った charm の元写真をならべる)
+    const bx0 = 47, by0 = 160, bw = 522, bh = 698;
+    if (e.kind === 'work') {
+      const ims = await workOrigins(e);
+      if (ims.length) drawGrid(x, ims, bx0, by0, bw, bh);
+    } else {
+      const photo = await loadImg(e.orig || e.img);
+      // 写真のわくの中で、たて・よこ ともに真ん中にそろえる
+      const k = Math.min(bw / photo.width, bh / photo.height), pw = photo.width * k, ph = photo.height * k;
+      drawFit(x, photo, bx0 + (bw - pw) / 2, by0 + (bh - ph) / 2, pw, ph);
+    }
 
     // 右:title / charm / date
     setFont(26); x.fillStyle = TXT;
     x.fillText('title:', 643, 188);
     const lx = 643 + x.measureText('title:').width + 18;
     wrapText(x, e.notice || '', 1168 - lx, 3).forEach((l, i) => x.fillText(l, lx, 188 + i * 34));
-    if (e.kind !== 'work') {
+    if (e.kind === 'work') {
+      // 右:コラージュの完成品
+      const wk = await loadImg(e.img), wk2 = Math.min(430 / wk.width, 545 / wk.height);
+      const ww = wk.width * wk2, wh = wk.height * wk2;
+      drawFit(x, wk, 905 - ww / 2, 515 - wh / 2, ww, wh);
+    } else {
       const cut = await loadImg(e.img), ck = Math.min(380 / cut.width, 380 / cut.height);
       const cw = cut.width * ck, ch = cut.height * ck;
       drawFit(x, cut, 900 - cw / 2, 520 - ch / 2, cw, ch);
@@ -1381,115 +1419,360 @@
 
   /* =====================================================================
      STADIO(コラージュ)
+     - charm タブ:box の charm をタップして黒い枠の中に置く
+     - 置いた charm はドラッグで移動、ハンドルで 大きさ / 縦横 / 角度 を変える
+     - effect タブ:えらんだ charm に なみなみ・せん など
+     - color タブ:背景の色、ロゴ・タイトル・日付
+     - かんせい:ARCHIVE に作品として保存(あとから何度でも編集できる)
      ===================================================================== */
-  const BGS = [['#ffffff', 'しろ'], ['#FBFAEC', 'クリーム'], ['#6BB5D3', 'あお'], ['#B03A5A', 'あか'], ['#55A14B', 'みどり'], ['#D96F3C', 'オレンジ'], ['#1b1b1b', 'くろ']];
-  const st = { pieces: [], bg: '#ffffff', sel: null };
+  const CW = 1080, CH = 1350; // 書き出すときの大きさ(4:5)
+  const ST_BGS = ['#ffffff', '#FBFAEC', '#F4C6D3', '#6BB5D3', '#D2D44A', '#55A14B', '#D96F3C', '#B03A5A', '#1b1b1b'];
+  const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
+  const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['line', 'せん'], ['edge', 'ふちどり'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
+  const newStudio = () => ({ pieces: [], sel: null, bg: '#ffffff', logo: false, title: '', showDate: false, date: ymd(new Date()), ink: '#1b1b1b', editId: null, editDate: null, box: curBox });
+  let st = newStudio();
   const col = $('#collage');
-  BGS.forEach(([c, n]) => {
-    const b = document.createElement('button');
-    b.className = 'sw' + (c === st.bg ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', n);
-    b.onclick = () => { st.bg = c; $$('.sw').forEach(x => x.classList.toggle('on', x === b)); col.style.background = c; };
-    $('#swatches').appendChild(b);
-  });
-  col.style.background = st.bg;
 
-  const applyPiece = (el, p) => {
-    el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%'; el.style.width = p.w * 100 + '%';
+  /* ---------- effect をかけた画像を作る ---------- */
+  function fxCanvas(im, fx) {
+    const M = 720, k = Math.min(1, M / Math.max(im.width, im.height));
+    const w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+    const base = document.createElement('canvas'); base.width = w; base.height = h;
+    const bx = base.getContext('2d', { willReadFrequently: true }); bx.drawImage(im, 0, 0, w, h);
+    const t = fx.type;
+    if (t === 'wave') {
+      // 横にゆらゆら波打たせる
+      const A = Math.round(h * 0.07 * (fx.amt || 1)), L = h / (2 + (fx.amt || 1));
+      const c = document.createElement('canvas'); c.width = w + A * 2; c.height = h;
+      const x = c.getContext('2d');
+      for (let y = 0; y < h; y++) x.drawImage(base, 0, y, w, 1, A + Math.sin(y / L * Math.PI * 2) * A, y, w, 1);
+      return c;
+    }
+    if (t === 'edge') {
+      // まわりを好きな色でふちどる(シールのように)
+      const r = Math.max(3, Math.round(Math.max(w, h) * 0.035 * (fx.amt || 1)));
+      const c = document.createElement('canvas'); c.width = w + r * 2; c.height = h + r * 2;
+      const x = c.getContext('2d');
+      const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
+      const sx = sil.getContext('2d'); sx.drawImage(base, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = fx.color; sx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; x.drawImage(sil, r + Math.cos(a) * r, r + Math.sin(a) * r); }
+      x.drawImage(base, r, r);
+      return c;
+    }
+    const d = bx.getImageData(0, 0, w, h), p = d.data;
+    if (t === 'mono') {
+      for (let i = 0; i < p.length; i += 4) { const g = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; p[i] = p[i + 1] = p[i + 2] = g; }
+    } else if (t === 'poster') {
+      const n = 4, s = 255 / (n - 1);
+      for (let i = 0; i < p.length; i += 4) for (let j = 0; j < 3; j++) p[i + j] = Math.round(Math.round(p[i + j] / s) * s);
+    } else if (t === 'line') {
+      // 線だけをぬき出して、好きな色にする
+      const L = new Float32Array(w * h);
+      for (let i = 0, q = 0; q < L.length; i += 4, q++) L[q] = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) * (p[i + 3] / 255) + (255 - p[i + 3]);
+      const [cr, cg, cb] = [1, 3, 5].map(o => parseInt(fx.color.slice(o, o + 2), 16));
+      const out = bx.createImageData(w, h), o = out.data, th = 60 / (fx.amt || 1);
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const q = y * w + x;
+        const gx = -L[q - w - 1] - 2 * L[q - 1] - L[q + w - 1] + L[q - w + 1] + 2 * L[q + 1] + L[q + w + 1];
+        const gy = -L[q - w - 1] - 2 * L[q - w] - L[q - w + 1] + L[q + w - 1] + 2 * L[q + w] + L[q + w + 1];
+        const m = Math.hypot(gx, gy);
+        if (m > th) { const i = q * 4; o[i] = cr; o[i + 1] = cg; o[i + 2] = cb; o[i + 3] = Math.min(255, (m - th) * 3); }
+      }
+      bx.putImageData(out, 0, 0);
+      // 線を少し太くして、手描きっぽく見えるようにする
+      const tk = Math.max(1, Math.round(Math.max(w, h) / 260)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      const cx = c.getContext('2d');
+      for (let oy = -tk; oy <= tk; oy++) for (let ox = -tk; ox <= tk; ox++) if (ox * ox + oy * oy <= tk * tk) cx.drawImage(base, ox, oy);
+      return c;
+    }
+    bx.putImageData(d, 0, 0);
+    return base;
+  }
+  async function applyFx(p) {
+    if (!p.fx || p.fx.type === 'none') { p.out = p.im; p.view = p.src; p.exW = p.exH = 1; return; }
+    const c = fxCanvas(p.im, p.fx);
+    p.out = c; p.view = c.toDataURL('image/png');
+    // ふちどり・なみなみで画像が広がった分、置く大きさも広げる(charm 本体の大きさは変えない)
+    const k = Math.min(1, 720 / Math.max(p.im.width, p.im.height));
+    p.exW = c.width / Math.max(1, Math.round(p.im.width * k)); p.exH = c.height / Math.max(1, Math.round(p.im.height * k));
+  }
+
+  /* ---------- 画面に並べる ---------- */
+  const ratio = () => CH / CW;
+  // 見た目の幅・高さ(枠の幅に対する割合)。effect で広がった分も入れる
+  const pieceBox = p => ({ w: p.w * (p.exW || 1), h: p.h * (p.exH || 1) });
+  function placeEl(el, p) {
+    const b = pieceBox(p);
+    el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%';
+    el.style.width = b.w * 100 + '%'; el.style.height = (b.h / ratio()) * 100 + '%';
     el.style.transform = `translate(-50%,-50%) rotate(${p.r}deg)`; el.style.zIndex = p.z;
-  };
-  function renderCollage() {
-    col.innerHTML = '';
-    if (!st.pieces.length) { col.innerHTML = '<p class="collEmpty">「つくる」を押すと、集めた charm でコラージュを作ります</p>'; $('#stTools').hidden = true; return; }
+  }
+  function renderStudio() {
+    $$('.stPiece', col).forEach(e => e.remove());
     st.pieces.forEach(p => {
-      const el = document.createElement('img');
-      el.src = p.src; el.className = 'piece' + (p.id === st.sel ? ' sel' : ''); el.dataset.id = p.id; el.draggable = false;
-      applyPiece(el, p); col.appendChild(el);
+      const el = document.createElement('div');
+      el.className = 'stPiece' + (p.id === st.sel ? ' sel' : ''); el.dataset.id = p.id;
+      el.innerHTML = `<img src="${p.view}" alt="" draggable="false"><i class="hd del" data-h="del"></i><i class="hd rot" data-h="rot"></i><i class="hd sc" data-h="sc"></i><i class="hd hw" data-h="w"></i><i class="hd hh" data-h="h"></i><i class="hd front" data-h="front"></i>`;
+      placeEl(el, p); col.appendChild(el);
     });
-    $('#stTools').hidden = !st.sel;
+    $('#stEmpty').hidden = !!st.pieces.length;
+    renderDeco(); renderFxPane();
   }
   function selectPiece(id) {
     st.sel = id;
-    $$('.piece', col).forEach(e => e.classList.toggle('sel', e.dataset.id === id));
-    $('#stTools').hidden = !id;
+    $$('.stPiece', col).forEach(e => e.classList.toggle('sel', e.dataset.id === id));
+    renderFxPane();
   }
+  const topZ = () => Math.max(0, ...st.pieces.map(q => q.z)) + 1;
+
+  // charm を置く
+  async function addPiece(it) {
+    const im = await loadImg(it.img), ar = im.height / im.width;
+    const w = ar > 1.25 ? 0.34 / ar * 1.25 : 0.34;
+    const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), itemId: it.id, src: it.img, im, ar, w, h: w * ar, x: .5 + rnd(-.12, .12), y: .42 + rnd(-.1, .1), r: rnd(-8, 8), z: topZ(), fx: { type: 'none', color: '#1b1b1b', amt: 1 } };
+    await applyFx(p);
+    st.pieces.push(p); st.sel = p.id;
+    renderStudio();
+    const el = $(`.stPiece[data-id="${p.id}"]`, col); if (el) el.classList.add('pop');
+  }
+
+  // 動かす・大きさ・縦横・角度
   col.addEventListener('pointerdown', e => {
-    const el = e.target.closest('.piece');
-    if (!el) { selectPiece(null); return; }
+    const el = e.target.closest('.stPiece');
+    if (!el) { if (!e.target.closest('.stDeco')) selectPiece(null); return; }
     e.preventDefault();
-    const p = st.pieces.find(x => x.id === el.dataset.id);
-    selectPiece(p.id);
+    const p = st.pieces.find(x => x.id === el.dataset.id); if (!p) return;
+    const h = e.target.dataset.h;
+    if (p.id !== st.sel) { selectPiece(p.id); if (h) return; }
+    if (h === 'del') { st.pieces = st.pieces.filter(q => q !== p); st.sel = null; renderStudio(); return; }
+    if (h === 'front') { p.z = topZ(); placeEl(el, p); return; }
+    const r = col.getBoundingClientRect(), W = r.width;
+    const cx = r.left + p.x * r.width, cy = r.top + p.y * r.height;
+    const a0 = p.r * Math.PI / 180, start = { x: e.clientX, y: e.clientY, px: p.x, py: p.y, w: p.w, h: p.h, d: Math.hypot(e.clientX - cx, e.clientY - cy) || 1 };
     col.setPointerCapture(e.pointerId);
-    const r = col.getBoundingClientRect(); let lx = e.clientX, ly = e.clientY;
     const mv = ev => {
-      p.x = clamp(p.x + (ev.clientX - lx) / r.width, 0, 1); p.y = clamp(p.y + (ev.clientY - ly) / r.height, 0, 1);
-      lx = ev.clientX; ly = ev.clientY; applyPiece(el, p);
+      const dx = ev.clientX - cx, dy = ev.clientY - cy;
+      if (!h) {
+        p.x = clamp(start.px + (ev.clientX - start.x) / r.width, 0, 1); p.y = clamp(start.py + (ev.clientY - start.y) / r.height, 0, 1);
+      } else if (h === 'rot') {
+        let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+        deg = ((deg % 360) + 540) % 360 - 180;
+        const near = Math.round(deg / 45) * 45; if (Math.abs(deg - near) < 4) deg = near; // 45°ごとにぴたっと止まる
+        p.r = deg;
+      } else if (h === 'sc') {
+        const k = clamp(Math.hypot(dx, dy) / start.d, .15, 6);
+        p.w = clamp(start.w * k, .04, 1.6); p.h = p.w * start.h / start.w;
+      } else if (h === 'w') {
+        const lx = dx * Math.cos(a0) + dy * Math.sin(a0);
+        p.w = clamp(Math.abs(lx) * 2 / W, .04, 1.6);
+      } else if (h === 'h') {
+        const ly = -dx * Math.sin(a0) + dy * Math.cos(a0);
+        p.h = clamp(Math.abs(ly) * 2 / W, .04, 2);
+      }
+      placeEl(el, p);
     };
     const up = () => { col.removeEventListener('pointermove', mv); col.removeEventListener('pointerup', up); col.removeEventListener('pointercancel', up); };
     col.addEventListener('pointermove', mv); col.addEventListener('pointerup', up); col.addEventListener('pointercancel', up);
   });
-  const edit = fn => {
+  // ダブルタップで角度をまっすぐに戻す
+  col.addEventListener('dblclick', e => {
+    if (e.target.dataset.h !== 'rot') return;
     const p = st.pieces.find(x => x.id === st.sel); if (!p) return;
-    fn(p); applyPiece($(`.piece[data-id="${p.id}"]`, col), p);
-  };
-  on('#stBig', () => edit(p => { p.w = Math.min(1.2, p.w * 1.12); }));
-  on('#stSmall', () => edit(p => { p.w = Math.max(.06, p.w / 1.12); }));
-  on('#stRot', () => edit(p => { p.r = (p.r + 15) % 360; }));
-  on('#stFront', () => edit(p => { p.z = Math.max(...st.pieces.map(q => q.z)) + 1; }));
-  on('#stDel', () => { st.pieces = st.pieces.filter(p => p.id !== st.sel); st.sel = null; renderCollage(); });
-
-  on('#stGo', async () => {
-    const btn = $('#stGo'); btn.disabled = true;
-    const all = (await getAll('items')).filter(i => inBox(i, $('#stBox').value || 'all'));
-    if (!all.length) { st.pieces = []; st.sel = null; renderCollage(); col.innerHTML = '<p class="collEmpty">この box にはまだ charm がないよ</p>'; btn.disabled = false; return; }
-    const n = Math.min(+$('#stN').value, all.length);
-    const chosen = all.sort(() => Math.random() - .5).slice(0, n);
-    const ims = await Promise.all(chosen.map(i => loadImg(i.img)));
-    const base = n <= 5 ? .42 : n <= 8 ? .34 : n <= 12 ? .28 : .24;
-    const cols = Math.max(1, Math.round(Math.sqrt(n * 0.8))), rows = Math.ceil(n / cols);
-    const cells = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
-    cells.sort(() => Math.random() - .5);
-    st.pieces = chosen.map((it, i) => {
-      const im = ims[i], ar = im.height / im.width;
-      const w = Math.min(base * rnd(.75, 1.3), .5 / Math.max(1, ar));
-      const [c, r] = cells[i];
-      const hw = w * .5 * .85, hh = (w * ar / 1.25) * .5 * .85; // はみ出しすぎないように端から離す
-      return { id: 'p' + i + '_' + Date.now(), src: it.img, im, ar, w, x: clamp((c + .5 + rnd(-.3, .3)) / cols, hw, 1 - hw), y: clamp((r + .5 + rnd(-.3, .3)) / rows, hh, 1 - hh), r: rnd(-28, 28), z: 0 };
-    });
-    st.pieces.sort((a, b) => b.w - a.w).forEach((p, i) => { p.z = i + 1; });
-    st.sel = null; renderCollage();
-    btn.disabled = false; btn.textContent = 'つくりなおす';
+    p.r = 0; placeEl(e.target.closest('.stPiece'), p);
   });
-  function collageCanvas() {
-    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+
+  /* ---------- タブ・パネル ---------- */
+  $$('.stTab').forEach(t => {
+    t.onclick = () => {
+      const panel = $('#stPanel');
+      if (t.classList.contains('on')) { panel.classList.toggle('min'); return; } // 同じタブをもう一度押すと、パネルを下にしまう
+      panel.classList.remove('min');
+      $$('.stTab').forEach(x => x.classList.toggle('on', x === t));
+      $$('.stPane').forEach(x => { x.hidden = x.dataset.p !== t.dataset.t; });
+    };
+  });
+  on('#stGrab', () => $('#stPanel').classList.toggle('min'));
+
+  // charm タブ:box の charm 一覧
+  async function renderStGrid() {
+    await loadBoxes();
+    if (!boxes.some(b => b.id === st.box)) st.box = 'main';
+    $('#stBoxName').textContent = boxLabel(st.box);
+    const items = (await getAll('items')).filter(i => inBox(i, st.box)).sort(byTime);
+    const g = $('#stGrid'); g.innerHTML = '';
+    const total = Math.max(12, Math.ceil(items.length / 4) * 4);
+    for (let i = 0; i < total; i++) {
+      const c = document.createElement('button'); c.className = 'stCell';
+      const it = items[i];
+      if (it) { c.classList.add('has'); c.innerHTML = `<img src="${it.img}" alt="">`; c.onclick = () => { c.classList.add('tap'); setTimeout(() => c.classList.remove('tap'), 300); addPiece(it); }; }
+      else c.disabled = true;
+      g.appendChild(c);
+    }
+    $('#stGridEmpty').hidden = !!items.length;
+  }
+  const stPick = $('#stPick');
+  $('#stBoxSel').onclick = async e => {
+    e.stopPropagation();
+    if (!stPick.hidden) { stPick.hidden = true; return; }
+    await loadBoxes();
+    renderRows($('#stPickList'), st.box, id => { st.box = id; stPick.hidden = true; renderStGrid(); }, id => { st.box = id; stPick.hidden = true; renderStGrid(); });
+    stPick.hidden = false;
+  };
+  $('#studio').addEventListener('pointerdown', e => { if (!stPick.hidden && !e.target.closest('#stPick') && !e.target.closest('#stBoxSel')) stPick.hidden = true; });
+
+  // effect タブ
+  const fxBox = $('#stFxList');
+  FX.forEach(([k, n]) => {
+    const b = document.createElement('button'); b.className = 'stChip'; b.dataset.k = k; b.textContent = n;
+    b.onclick = () => setFx({ type: k });
+    fxBox.appendChild(b);
+  });
+  ST_INKS.forEach(c => {
+    const b = document.createElement('button'); b.className = 'stSw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
+    b.onclick = () => setFx({ color: c });
+    $('#stFxColors').appendChild(b);
+  });
+  $('#stFxAmt').oninput = e => setFx({ amt: +e.target.value }, true);
+  let fxTimer = null;
+  async function setFx(ch, slow) {
+    const p = st.pieces.find(x => x.id === st.sel); if (!p) return;
+    Object.assign(p.fx, ch);
+    renderFxPane();
+    const run = async () => {
+      await applyFx(p);
+      const el = $(`.stPiece[data-id="${p.id}"]`, col);
+      if (el) { el.querySelector('img').src = p.view; placeEl(el, p); }
+    };
+    clearTimeout(fxTimer);
+    if (slow) fxTimer = setTimeout(run, 120); else run();
+  }
+  function renderFxPane() {
+    const p = st.pieces.find(x => x.id === st.sel);
+    $('#stFxNote').hidden = !!p; $('#stFxBody').hidden = !p;
+    if (!p) return;
+    $$('#stFxList .stChip').forEach(b => b.classList.toggle('on', b.dataset.k === p.fx.type));
+    const needColor = p.fx.type === 'line' || p.fx.type === 'edge', needAmt = ['wave', 'line', 'edge'].includes(p.fx.type);
+    $('#stFxColorRow').hidden = !needColor; $('#stFxAmtRow').hidden = !needAmt;
+    $$('#stFxColors .stSw').forEach(b => b.classList.toggle('on', b.dataset.c === p.fx.color));
+    $('#stFxAmt').value = p.fx.amt || 1;
+  }
+
+  // color タブ:背景・ロゴ・タイトル・日付
+  ST_BGS.forEach(c => {
+    const b = document.createElement('button'); b.className = 'stSw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
+    b.onclick = () => { st.bg = c; renderDeco(); };
+    $('#stBgs').appendChild(b);
+  });
+  $('#stBgPick').oninput = e => { st.bg = e.target.value; renderDeco(); };
+  ST_INKS.forEach(c => {
+    const b = document.createElement('button'); b.className = 'stSw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
+    b.onclick = () => { st.ink = c; renderDeco(); };
+    $('#stInks').appendChild(b);
+  });
+  on('#stLogo', () => { st.logo = !st.logo; renderDeco(); });
+  on('#stDateOn', () => { st.showDate = !st.showDate; renderDeco(); });
+  $('#stTitle').oninput = e => { st.title = e.target.value; renderDeco(); };
+  $('#stDate').onchange = e => { st.date = e.target.value || ymd(new Date()); renderDeco(); };
+  function renderDeco() {
+    col.style.background = st.bg;
+    $$('#stBgs .stSw').forEach(b => b.classList.toggle('on', b.dataset.c === st.bg));
+    $$('#stInks .stSw').forEach(b => b.classList.toggle('on', b.dataset.c === st.ink));
+    $('#stLogo').classList.toggle('on', st.logo); $('#stLogo').textContent = st.logo ? 'あり' : 'なし';
+    $('#stDateOn').classList.toggle('on', st.showDate); $('#stDateOn').textContent = st.showDate ? 'あり' : 'なし';
+    if ($('#stTitle').value !== st.title) $('#stTitle').value = st.title;
+    $('#stDate').value = st.date;
+    const d = $('#stDeco');
+    d.style.color = st.ink;
+    $('#stDecoLogo').hidden = !st.logo;
+    $('#stDecoTitle').textContent = st.title; $('#stDecoTitle').hidden = !st.title;
+    $('#stDecoDate').textContent = longDate(st.date); $('#stDecoDate').hidden = !st.showDate;
+  }
+  assetImg('logoCharm').then(im => { if (im) $('#stDecoLogo').src = im.src; });
+
+  /* ---------- 書き出し ---------- */
+  async function collageCanvas() {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
     const x = c.getContext('2d');
-    x.fillStyle = st.bg; x.fillRect(0, 0, W, H);
+    x.fillStyle = st.bg; x.fillRect(0, 0, CW, CH);
     [...st.pieces].sort((a, b) => a.z - b.z).forEach(p => {
-      const pw = p.w * W, ph = pw * p.ar;
-      x.save(); x.translate(p.x * W, p.y * H); x.rotate(p.r * Math.PI / 180);
-      x.drawImage(p.im, -pw / 2, -ph / 2, pw, ph); x.restore();
+      const b = pieceBox(p), pw = b.w * CW, ph = b.h * CW;
+      x.save(); x.translate(p.x * CW, p.y * CH); x.rotate(p.r * Math.PI / 180);
+      drawHQ(x, p.out, 0, 0, p.out.width, p.out.height, -pw / 2, -ph / 2, pw, ph); x.restore();
     });
+    const m = CW * 0.05;
+    if (st.logo) {
+      const logo = await assetImg('logoCharm');
+      if (logo) { const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }; const w = CW * 0.26, h = w * lb.h / lb.w; drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, CW - m - w, m, w, h); }
+    }
+    x.fillStyle = st.ink; x.textBaseline = 'alphabetic';
+    x.font = `500 ${Math.round(CW * 0.036)}px ${FONT}`;
+    try { x.letterSpacing = '3px'; } catch (e) { /* 未対応は無視 */ }
+    if (st.title) { x.textAlign = 'left'; x.fillText(st.title, m, CH - m); }
+    if (st.showDate) { x.textAlign = 'right'; x.fillText(longDate(st.date), CW - m, CH - m); }
     return c;
   }
-  // ほぞん = ARCHIVE に作品として記録
-  on('#stSave', async () => {
-    if (!st.pieces.length) return;
-    const title = prompt('さくひんの title を入れてね', '');
-    if (title === null) return;
+
+  // かんせい = ARCHIVE に作品として保存(同じ作品を編集していたら上書き)
+  on('#stDone', async () => {
+    if (!st.pieces.length) { alert('まず charm を置いてね'); return; }
+    await fontsReady();
+    const big = await collageCanvas();
     const s = document.createElement('canvas'); s.width = 720; s.height = 900;
-    s.getContext('2d').drawImage(collageCanvas(), 0, 0, 720, 900);
+    drawHQ(s.getContext('2d'), big, 0, 0, CW, CH, 0, 0, 720, 900);
     const now = new Date();
+    const id = st.editId || 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     await put('works', {
-      id: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-      img: s.toDataURL('image/jpeg', 0.86),
-      notice: title.trim(),
-      date: ymd(now), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
-      box: $('#stBox').value || 'all'
+      id, img: s.toDataURL('image/jpeg', 0.88),
+      notice: st.title.trim(),
+      date: st.editDate || ymd(now), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      box: st.box,
+      used: [...new Set(st.pieces.map(p => p.itemId).filter(Boolean))],
+      collage: {
+        v: 1, bg: st.bg, logo: st.logo, title: st.title, showDate: st.showDate, date: st.date, ink: st.ink,
+        pieces: st.pieces.map(p => ({ itemId: p.itemId, src: p.src, x: p.x, y: p.y, w: p.w, h: p.h, r: p.r, z: p.z, fx: { ...p.fx } }))
+      }
     });
-    const b = $('#stSave'); b.textContent = 'ほぞんした!';
-    setTimeout(() => { b.textContent = 'ほぞん'; }, 1600);
+    st.editId = id; st.editDate = st.editDate || ymd(now);
+    const b = $('#stDone'); b.classList.add('done');
+    const lab = b.querySelector('b'); if (lab) lab.textContent = 'ほぞんした!';
+    setTimeout(() => { b.classList.remove('done'); if (lab) lab.textContent = 'かんせい'; }, 1600);
   });
-  // 画像として端末にダウンロード
-  on('#stDl', () => { if (st.pieces.length) downloadCanvas(collageCanvas(), `collage_${ymd(new Date())}.png`); });
+
+  // ARCHIVE の作品をもう一度編集する
+  async function editWork(w) {
+    st = newStudio();
+    st.editId = w.id; st.editDate = w.date; st.box = w.box && w.box !== 'all' ? w.box : curBox;
+    const cd = w.collage;
+    if (cd) {
+      Object.assign(st, { bg: cd.bg, logo: !!cd.logo, title: cd.title || w.notice || '', showDate: !!cd.showDate, date: cd.date || w.date, ink: cd.ink || '#1b1b1b' });
+      const items = await getAll('items');
+      for (const q of cd.pieces) {
+        const it = items.find(i => i.id === q.itemId);
+        const src = (it && it.img) || q.src;
+        try {
+          const im = await loadImg(src);
+          const p = { ...q, id: 'p' + Math.random().toString(36).slice(2, 9), src, im, ar: im.height / im.width, fx: { type: 'none', color: '#1b1b1b', amt: 1, ...(q.fx || {}) } };
+          await applyFx(p); st.pieces.push(p);
+        } catch (e) { /* 読めない charm はとばす */ }
+      }
+    } else {
+      // 前の作り方の作品:1枚の絵として置いて、その上に足していけるようにする
+      st.title = w.notice || '';
+      const im = await loadImg(w.img);
+      const p = { id: 'p0', itemId: null, src: w.img, im, ar: im.height / im.width, w: 1, h: im.height / im.width, x: .5, y: .5, r: 0, z: 1, fx: { type: 'none', color: '#1b1b1b', amt: 1 } };
+      p.h = Math.min(p.h, ratio()); await applyFx(p); st.pieces.push(p);
+    }
+    show('studio');
+  }
+  function openStudio() {
+    if (st.editId) st = newStudio(); // 前の作品を保存したあとは、あたらしい紙から
+    show('studio');
+  }
+
+  async function initStudio() {
+    $('#stPanel').classList.remove('min');
+    renderStudio(); await renderStGrid();
+  }
 
   show('home');
   loadBoxes();

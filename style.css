@@ -468,3 +468,88 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .mTag:nth-child(5){top:calc(var(--u)*138);right:calc(var(--u)*22.4);rotate:-15.2deg;animation-delay:0.20s}
 .mTag:nth-child(6){top:calc(var(--u)*167);right:calc(var(--u)*10.0);rotate:-19.0deg;animation-delay:0.25s}
 .tagMenu .mTag.tap{animation-delay:0s}
+
+/* ===== STADIO(コラージュ) ===== */
+#studio{overflow:hidden}
+/* 黒い手描きっぽい枠(config.js の studioFrame で画像にできる) */
+.stFrame{position:absolute;z-index:1;border:calc(var(--u)*2.6) solid var(--ink);border-radius:calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*5) calc(var(--u)*3)/calc(var(--u)*2) calc(var(--u)*5) calc(var(--u)*3) calc(var(--u)*4);box-sizing:border-box;background:#fff}
+.has-studioFrame .stFrame{border:0;border-radius:0;padding:calc(var(--u)*4);background:var(--studioFrame) center/100% 100% no-repeat}
+.stCanvas{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;background:#fff}
+.stEmpty{position:absolute;left:0;right:0;top:32%;text-align:center;font-size:calc(var(--u)*11);line-height:1.9;color:#999;letter-spacing:.08em;pointer-events:none}
+.stEmpty[hidden]{display:none}
+.stPiece{position:absolute;touch-action:none;cursor:grab}
+.stPiece img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.stPiece.pop{animation:popIn .35s cubic-bezier(.3,1.4,.5,1)}
+.stPiece.sel{outline:calc(var(--u)*1.2) dashed var(--orange);outline-offset:calc(var(--u)*2)}
+/* 選んだ charm のハンドル */
+.stPiece .hd{display:none;position:absolute;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:#fff;border:calc(var(--u)*1.4) solid var(--orange);box-sizing:border-box;touch-action:none}
+.stPiece .hd::before{content:"";position:absolute;inset:calc(var(--u)*-9)} /* 指で押しやすいように当たり判定を広げる */
+.stPiece.sel .hd{display:block}
+.hd.del{left:calc(var(--u)*-8);top:calc(var(--u)*-8);background:var(--orange)}
+.hd.del::after{content:"×";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--u)*10);line-height:1;font-weight:700}
+.hd.rot{left:50%;top:calc(var(--u)*-26);margin-left:calc(var(--u)*-6.5)}
+.hd.rot::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:calc(var(--u)*13);background:var(--orange)}
+.hd.sc{right:calc(var(--u)*-8);bottom:calc(var(--u)*-8);background:var(--orange)}
+.hd.hw{right:calc(var(--u)*-6);top:50%;margin-top:calc(var(--u)*-8);width:calc(var(--u)*8);height:calc(var(--u)*16);border-radius:calc(var(--u)*3)}
+.hd.hh{bottom:calc(var(--u)*-6);left:50%;margin-left:calc(var(--u)*-8);width:calc(var(--u)*16);height:calc(var(--u)*8);border-radius:calc(var(--u)*3)}
+.hd.front{left:calc(var(--u)*-8);bottom:calc(var(--u)*-8)}
+.hd.front::after{content:"↑";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--orange);font-size:calc(var(--u)*9);line-height:1;font-weight:700}
+/* ロゴ・タイトル・日付 */
+.stDeco{position:absolute;inset:0;pointer-events:none;z-index:9000;font-family:var(--font);font-weight:500;letter-spacing:.1em}
+#stDecoLogo{position:absolute;right:5%;top:4%;width:26%}
+#stDecoLogo[hidden],#stDecoTitle[hidden],#stDecoDate[hidden]{display:none}
+#stDecoTitle,#stDecoDate{position:absolute;bottom:4%;font-size:calc(var(--u)*10.5);white-space:nowrap}
+#stDecoTitle{left:5%;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+#stDecoDate{right:5%}
+
+/* 下のパネル(config.js の studioPanel / studioTab / studioTabOn で画像にできる) */
+.stPanel{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*372);bottom:0;z-index:20;display:flex;flex-direction:column;transition:translate .38s cubic-bezier(.3,1.2,.5,1)}
+.stPanel.min{translate:0 calc(var(--u)*285)}
+.stTabs{position:relative;display:flex;gap:calc(var(--u)*7);padding-left:calc(var(--u)*26);height:calc(var(--u)*27);flex:none}
+.stTab{position:relative;top:calc(var(--u)*3);height:calc(var(--u)*27);min-width:calc(var(--u)*70);padding:0 calc(var(--u)*12);border:calc(var(--u)*2.2) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*8) calc(var(--u)*8) 0 0;background:#fff;color:var(--orange);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*11);letter-spacing:.1em;transition:transform .18s}
+.stTab.on{background:var(--orange);color:#fff;z-index:1}
+.stTab:active{transform:scale(.95)}
+.has-studioTab .stTab{border:0;border-radius:0;background:var(--studioTab) center/100% 100% no-repeat}
+.has-studioTabOn .stTab.on{border:0;border-radius:0;background:var(--studioTabOn) center/100% 100% no-repeat}
+.stGrab{margin-left:auto;margin-right:calc(var(--u)*12);align-self:center;width:calc(var(--u)*34);height:calc(var(--u)*20);border:0;background:none;position:relative}
+.stGrab::before{content:"";position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:50%;height:calc(var(--u)*2.4);border-radius:9px;background:var(--orange)}
+.stBody{flex:1;min-height:0;background:#fff;border:calc(var(--u)*2.4) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*4) calc(var(--u)*6) 0 0;overflow-y:auto;scrollbar-width:none;padding:calc(var(--u)*14) calc(var(--u)*22) calc(var(--u)*30)}
+.stBody::-webkit-scrollbar{display:none}
+.has-studioPanel .stBody{border:0;border-radius:0;background:var(--studioPanel) top center/100% 100% no-repeat}
+.stPane[hidden]{display:none}
+.stBoxSel{display:flex;align-items:center;gap:calc(var(--u)*9);border:0;background:none;padding:0 0 0 calc(var(--u)*4);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*11);letter-spacing:.08em;color:var(--ink);margin-bottom:calc(var(--u)*10)}
+.stTri{width:calc(var(--u)*17);height:calc(var(--u)*12);background-color:var(--lime);clip-path:polygon(0 0,100% 0,50% 100%)}
+.stTri.hasimg{clip-path:none;background-color:transparent;background-size:contain;background-repeat:no-repeat;background-position:center}
+.stGrid{display:grid;grid-template-columns:repeat(4,1fr);border:calc(var(--u)*7) solid var(--lime);background:var(--lime);gap:calc(var(--u)*4)}
+.stCell{aspect-ratio:1;border:0;padding:calc(var(--u)*6);background:#fff;min-width:0}
+.stCell img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.stCell.tap{animation:pop .3s ease-out}
+.stNote{font-size:calc(var(--u)*11);color:#888;text-align:center;line-height:1.8;padding:calc(var(--u)*12) 0;letter-spacing:.06em}
+.stNote[hidden]{display:none}
+#stFxBody[hidden]{display:none}
+.stChips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*8);margin-bottom:calc(var(--u)*14)}
+.stChip{border:calc(var(--u)*2) solid var(--orange);background:#fff;color:var(--orange);border-radius:999px;font-weight:700;font-size:calc(var(--u)*10.5);letter-spacing:.08em;padding:calc(var(--u)*5) calc(var(--u)*13);transition:transform .18s}
+.stChip.on{background:var(--orange);color:#fff}
+.stChip:active{transform:scale(.94)}
+.has-chip .stChip{border:0;border-radius:0;background:var(--chip) center/100% 100% no-repeat}
+.has-chipOn .stChip.on{border:0;border-radius:0;background:var(--chipOn) center/100% 100% no-repeat}
+.stRow{display:flex;align-items:center;flex-wrap:wrap;gap:calc(var(--u)*8);margin-bottom:calc(var(--u)*13)}
+.stRow[hidden]{display:none}
+.stRow>span{flex:none;width:calc(var(--u)*72);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*10);letter-spacing:.08em;color:var(--ink)}
+.stSws{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6);flex:1;min-width:0}
+.stSw{width:calc(var(--u)*20);height:calc(var(--u)*20);border-radius:50%;border:calc(var(--u)*1) solid rgba(0,0,0,.18);padding:0;flex:none;transition:transform .18s}
+.stSw.on{box-shadow:0 0 0 calc(var(--u)*2) #fff,0 0 0 calc(var(--u)*3.6) var(--orange)}
+.stSw:active{transform:scale(.9)}
+.stPick{position:relative;width:calc(var(--u)*20);height:calc(var(--u)*20);border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);flex:none;overflow:hidden}
+.stPick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
+.stInput{flex:1;min-width:0;font:inherit;font-size:calc(var(--u)*12);border:calc(var(--u)*2) solid var(--orange);border-radius:0;padding:calc(var(--u)*4) calc(var(--u)*8);background:#fff;color:var(--ink)}
+.stInput.sm{flex:1}
+.has-field .stInput{border:0;background:var(--field) center/100% 100% no-repeat}
+#stFxAmt{flex:1;accent-color:var(--orange)}
+#stDone.done{animation:pop .4s ease-out}
+#stPick{z-index:40}
+/* STADIO の box 選択(BOX と同じ見た目) */
+#stPick{padding-top:calc(var(--u)*22);padding-bottom:calc(var(--u)*40)}
+#stPick .mpList{min-height:0;justify-content:center}
+#stPick .mpRow{color:#fff;font-size:calc(var(--u)*15);padding:calc(var(--u)*8) 0}
+

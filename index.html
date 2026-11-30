@@ -10,12 +10,12 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴは logo-charm.png) -->
 <div id="splash" role="status" aria-label="よみこみ中">
-  <div class="spLogo"><img src="logo-charm.png?v=37" alt="CHARM!"></div>
+  <div class="spLogo"><img src="logo-charm.png?v=38" alt="CHARM!"></div>
   <div class="spDots"><i></i><i></i><i></i></div>
 </div>
 <div id="stage">
@@ -218,27 +218,54 @@
   </section>
 
   <!-- ⑩ STADIO(つくる) -->
-  <section class="screen page" id="studio">
-    <div class="slot blob v-studio sm" id="studioBlob" data-asset="blobStudio" style="left:197;top:10;width:160;height:86">
-      <span class="lab fb"><b>STADIO</b></span>
+  <section class="screen" id="studio">
+    <button class="slot backBtn" id="studioBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button>
+    <!-- かんせい(ARCHIVE に保存) -->
+    <div class="slot blob v-studio sm" id="stDone" data-asset="btnDone" style="left:200;top:22;width:156;height:84" role="button" aria-label="かんせい">
+      <span class="lab fb"><b>かんせい</b></span>
     </div>
-    <h2 class="hTitle" style="left:26;top:40">つくる</h2>
-    <div class="pBody below">
-      <div class="range">
-        <label>box<select id="stBox"></select></label>
-        <label>こすう<select id="stN"><option value="5">5</option><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option></select></label>
+    <!-- 黒い枠(この中でコラージュを作る) -->
+    <div class="stFrame" id="stFrame" style="left:22;top:116;width:316;height:395">
+      <div class="stCanvas" id="collage">
+        <p class="stEmpty" id="stEmpty">下の charm をタップして<br>ここに置いてね</p>
+        <div class="stDeco" id="stDeco">
+          <img id="stDecoLogo" alt="" hidden>
+          <span id="stDecoTitle" hidden></span>
+          <span id="stDecoDate" hidden></span>
+        </div>
       </div>
-      <div class="swatches" id="swatches"></div>
-      <div class="btnRow"><button class="btn fill" id="stGo">つくる</button><button class="btn" id="stSave">ほぞん</button><button class="btn" id="stDl">画像</button></div>
-      <div id="collage" class="collage"><p class="collEmpty">「つくる」を押すと、集めた charm でコラージュを作ります</p></div>
-      <div class="tools" id="stTools" hidden>
-        <button class="btn small" id="stBig">＋おおきく</button>
-        <button class="btn small" id="stSmall">－ちいさく</button>
-        <button class="btn small" id="stRot">↻まわす</button>
-        <button class="btn small" id="stFront">まえへ</button>
-        <button class="btn small" id="stDel">けす</button>
+    </div>
+    <!-- 下のパネル(charm / effect / color) -->
+    <div class="stPanel" id="stPanel">
+      <div class="stTabs">
+        <button class="stTab on" data-t="charm">charm</button><button class="stTab" data-t="effect">effect</button><button class="stTab" data-t="color">color</button>
+        <button class="stGrab" id="stGrab" aria-label="パネルをしまう / だす"></button>
       </div>
-      <p class="note">ドラッグで動かせます。タップで選ぶと、大きさ・向きを変えられます。</p>
+      <div class="stBody">
+        <div class="stPane" data-p="charm">
+          <button class="stBoxSel" id="stBoxSel"><i class="stTri" data-asset="boxTri"></i><span id="stBoxName">main</span></button>
+          <div class="stGrid" id="stGrid"></div>
+          <p class="stNote" id="stGridEmpty" hidden>この box にはまだ charm がないよ</p>
+        </div>
+        <div class="stPane" data-p="effect" hidden>
+          <p class="stNote" id="stFxNote">上の枠の中の charm をタップしてえらんでね</p>
+          <div id="stFxBody" hidden>
+            <div class="stChips" id="stFxList"></div>
+            <div class="stRow" id="stFxColorRow"><span>line color</span><div class="stSws" id="stFxColors"></div></div>
+            <div class="stRow" id="stFxAmtRow"><span>つよさ</span><input type="range" id="stFxAmt" min="0.4" max="2.4" step="0.1" value="1"></div>
+          </div>
+        </div>
+        <div class="stPane" data-p="color" hidden>
+          <div class="stRow"><span>background</span><div class="stSws" id="stBgs"></div><label class="stPick" aria-label="好きな色"><input type="color" id="stBgPick" value="#ffffff"></label></div>
+          <div class="stRow"><span>logo</span><button class="stChip" id="stLogo">なし</button></div>
+          <div class="stRow"><span>title</span><input class="stInput" id="stTitle" maxlength="30" placeholder="タイトルを入れる" autocomplete="off" enterkeyhint="done"></div>
+          <div class="stRow"><span>date</span><button class="stChip" id="stDateOn">なし</button><input class="stInput sm" type="date" id="stDate"></div>
+          <div class="stRow"><span>text color</span><div class="stSws" id="stInks"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="slot blob jag menuPop" id="stPick" data-asset="boxPickBg" style="left:14;top:300;width:256;height:243" hidden>
+      <div class="mpList" id="stPickList"></div>
     </div>
   </section>
 
@@ -265,12 +292,12 @@
       <img id="dImg" alt="">
       <div class="dRow"><label id="dL1">title:</label><p id="dNotice"></p></div>
       <div class="dRow"><label id="dL2">date:</label><p id="dDate"></p></div>
-      <div class="dBtns"><button id="dDel">けす</button><button id="dDl">ほぞん</button><button id="dClose">とじる</button></div>
+      <div class="dBtns"><button id="dEdit" hidden>へんしゅう</button><button id="dDel">けす</button><button id="dDl">ほぞん</button><button id="dClose">とじる</button></div>
     </div>
   </div>
 
 </div>
-<script src="config.js?v=37"></script>
-<script src="app.js?v=37"></script>
+<script src="config.js?v=38"></script>
+<script src="app.js?v=38"></script>
 </body>
 </html>
