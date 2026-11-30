@@ -15,7 +15,7 @@
 }
 *{font-synthesis:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 /* 背景は html に敷く(iPhone のステータスバーや下のツールバーの裏まで描かれるのは html の背景だけ) */
-html{height:100%;overflow:hidden;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:repeat;background-position:var(--bgpos)}
+html{height:100%;overscroll-behavior:none;background-color:#FCFBFC;background-image:var(--bgp);background-size:var(--bgs);background-repeat:repeat;background-position:var(--bgpos)}
 /* ページ全体を画面に置く。fixed だと iPhone の Safari が時計やツールバーの裏に中身を描かないので absolute にする
    (勝手にスクロールして上にずれるのは app.js で止めている) */
 /* 高さは下のツールバーの裏まで(100lvh)。飾りや背景が画面の一番上・一番下まで届くように */

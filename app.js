@@ -25,6 +25,23 @@
   window.addEventListener('scroll', unscroll, { passive: true });
   document.addEventListener('focusout', () => setTimeout(unscroll, 60));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(unscroll, 60));
+  // ?debug を付けて開くと、画面の大きさの数字を表示する(上下の余白の原因を調べる用)
+  if (/debug/.test(location.search)) {
+    const probe = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;width:1px;visibility:hidden;' + css; document.body.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return Math.round(h); };
+    const show = () => {
+      const st = document.getElementById('stage').getBoundingClientRect(), vv = window.visualViewport;
+      let box = document.getElementById('dbg');
+      if (!box) { box = document.createElement('pre'); box.id = 'dbg'; box.style.cssText = 'position:fixed;left:8px;top:40%;z-index:99999;background:rgba(0,0,0,.75);color:#fff;font:11px/1.4 monospace;padding:8px;border-radius:6px;pointer-events:none'; document.body.appendChild(box); }
+      box.textContent = [
+        `screen ${screen.width}x${screen.height}`, `inner ${innerWidth}x${innerHeight}`, `vv ${vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' top' + Math.round(vv.offsetTop) : '-'}`,
+        `svh ${probe('height:100svh')} dvh ${probe('height:100dvh')} lvh ${probe('height:100lvh')}`,
+        `safeT ${probe('height:env(safe-area-inset-top)')} safeB ${probe('height:env(safe-area-inset-bottom)')}`,
+        `stage top ${Math.round(st.top)} bottom ${Math.round(st.bottom)} h ${Math.round(st.height)}`,
+        `body h ${Math.round(document.body.getBoundingClientRect().height)} scrollY ${Math.round(scrollY)}`
+      ].join('\n');
+    };
+    show(); window.addEventListener('resize', show); setInterval(show, 1000);
+  }
   // 例: 25 October 2026(切り抜き画面の日付)
   const todayLong = (d = new Date()) => `${d.getDate()} ${['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]} ${d.getFullYear()}`;
 
