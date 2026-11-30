@@ -1468,11 +1468,16 @@
     } else if (t === 'line') {
       // 線だけをぬき出して、好きな色にする
       const L = new Float32Array(w * h);
-      for (let i = 0, q = 0; q < L.length; i += 4, q++) L[q] = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) * (p[i + 3] / 255) + (255 - p[i + 3]);
+      const AL = new Uint8Array(w * h);
+      for (let i = 0, q = 0; q < L.length; i += 4, q++) { L[q] = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; AL[q] = p[i + 3]; }
+      const E = Math.max(2, Math.round(Math.max(w, h) / 160)); // ふちから少し内側だけを見る(切り抜いた形のふちに線が出ないように)
+      const inside = q => { const y = (q / w) | 0, x = q - y * w; if (x < E || y < E || x >= w - E || y >= h - E) return false;
+        return AL[q] > 200 && AL[q - E] > 200 && AL[q + E] > 200 && AL[q - E * w] > 200 && AL[q + E * w] > 200 && AL[q - E - E * w] > 200 && AL[q + E + E * w] > 200 && AL[q + E - E * w] > 200 && AL[q - E + E * w] > 200; };
       const [cr, cg, cb] = [1, 3, 5].map(o => parseInt(fx.color.slice(o, o + 2), 16));
       const out = bx.createImageData(w, h), o = out.data, th = 60 / (fx.amt || 1);
       for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
         const q = y * w + x;
+        if (!inside(q)) continue;
         const gx = -L[q - w - 1] - 2 * L[q - 1] - L[q + w - 1] + L[q - w + 1] + 2 * L[q + 1] + L[q + w + 1];
         const gy = -L[q - w - 1] - 2 * L[q - w] - L[q - w + 1] + L[q + w - 1] + 2 * L[q + w] + L[q + w + 1];
         const m = Math.hypot(gx, gy);

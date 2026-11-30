@@ -583,4 +583,9 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .stPanel.min{translate:0 calc(var(--u)*321)}
 .stTabs{padding:0 calc(var(--ex) + var(--u)*14)}
 .stBody{padding:calc(var(--u)*12) calc(var(--ex) + var(--u)*10) calc(var(--u)*150)}
+/* パネルの本体をタブに少し重ねる */
+.stTabs{z-index:2}
+.stBody{margin-top:calc(var(--u)*-7)}
+/* background タブ:中身を少し下げる */
+.stPane[data-p=bg]{padding-top:calc(var(--u)*14)}
 
