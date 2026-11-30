@@ -580,12 +580,12 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #stFxAmt{height:calc(var(--u)*30)}
 /* 下のパネルを画面のはしからはしまで広げる(左右・下のオレンジの線は画面の外へ) */
 .stPanel{--ex:calc((100vw - var(--u)*360) / 2 + var(--u)*10);left:calc(var(--ex) * -1);right:calc(var(--ex) * -1);bottom:calc(var(--u)*-120)}
-.stPanel.min{translate:0 calc(var(--u)*321)}
+.stPanel.min{translate:0 calc(var(--u)*196)} /* しまったときもタブだけは画面に残す */
 .stTabs{padding:0 calc(var(--ex) + var(--u)*14)}
 .stBody{padding:calc(var(--u)*12) calc(var(--ex) + var(--u)*10) calc(var(--u)*150)}
 /* パネルの本体をタブに少し重ねる */
-.stTabs{z-index:2}
-.stBody{margin-top:calc(var(--u)*-7)}
+.stTabs{z-index:1}
+.stBody{position:relative;z-index:2;margin-top:calc(var(--u)*-7)} /* パネルの本体が手前、タブはその下にもぐる */
 /* background タブ:中身を少し下げる */
 .stPane[data-p=bg]{padding-top:calc(var(--u)*14)}
 
