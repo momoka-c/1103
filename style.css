@@ -589,4 +589,6 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .stBody{position:relative;z-index:2;margin-top:calc(var(--u)*-7)} /* パネルの本体が手前、タブはその下にもぐる */
 /* background タブ:中身を少し下げる */
 .stPane[data-p=bg]{padding-top:calc(var(--u)*14)}
+/* 画面からはみ出した飾りでページが横にずれないように、#clip で切る(body や html で切ると iPhone は無視することがある) */
+#clip{position:absolute;left:0;top:0;width:100%;height:100lvh;overflow:hidden;overflow:clip;display:flex;justify-content:center}
 
