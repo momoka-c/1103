@@ -130,7 +130,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', boxTri: '--boxTri', studioTitleLine: '--stTitleLine', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
       menuTag: '--menuTag', frameAlbum: '--frAlbum',
       chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
@@ -1610,13 +1610,26 @@
   $$('.stTab').forEach(t => {
     t.onclick = () => {
       const panel = $('#stPanel');
-      if (t.classList.contains('on')) { panel.classList.toggle('min'); return; } // 同じタブをもう一度押すと、パネルを下にしまう
-      panel.classList.remove('min');
+      panel.classList.remove('min'); // しまっているときにタブを押すと、また出てくる
       $$('.stTab').forEach(x => x.classList.toggle('on', x === t));
       $$('.stPane').forEach(x => { x.hidden = x.dataset.p !== t.dataset.t; });
     };
   });
-  on('#stGrab', () => $('#stPanel').classList.toggle('min'));
+  // パネルを下にスワイプするとしまう / 上にスワイプすると出てくる
+  { const panel = $('#stPanel'), body = $('.stBody', panel); let sy = null, sx = 0, top0 = true;
+    panel.addEventListener('touchstart', e => { const t = e.touches[0]; sy = t.clientY; sx = t.clientX; top0 = body.scrollTop <= 0; }, { passive: true });
+    panel.addEventListener('touchend', e => {
+      if (sy === null) return;
+      const t = e.changedTouches[0], dy = t.clientY - sy, dx = Math.abs(t.clientX - sx); sy = null;
+      if (dx > Math.abs(dy)) return;
+      if (dy > 45 && (top0 || panel.classList.contains('min'))) panel.classList.add('min');
+      else if (dy < -30 && panel.classList.contains('min')) panel.classList.remove('min');
+    }, { passive: true });
+    // パソコンのマウス用(つまんで下へ)
+    let my = null;
+    $('.stTabs', panel).addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') my = e.clientY; });
+    window.addEventListener('pointerup', e => { if (my === null) return; const dy = e.clientY - my; my = null; if (dy > 40) panel.classList.add('min'); else if (dy < -30) panel.classList.remove('min'); });
+  }
 
   // charm タブ:box の charm 一覧
   async function renderStGrid() {

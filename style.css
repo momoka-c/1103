@@ -504,22 +504,22 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #stDecoDate{right:5%}
 
 /* 下のパネル(config.js の studioPanel / studioTab / studioTabOn で画像にできる) */
-.stPanel{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*430);bottom:0;z-index:20;display:flex;flex-direction:column;transition:translate .38s cubic-bezier(.3,1.2,.5,1)}
-.stPanel.min{translate:0 calc(var(--u)*226)}
-.stTabs{position:relative;display:flex;gap:calc(var(--u)*7);padding-left:calc(var(--u)*26);height:calc(var(--u)*27);flex:none}
-.stTab{position:relative;top:calc(var(--u)*3);height:calc(var(--u)*27);min-width:calc(var(--u)*70);padding:0 calc(var(--u)*12);border:calc(var(--u)*2.2) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*8) calc(var(--u)*8) 0 0;background:#fff;color:var(--orange);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*11);letter-spacing:.1em;transition:transform .18s}
+.stPanel{position:absolute;left:0;right:0;top:calc(var(--u)*450);bottom:0;z-index:20;display:flex;flex-direction:column;transition:translate .38s cubic-bezier(.3,1.2,.5,1)}
+.stPanel.min{translate:0 calc(var(--u)*201)}
+.stTabs{position:relative;display:flex;gap:calc(var(--u)*8);padding:0 calc(var(--u)*14);height:calc(var(--u)*34);flex:none;touch-action:none}
+.stTab{position:relative;top:calc(var(--u)*3);flex:1;height:calc(var(--u)*34);min-width:0;padding:0 calc(var(--u)*6);border:calc(var(--u)*2.2) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*8) calc(var(--u)*8) 0 0;background:#fff;color:var(--orange);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*13);letter-spacing:.1em;transition:transform .18s}
 .stTab.on{background:var(--orange);color:#fff;z-index:1}
 .stTab:active{transform:scale(.95)}
 .has-studioTab .stTab{border:0;border-radius:0;background:var(--studioTab) center/100% 100% no-repeat}
 .has-studioTabOn .stTab.on{border:0;border-radius:0;background:var(--studioTabOn) center/100% 100% no-repeat}
 .stGrab{margin-left:auto;margin-right:calc(var(--u)*12);align-self:center;width:calc(var(--u)*34);height:calc(var(--u)*20);border:0;background:none;position:relative}
 .stGrab::before{content:"";position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:50%;height:calc(var(--u)*2.4);border-radius:9px;background:var(--orange)}
-.stBody{flex:1;min-height:0;background:#fff;border:calc(var(--u)*2.4) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*4) calc(var(--u)*6) 0 0;overflow-y:auto;scrollbar-width:none;padding:calc(var(--u)*14) calc(var(--u)*22) calc(var(--u)*30)}
+.stBody{flex:1;min-height:0;background:#fff;border:calc(var(--u)*2.4) solid var(--orange);border-bottom:0;border-radius:calc(var(--u)*4) calc(var(--u)*6) 0 0;overflow-y:auto;scrollbar-width:none;padding:calc(var(--u)*12) calc(var(--u)*12) calc(var(--u)*30)}
 .stBody::-webkit-scrollbar{display:none}
 .has-studioPanel .stBody{border:0;border-radius:0;background:var(--studioPanel) top center/100% 100% no-repeat}
 .stPane[hidden]{display:none}
-.stBoxSel{display:flex;align-items:center;gap:calc(var(--u)*9);border:0;background:none;padding:0 0 0 calc(var(--u)*4);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*11);letter-spacing:.08em;color:var(--ink);margin-bottom:calc(var(--u)*10)}
-.stTri{width:calc(var(--u)*17);height:calc(var(--u)*12);background-color:var(--lime);clip-path:polygon(0 0,100% 0,50% 100%)}
+.stBoxSel{display:flex;align-items:center;gap:calc(var(--u)*9);border:0;background:none;padding:0 0 0 calc(var(--u)*4);font-family:var(--font);font-weight:700;font-size:calc(var(--u)*13);letter-spacing:.08em;color:var(--ink);margin-bottom:calc(var(--u)*10)}
+.stTri{width:calc(var(--u)*26);height:calc(var(--u)*19);background-color:var(--lime);clip-path:polygon(0 0,100% 0,50% 100%)}
 .stTri.hasimg{clip-path:none;background-color:transparent;background-size:contain;background-repeat:no-repeat;background-position:center}
 .stGrid{display:grid;grid-template-columns:repeat(4,1fr);border:calc(var(--u)*7) solid var(--lime);background:var(--lime);gap:calc(var(--u)*4)}
 .stCell{aspect-ratio:1;border:0;padding:calc(var(--u)*6);background:#fff;min-width:0}
@@ -562,4 +562,12 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .stConfirm[hidden]{display:none}
 .stCfImg{position:absolute;object-fit:contain;background:#fff;border:calc(var(--u)*2.6) solid var(--ink);box-sizing:border-box;animation:popIn .45s cubic-bezier(.3,1.4,.5,1)}
 .stCfBack{position:absolute;border:0;background:none;font-family:var(--font);font-weight:700;font-size:calc(var(--u)*12);letter-spacing:.1em;color:var(--ink)}
+/* box の ▼(画像の余白を切り落として大きく表示) */
+.has-boxTri .stTri{clip-path:none;background:var(--boxTri) center/contain no-repeat}
+/* かんせい後の確認画面:編集画面と同じオレンジの枠 */
+.stCfFrame{position:absolute;border:calc(var(--u)*2.4) solid var(--orange);box-sizing:border-box;background:#fff;animation:popIn .45s cubic-bezier(.3,1.4,.5,1)}
+.has-studioPanel .stCfFrame{border:0;padding:calc(var(--u)*5);background:var(--studioPanel) center/100% 100% no-repeat}
+.stCfFrame .stCfImg{position:static;display:block;width:100%;height:100%;border:0;animation:none}
+/* title の下の線(config.js の studioTitleLine。無ければ切り抜き画面と同じ線) */
+.has-studioTitleLine #stConfirm .titleRow{border-bottom:0;background:var(--stTitleLine) left bottom/100% auto no-repeat}
 
