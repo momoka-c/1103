@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 49;
+window.ASSET_VER = 50;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -30,6 +30,7 @@ window.ASSETS = {
   homeBox:      "home-box.png",       // 「BOX みる」
   homeStudio:   "home-studio.png",    // 「STADIO つくる」
   homeArchive:  "home-archive.png",   // 「ARCHIVE ふりかえる」
+  homeLogo:     "home-logo.png",      // ホーム左上のロゴ(無ければ文字の仮ロゴ)
   decoTop:      "deco-top.png",       // ホーム右上の飾り(銀色など)
   decoBottom:   "deco-bottom.png",    // ホーム左下の飾り(青など)
   iconMenu:     "icon-menu.png",      // 右上のハンバーガーメニュー
