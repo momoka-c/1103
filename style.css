@@ -647,3 +647,23 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #crop #boxConfirm{border-top:calc(var(--u)*2.4) solid #fff;padding-top:calc(var(--u)*14)}
 .has-cropTitleLine #crop #boxConfirm{border-top:0}
 .has-cropTitleLine #crop #boxConfirm::before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-5);height:calc(var(--u)*10);background:#fff;-webkit-mask:var(--cropTitleLine) left center/100% 100% no-repeat;mask:var(--cropTitleLine) left center/100% 100% no-repeat}
+/* ===== STADIO 新デザイン:青い背景・枠なしの白いキャンバス・オレンジとエメラルド ===== */
+#studio{--orange:#ed553e;--emer:#caffe4;isolation:isolate}
+/* 画面ぜんたいの背景(画面の外まで広げて、上下左右のすき間も埋める) */
+#studio::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#8C9DF2}
+.has-studioBg #studio::before{background:var(--studioBg) center/calc(var(--u)*360) auto repeat,#8C9DF2}
+/* コラージュのキャンバス:枠なし */
+#studio .stFrame{border:0;border-radius:0;padding:0;background:#fff;box-shadow:none}
+/* 下のパネル:エメラルドの面、上にオレンジの細い線 */
+#studio .stPanel{top:calc(var(--u)*413)}
+#studio .stPanel.min{translate:0 calc(var(--u)*233)}
+#studio .stTabs{justify-content:center;gap:calc(var(--u)*9);height:calc(var(--u)*27);padding:0 calc(var(--ex) + var(--u)*14);z-index:3}
+#studio .stTab{top:0;flex:none;width:calc(var(--u)*67);height:calc(var(--u)*27);padding:0;border:0;border-radius:calc(var(--u)*8) calc(var(--u)*8) 0 0;background:var(--emer);color:var(--orange);font-size:calc(var(--u)*10);letter-spacing:.06em}
+#studio .stTab.on{background:var(--orange);color:#fff}
+#studio .stBody{margin-top:0;border:0;border-top:calc(var(--u)*3) solid var(--orange);border-radius:0;background:var(--emer)}
+/* かんせいボタン(画像が無いときはオレンジの紙) */
+#studio #stDone{--fill:var(--orange)}
+
+/* パネルの中:charm のマス目と box の ▼ もオレンジに */
+#studio .stGrid{border-color:var(--orange);background:var(--orange)}
+#studio .stTri,.has-boxTri #studio .stTri{clip-path:polygon(0 0,100% 0,50% 100%);background:var(--orange)}
