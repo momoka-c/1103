@@ -650,8 +650,8 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 /* ===== STADIO 新デザイン:青い背景・枠なしの白いキャンバス・オレンジとエメラルド ===== */
 #studio{--orange:#ed553e;--emer:#caffe4;isolation:isolate}
 /* 画面ぜんたいの背景(画面の外まで広げて、上下左右のすき間も埋める) */
-#studio::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#8C9DF2}
-.has-studioBg #studio::before{background:var(--studioBg) center/calc(var(--u)*360) auto repeat,#8C9DF2}
+#studio::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#7A9DFF}
+.has-studioBg #studio::before{background:var(--studioBg) center/calc(var(--u)*372) auto repeat,#7A9DFF} /* 背景色を画像と同じ青にして、画像のつなぎ目に線が出ないように */
 /* コラージュのキャンバス:枠なし */
 #studio .stFrame{border:0;border-radius:0;padding:0;background:#fff;box-shadow:none}
 /* 下のパネル:エメラルドの面、上にオレンジの細い線 */
@@ -667,6 +667,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 /* パネルの中:charm のマス目と box の ▼ もオレンジに */
 #studio .stGrid{border-color:var(--orange);background:var(--orange)}
 #studio .stTri,.has-boxTri #studio .stTri{clip-path:polygon(0 0,100% 0,50% 100%);background:var(--orange)}
-/* かんせい後の確認画面:白い紙を画面のはしまで広げて、うしろの青い背景が見えないように */
-#stConfirm{isolation:isolate}
-#stConfirm::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#FCFBFC}
+/* かんせい後の確認画面:STADIO の画面の上に、白いカードをのせる */
+#stConfirm{background:none}
+.stCfCard{position:absolute;background:#fff;animation:popIn .4s cubic-bezier(.3,1.3,.5,1)}
+#stConfirm .stCfFrame{border-width:calc(var(--u)*1.4)}
