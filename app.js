@@ -756,6 +756,7 @@
     const asCard = $('.screen.active') && $('.screen.active').id === 'archive' && type !== 'char';
     $('#detail').classList.toggle('asCard', !!asCard);
     if (asCard) { $('#dNotice').textContent = obj.notice || ''; $('#dDate').textContent = longDate(obj.date); }
+    $('#dDel').textContent = asCard ? '( けす )' : 'けす'; $('#dDl').textContent = asCard ? '( ほぞん )' : 'ほぞん'; $('#dEdit').textContent = asCard ? '( へんしゅう )' : 'へんしゅう';
     $('#detail').hidden = false;
   }
   on('#dEdit', () => { if (current && current.type === 'work') { $('#detail').hidden = true; editWork(current.obj); } });

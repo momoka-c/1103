@@ -862,4 +862,9 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #detail.asCard .dBtns button{padding:0;line-height:1}
 #detail.asCard .dRow + .dRow{position:absolute;right:calc(var(--u)*20);bottom:calc(var(--u)*14);padding:0;margin:0;line-height:1;align-items:flex-end}
 #detail.asCard .dRow + .dRow p{line-height:1}
+/* ARCHIVE のカード:とじるはなし。( けす ) ( ほぞん ) ( へんしゅう ) の順 */
+#detail.asCard #dClose{display:none}
+#detail.asCard #dDel{order:1}
+#detail.asCard #dDl{order:2}
+#detail.asCard #dEdit{order:3}
 
