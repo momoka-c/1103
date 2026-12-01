@@ -871,4 +871,12 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 .page .pHead{height:calc(var(--u)*116)}
 .page .pBody{top:calc(var(--u)*116)}
 .page .pHead h2{margin-top:calc(var(--u)*40)}
+/* 待機画面:ロゴはなし。丸を5つ、これまで使ってきた色で */
+.spDots{gap:12px}
+.spDots i{width:12px;height:12px}
+.spDots i:nth-child(1){background:#e5435d;animation-delay:0s}
+.spDots i:nth-child(2){background:#ed553e;animation-delay:.12s}
+.spDots i:nth-child(3){background:#f9eb5c;animation-delay:.24s}
+.spDots i:nth-child(4){background:#74DFB2;animation-delay:.36s}
+.spDots i:nth-child(5){background:#7a9dff;animation-delay:.48s}
 
