@@ -667,3 +667,6 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 /* パネルの中:charm のマス目と box の ▼ もオレンジに */
 #studio .stGrid{border-color:var(--orange);background:var(--orange)}
 #studio .stTri,.has-boxTri #studio .stTri{clip-path:polygon(0 0,100% 0,50% 100%);background:var(--orange)}
+/* かんせい後の確認画面:白い紙を画面のはしまで広げて、うしろの青い背景が見えないように */
+#stConfirm{isolation:isolate}
+#stConfirm::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#FCFBFC}
