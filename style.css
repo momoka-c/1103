@@ -796,3 +796,14 @@ html{background-image:none}
 #studio .stTab{width:calc(var(--u)*82)}
 #archive .chips2 button,.has-chip #archive .chips2 button{width:calc(var(--u)*78)}
 #archive .chips2{gap:calc(var(--u)*12)}
+/* STADIO:タブの文字を大きく(タブも広げる) */
+#studio .stTab{width:calc(var(--u)*100);font-size:calc(var(--u)*14)}
+/* STADIO の box をえらぶ紙:画像は使わず、CHARM の「( ほぞんする )」と同じ形でオレンジ。下から上にのびて出る */
+#studio #stPick{--fill:var(--orange);--poly:polygon(12.1% 0%,88.9% 4.6%,100% 13.1%,97.7% 90.4%,88.7% 100%,10.8% 96.1%,0% 86.9%,2.6% 9.4%);padding:calc(var(--u)*30) calc(var(--u)*22) calc(var(--u)*26);animation:cropSheetUp .42s cubic-bezier(.3,1.05,.4,1) both}
+#studio #stPick::after{display:none}
+#studio #stPick .mpList{animation:cropListIn .3s ease-out .18s both}
+#studio #stPick .mpRow{color:#fff;font-size:var(--fsS);letter-spacing:.14em}
+#studio #stPick .mpRow.on{text-decoration:underline;text-underline-offset:calc(var(--u)*5)}
+/* ARCHIVE の一覧:まん中のすき間を広げる */
+.archList{gap:calc(var(--u)*20) calc(var(--u)*44);padding:0 calc(var(--u)*22)}
+.archTop{height:calc(var(--u)*395)} /* 戻るボタンを下げたぶん、上のカルーセルも下げる */
