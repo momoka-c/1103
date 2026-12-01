@@ -156,7 +156,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', boxTri: '--boxTri', studioTitleLine: '--stTitleLine', studioBg: '--studioBg', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', boxTri: '--boxTri', studioTitleLine: '--stTitleLine', studioBg: '--studioBg', cropBg: '--cropBg', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
       menuTag: '--menuTag', frameAlbum: '--frAlbum',
       chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
@@ -171,7 +171,7 @@
     });
     Object.entries(FR).forEach(([k, v]) => { const f = (window.ASSETS || {})[k]; if (f) findImage(f, (im, url) => { document.documentElement.style.setProperty(v, `url("${trimmedUrl(im, url)}")`); document.documentElement.classList.add('has-' + k); }); }); }
   // ほしアイコンの形
-  { const n = 8, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 4.4 : 9; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
+  { const n = 14, pts = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? 5.2 : 9.4; pts.push(`${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`); } $('#starIcon').setAttribute('d', 'M' + pts.join('L') + 'Z'); }
 
   /* ---------- IndexedDB (items=charm / chars=キャラ / boxes=box) ---------- */
   const dbp = new Promise((res, rej) => {
@@ -325,7 +325,7 @@
     triangle: () => [[.5, .02], [1, .98], [0, .98]],
     hexagon: () => Array.from({ length: 6 }, (_, i) => { const a = i / 6 * Math.PI * 2; return [.5 + Math.cos(a) * .5, .5 + Math.sin(a) * .5]; }),
     flower: () => Array.from({ length: 160 }, (_, i) => { const a = i / 160 * Math.PI * 2, r = .42 + .08 * Math.abs(Math.cos(5 * a)); return [.5 + Math.cos(a) * r, .5 + Math.sin(a) * r]; }),
-    star: () => { const n = 8, p = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? .27 : .5; p.push([.5 + Math.cos(a) * r, .5 + Math.sin(a) * r]); } return p; }
+    star: () => { const n = 14, p = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i / (n * 2) * Math.PI * 2, r = i % 2 ? .3 : .5; p.push([.5 + Math.cos(a) * r, .5 + Math.sin(a) * r]); } return p; }
   };
 
   /* パスを描く(smooth=true で中点スプライン) */

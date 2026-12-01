@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 70;
+window.ASSET_VER = 71;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -44,8 +44,8 @@ window.ASSETS = {
   btnShutter:   "btn-shutter.png",    // 赤い丸(シャッター)
   // shapeFrame: "shape-frame.png",  // (使わない)切り抜き画面の形ボタンは、ふつうの赤い枠線で表示
   cropTitleLine:"crop-title-line.png",// 切り抜き画面:「title」の下の線
-  btnCharmBox:  "btn-charm-box.png",  // 切り抜き画面 右下の「( ほぞんする )」(押すと box をえらぶ)
-  menuPopup:    "menu-popup.png",     // 切り抜き画面で「ほぞんする」を押したあとの box 選択の背景
+  // btnCharmBox / menuPopup は使わない(切り抜き画面の「( ほぞんする )」は、色と形だけで表示して、押すと上にのびる)
+  cropBg:       "crop-bg.png",        // 切り抜き画面ぜんたいの背景(無ければ赤 #e5435d にざらざら)
 
   // ---- ハンバーガーメニューの札の枠(文字は上にのる。無ければ白い紙+黒い線) ----
   menuTag:      "menu-tag.png",       // 全部の札で共通の枠

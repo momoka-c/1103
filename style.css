@@ -612,19 +612,20 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #homeLogo{z-index:3}
 .logoFb{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*1.5)}
 .logoFb i{font-style:normal;font-family:var(--font);font-weight:500;font-size:calc(var(--u)*13.5);line-height:1;letter-spacing:.02em;color:#1b1b1b;padding:calc(var(--u)*1.6) calc(var(--u)*8) calc(var(--u)*1.2);border:calc(var(--u)*1.3) solid #1b1b1b;border-radius:calc(var(--u)*9);background:#fff;white-space:nowrap}
-/* ===== 切り抜き画面(撮影のあと):赤・緑・オレンジを基調に ===== */
-#crop{--crimson:#e5435d;--cr:#e5435d;--mint:#74DFB2;--og:#F0952E}
+/* ===== 切り抜き画面(撮影のあと):赤い背景・白い形ボタン・緑の title・黄色の日付 ===== */
+#crop{--crimson:#e5435d;--cr:#e5435d;--mint:#74DFB2;--yl:#f9eb5c;--sv:#e6f4ff;isolation:isolate}
+/* 画面ぜんたいの背景(画面の外まで広げる)。ざらざらは上に重ねる */
+#crop::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#e5435d;pointer-events:none}
+#crop::after{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:var(--noise);mix-blend-mode:multiply;opacity:.28;pointer-events:none}
+.has-cropBg #crop::before{background:var(--cropBg) center/calc(var(--u)*372) auto repeat,#e5435d}
+.has-cropBg #crop::after{display:none}
 /* 写真の余った部分は水色ではなく、うすいグレー */
 #cropArea:has(#cropImg[src]:not([src=""])){background:#ECE9EB}
-/* 形ボタン:赤い四角の枠。えらんでいる形は赤くぬって、中の形を白に */
-#crop .shp{border:calc(var(--u)*1.6) solid var(--cr);border-radius:0;background:#fff;padding:calc(var(--u)*7);box-shadow:none;transition:background .15s}
+/* 形ボタン:白い四角に赤い形。えらんでいる形は黄色 */
+#crop .shp{border:0;border-radius:0;background:#fff;padding:calc(var(--u)*7);box-shadow:none;filter:none;transition:background .15s}
 #crop .shp svg [fill]:not([fill=none]){fill:var(--cr)}
 #crop .shp svg [stroke]{stroke:var(--cr)}
-#crop .shp.on{background:var(--cr);box-shadow:none;filter:none}
-#crop .shp.on svg [fill]:not([fill=none]){fill:#fff}
-#crop .shp.on svg [stroke]{stroke:#fff}
-.has-shapeFrame #crop .shp{border:0;background:var(--shpFrame) center/100% 100% no-repeat;padding:calc(var(--u)*8)}
-.has-shapeFrame #crop .shp.on{background:var(--shpFrame) center/100% 100% no-repeat,var(--cr)}
+#crop .shp.on{background:var(--yl)}
 /* title:緑の帯の上に白い文字と白い線 */
 .cropTitleBg{position:absolute;background:var(--mint)}
 #crop .titleRow{border-bottom:calc(var(--u)*2.4) solid #fff}
@@ -632,21 +633,21 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .has-cropTitleLine #crop .titleRow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*10);background:#fff;-webkit-mask:var(--cropTitleLine) left bottom/100% 100% no-repeat;mask:var(--cropTitleLine) left bottom/100% 100% no-repeat}
 #crop .titleRow .tl,#crop .titleRow input{color:#fff;font-size:calc(var(--u)*15);letter-spacing:.14em}
 #crop .titleRow input::placeholder{color:rgba(255,255,255,.75)}
-#crop .dateOut{color:var(--og);font-size:calc(var(--u)*10.5);letter-spacing:.14em}
-/* ほぞんするボタン(画像が無いときは赤い紙) */
-#crop #boxBtn{--fill:var(--cr)}
-#crop #boxBtn .lab b{font-size:calc(var(--u)*18);letter-spacing:.2em}
-
-/* box 選択のポップアップ(切り抜き画面):画像が無いときの色 */
-#crop #boxMenu{--fill:var(--cr)}
-/* box 選択の「( ほぞんする )」の文字を大きく */
-#crop #boxConfirm b{font-size:calc(var(--u)*17);letter-spacing:.18em}
-/* box 選択(切り抜き画面):背景を大きくしたぶん、内側の余白もゆったり */
-#crop #boxMenu{padding:calc(var(--u)*38) calc(var(--u)*34) calc(var(--u)*26)}
-/* 「( ほぞんする )」の上の仕切り線:title の下の線と同じ線(白) */
-#crop #boxConfirm{border-top:calc(var(--u)*2.4) solid #fff;padding-top:calc(var(--u)*14)}
-.has-cropTitleLine #crop #boxConfirm{border-top:0}
-.has-cropTitleLine #crop #boxConfirm::before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-5);height:calc(var(--u)*10);background:#fff;-webkit-mask:var(--cropTitleLine) left center/100% 100% no-repeat;mask:var(--cropTitleLine) left center/100% 100% no-repeat}
+#crop .dateOut{color:var(--yl);font-size:calc(var(--u)*10.5);letter-spacing:.14em}
+/* 「( ほぞんする )」ボタン:うすい水色の紙(画像なし) */
+#crop #boxBtn{--fill:var(--sv);--poly:polygon(12.4% 0%,89.5% 15.6%,100% 47.4%,97.4% 64.9%,87.7% 100%,10.5% 83.9%,0% 52.1%,2.6% 33.2%)}
+#crop #boxBtn::after,#crop #boxMenu::after{display:none}
+#crop #boxBtn .lab b{color:var(--cr);-webkit-text-stroke:0;font-weight:500;font-size:calc(var(--u)*18);letter-spacing:.2em}
+/* 押すと、ボタンがそのまま上にのびて box をえらぶ紙になる */
+#crop #boxMenu{--fill:var(--sv);--poly:polygon(12.1% 0%,88.9% 4.6%,100% 13.1%,97.7% 90.4%,88.7% 100%,10.8% 96.1%,0% 86.9%,2.6% 9.4%);padding:calc(var(--u)*34) calc(var(--u)*24) calc(var(--u)*20) calc(var(--u)*28);animation:cropSheetUp .42s cubic-bezier(.3,1.05,.4,1) both}
+@keyframes cropSheetUp{from{clip-path:polygon(12.4% 74.5%,89.5% 78.6%,100% 87%,97.4% 91.6%,87.7% 100%,10.5% 96.6%,0% 88.2%,2.6% 83.2%)}to{clip-path:polygon(12.1% 0%,88.9% 4.6%,100% 13.1%,97.7% 90.4%,88.7% 100%,10.8% 96.1%,0% 86.9%,2.6% 9.4%)}}
+#crop #boxMenu .mpList{gap:calc(var(--u)*6);animation:cropListIn .3s ease-out .18s both}
+@keyframes cropListIn{from{opacity:0;translate:0 calc(var(--u)*14)}to{opacity:1;translate:0 0}}
+#crop #boxMenu .mpRow.chk,#crop #boxMenu .mpRow.add{color:var(--cr);font-size:calc(var(--u)*13);letter-spacing:.14em;gap:calc(var(--u)*12);padding:calc(var(--u)*4) 0}
+#crop #boxMenu .cb{width:calc(var(--u)*25);height:calc(var(--u)*25);border:0;background:var(--cr)}
+#crop #boxMenu .mpRow.chk.on .cb::after{left:calc(var(--u)*8.5);top:calc(var(--u)*3.5);width:calc(var(--u)*6);height:calc(var(--u)*12);border-color:#fff;border-width:0 calc(var(--u)*2.6) calc(var(--u)*2.6) 0}
+#crop #boxConfirm{border-top:0;padding-top:0;color:var(--cr)}
+#crop #boxConfirm b{font-size:calc(var(--u)*18);font-weight:500;letter-spacing:.2em}
 /* ===== STADIO 新デザイン:青い背景・枠なしの白いキャンバス・オレンジとエメラルド ===== */
 #studio{--orange:#ed553e;--emer:#caffe4;isolation:isolate}
 /* 画面ぜんたいの背景(画面の外まで広げて、上下左右のすき間も埋める) */

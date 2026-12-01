@@ -10,12 +10,12 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=71">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴは logo-charm.png) -->
 <div id="splash" role="status" aria-label="よみこみ中">
-  <div class="spLogo"><img src="logo-charm.png?v=70" alt="CHARM!"></div>
+  <div class="spLogo"><img src="logo-charm.png?v=71" alt="CHARM!"></div>
   <div class="spDots"><i></i><i></i><i></i></div>
 </div>
 <!-- はみ出した飾りなどで画面が横にずれないよう、ここで切る -->
@@ -62,7 +62,7 @@
 
   <!-- ③ CHARM:切り抜き・title・box保存 -->
   <section class="screen" id="crop">
-    <div class="camArea" id="cropArea" style="left:19;top:46;width:325;height:410">
+    <div class="camArea" id="cropArea" style="left:20;top:29;width:322;height:408">
       <img id="cropImg" alt="">
       <canvas id="lasso"></canvas>
       <div id="frame">
@@ -76,34 +76,34 @@
       </div>
       <span id="cropHint">指でなぞって切り抜こう</span>
     </div>
-    <div class="slot xbtn" id="cropClose" data-asset="iconClose" style="left:36;top:60;width:26;height:26" role="button" aria-label="もどる">
+    <div class="slot xbtn" id="cropClose" data-asset="iconClose" style="left:38;top:45;width:24;height:24" role="button" aria-label="もどる">
       <svg class="fb" viewBox="0 0 26 26"><path d="M4 4L22 22M22 4L4 22" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
 
     <!-- 形 -->
-    <div class="slot shp" data-k="free" style="left:20;top:496;width:44;height:44" role="button" aria-label="なぞる">
+    <div class="slot shp" data-k="free" style="left:20;top:475;width:44;height:44" role="button" aria-label="なぞる">
       <svg class="fb" viewBox="0 0 24 24"><path d="M3 18C6 6 9 22 12 12S18 5 21 8" fill="none" stroke="#B03A5A" stroke-width="2" stroke-linecap="round"/></svg></div>
-    <div class="slot shp" data-k="circle" style="left:75;top:496;width:44;height:44" role="button" aria-label="まる">
+    <div class="slot shp" data-k="circle" style="left:75;top:475;width:44;height:44" role="button" aria-label="まる">
       <svg class="fb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#B03A5A"/></svg></div>
-    <div class="slot shp" data-k="square" style="left:131;top:496;width:44;height:44" role="button" aria-label="しかく">
+    <div class="slot shp" data-k="square" style="left:131;top:475;width:44;height:44" role="button" aria-label="しかく">
       <svg class="fb" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" fill="#B03A5A"/></svg></div>
-    <div class="slot shp" data-k="triangle" style="left:187;top:496;width:44;height:44" role="button" aria-label="さんかく">
+    <div class="slot shp" data-k="triangle" style="left:187;top:475;width:44;height:44" role="button" aria-label="さんかく">
       <svg class="fb" viewBox="0 0 24 24"><path d="M12 4L20.5 19H3.5Z" fill="#B03A5A"/></svg></div>
-    <div class="slot shp" data-k="star" style="left:242;top:496;width:44;height:44" role="button" aria-label="ほし">
+    <div class="slot shp" data-k="star" style="left:242;top:475;width:44;height:44" role="button" aria-label="ほし">
       <svg class="fb" viewBox="0 0 24 24"><path id="starIcon" d="" fill="#B03A5A"/></svg></div>
-    <div class="slot shp" data-k="flower" style="left:292;top:496;width:44;height:44" role="button" aria-label="はな">
+    <div class="slot shp" data-k="flower" style="left:292;top:475;width:44;height:44" role="button" aria-label="はな">
       <svg class="fb" viewBox="0 0 24 24"><path d="M20.60 12.00L20.54 12.45L20.37 12.88L20.09 13.28L19.73 13.64L19.30 13.96L18.85 14.22L19.06 14.71L19.22 15.21L19.30 15.72L19.29 16.21L19.17 16.66L18.96 17.05L18.65 17.38L18.25 17.63L17.79 17.79L17.29 17.87L16.76 17.88L16.23 17.82L16.12 18.34L15.95 18.84L15.72 19.30L15.42 19.69L15.06 19.98L14.66 20.18L14.21 20.26L13.75 20.23L13.28 20.09L12.83 19.86L12.40 19.55L12.00 19.20L11.60 19.55L11.17 19.86L10.72 20.09L10.25 20.23L9.79 20.26L9.34 20.18L8.94 19.98L8.58 19.69L8.28 19.30L8.05 18.84L7.88 18.34L7.77 17.82L7.24 17.88L6.71 17.87L6.21 17.79L5.75 17.63L5.35 17.38L5.04 17.05L4.83 16.66L4.71 16.21L4.70 15.72L4.78 15.21L4.94 14.71L5.15 14.22L4.70 13.96L4.27 13.64L3.91 13.28L3.63 12.88L3.46 12.45L3.40 12.00L3.46 11.55L3.63 11.12L3.91 10.72L4.27 10.36L4.70 10.04L5.15 9.78L4.94 9.29L4.78 8.79L4.70 8.28L4.71 7.79L4.83 7.34L5.04 6.95L5.35 6.62L5.75 6.37L6.21 6.21L6.71 6.13L7.24 6.12L7.77 6.18L7.88 5.66L8.05 5.16L8.28 4.70L8.58 4.31L8.94 4.02L9.34 3.82L9.79 3.74L10.25 3.77L10.72 3.91L11.17 4.14L11.60 4.45L12.00 4.80L12.40 4.45L12.83 4.14L13.28 3.91L13.75 3.77L14.21 3.74L14.66 3.82L15.06 4.02L15.42 4.31L15.72 4.70L15.95 5.16L16.12 5.66L16.23 6.18L16.76 6.12L17.29 6.13L17.79 6.21L18.25 6.37L18.65 6.62L18.96 6.95L19.17 7.34L19.29 7.79L19.30 8.28L19.22 8.79L19.06 9.29L18.85 9.78L19.30 10.04L19.73 10.36L20.09 10.72L20.37 11.12L20.54 11.55Z" fill="#B03A5A"/></svg></div>
 
     <!-- title -->
-    <div class="cropTitleBg" style="left:10;top:554;width:340;height:54"></div>
-    <div class="titleRow" style="left:22;top:563;width:318;height:34"><span class="tl">title :</span><input id="titleIn" maxlength="40" autocomplete="off"></div>
-    <span class="dateOut" id="dateOut" style="left:24;top:619;width:120;height:16"></span>
+    <div class="cropTitleBg" style="left:11;top:531;width:340;height:55"></div>
+    <div class="titleRow" style="left:24;top:540;width:314;height:34"><span class="tl">title :</span><input id="titleIn" maxlength="40" autocomplete="off"></div>
+    <span class="dateOut" id="dateOut" style="left:25;top:599;width:120;height:16"></span>
 
     <!-- + charm box -->
-    <div class="slot blob v-charm wide" id="boxBtn" data-asset="btnCharmBox" style="left:140;top:615;width:213;height:71" role="button">
+    <div class="slot blob wide" id="boxBtn" style="left:138;top:600;width:218;height:66" role="button">
       <span class="lab fb row"><b>( ほぞんする )</b></span>
     </div>
-    <div class="slot blob jag menuPop" id="boxMenu" data-asset="menuPopup" style="left:34;top:296;width:322;height:394" hidden>
+    <div class="slot blob menuPop" id="boxMenu" style="left:139;top:413;width:213;height:251" hidden>
       <div class="mpList" id="boxList"></div>
       <div class="mpConfirm" id="boxConfirm"><b>( ほぞんする )</b></div>
     </div>
@@ -303,7 +303,7 @@
 
 </div>
 </div>
-<script src="config.js?v=70"></script>
-<script src="app.js?v=70"></script>
+<script src="config.js?v=71"></script>
+<script src="app.js?v=71"></script>
 </body>
 </html>
