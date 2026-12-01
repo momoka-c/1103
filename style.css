@@ -841,4 +841,13 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 /* カードを縦に短く(BOX・ARCHIVE とも)。ARCHIVE のカードは #f9ffe6 */
 #boxCard{height:calc(var(--u)*260)}
 #detail.asCard .dCard{height:calc(var(--u)*260);background:#f9ffe6}
+/* ARCHIVE:黄色の枠はなし */
+#archive .archList::before{display:none}
+/* ARCHIVE 下の一覧のタイトルは、ひとつ下のサイズ */
+#archive .acTitle{font-size:var(--fsS)}
+/* ARCHIVE のカード:やや上に。タイトルの下の線はピンク */
+#detail.asCard .dCard{margin-bottom:calc(var(--u)*44)}
+#detail.asCard .dRow:first-of-type::after{background:#ff91c7}
+/* box をえらぶ紙は「▼ main」をタップするまで出さない */
+#studio #stPick[hidden],#box #boxPick[hidden]{display:none}
 
