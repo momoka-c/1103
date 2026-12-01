@@ -660,7 +660,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #studio .stTabs{justify-content:center;gap:calc(var(--u)*9);height:calc(var(--u)*27);padding:0 calc(var(--ex) + var(--u)*14);z-index:3}
 #studio .stTab{top:0;flex:none;width:calc(var(--u)*67);height:calc(var(--u)*27);padding:0;border:0;border-radius:calc(var(--u)*8) calc(var(--u)*8) 0 0;background:var(--emer);color:var(--orange);font-size:calc(var(--u)*10);letter-spacing:.06em}
 #studio .stTab.on{background:var(--orange);color:#fff}
-#studio .stBody{margin-top:0;border:0;border-top:calc(var(--u)*3) solid var(--orange);border-radius:0;background:var(--emer)}
+#studio .stBody{margin-top:0;border:0;border-top:calc(var(--u)*2.4) solid var(--orange);border-radius:0;background:var(--emer)}
 /* かんせいボタン(画像が無いときはオレンジの紙) */
 #studio #stDone{--fill:var(--orange)}
 
