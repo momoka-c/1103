@@ -765,3 +765,8 @@ html{background-image:none}
 #album .note{color:#fff}
 /* ( ふりかえる ) を、下のスクロール部分より手前にして押せるように */
 #archive #archBlob{z-index:6;cursor:pointer}
+/* STADIO:パネル上のオレンジ線はなし・box 名はオレンジ・effect などのボタンはオレンジとエメラルド */
+#studio .stBody{border-top:0}
+#studio .stBoxSel{color:var(--orange)}
+#studio .stChip,.has-chip #studio .stChip{border:calc(var(--u)*2) solid var(--orange);border-radius:999px;background:var(--emer);color:var(--orange)}
+#studio .stChip.on,.has-chipOn #studio .stChip.on{border:calc(var(--u)*2) solid var(--orange);border-radius:999px;background:var(--orange);color:#fff}
