@@ -798,12 +798,47 @@ html{background-image:none}
 #archive .chips2{gap:calc(var(--u)*12)}
 /* STADIO:タブの文字を大きく(タブも広げる) */
 #studio .stTab{width:calc(var(--u)*100);font-size:calc(var(--u)*14)}
-/* STADIO の box をえらぶ紙:画像は使わず、CHARM の「( ほぞんする )」と同じ形でオレンジ。下から上にのびて出る */
-#studio #stPick{--fill:var(--orange);--poly:polygon(12.1% 0%,88.9% 4.6%,100% 13.1%,97.7% 90.4%,88.7% 100%,10.8% 96.1%,0% 86.9%,2.6% 9.4%);padding:calc(var(--u)*30) calc(var(--u)*22) calc(var(--u)*26);animation:cropSheetUp .42s cubic-bezier(.3,1.05,.4,1) both}
-#studio #stPick::after{display:none}
-#studio #stPick .mpList{animation:cropListIn .3s ease-out .18s both}
-#studio #stPick .mpRow{color:#fff;font-size:var(--fsS);letter-spacing:.14em}
+/* STADIO の box をえらぶ紙:「▼ main」の下に、マス目の枠と同じ水色の長方形が下に広がる */
+#studio #stPick{position:absolute;z-index:40;display:flex;flex-direction:column;background:#e6f4ff;padding:calc(var(--u)*14) calc(var(--u)*18);animation:stPickDown .3s cubic-bezier(.3,1,.4,1) both}
+@keyframes stPickDown{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+#studio #stPick .mpList{justify-content:flex-start;animation:cropListIn .25s ease-out .12s both}
+#studio #stPick .mpRow{text-align:left;color:var(--orange);font-size:var(--fsS);letter-spacing:.14em;padding:calc(var(--u)*9) calc(var(--u)*4)}
 #studio #stPick .mpRow.on{text-decoration:underline;text-underline-offset:calc(var(--u)*5)}
+#studio #stPick .mpRow.add{color:var(--orange)}
 /* ARCHIVE の一覧:まん中のすき間を広げる */
 .archList{gap:calc(var(--u)*20) calc(var(--u)*44);padding:0 calc(var(--u)*22)}
 .archTop{height:calc(var(--u)*395)} /* 戻るボタンを下げたぶん、上のカルーセルも下げる */
+/* STADIO の background タブ:color の行をもう少し下に */
+#studio .stPane[data-p=bg]{padding-top:calc(var(--u)*30)}
+/* ARCHIVE:上の title の下に白い手書きの線 */
+.carLine{position:absolute;background:#fff;-webkit-mask:var(--cropTitleLine) left center/100% 100% no-repeat;mask:var(--cropTitleLine) left center/100% 100% no-repeat}
+html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(var(--u)*2.4) !important}
+.archTop{height:calc(var(--u)*418)}
+/* ARCHIVE:All などのボタンから下の一覧までを、黄色の手書き風の線でかこむ */
+#archive .archList{position:relative;padding-bottom:calc(var(--u)*30)}
+#archive .archList::before{content:"";position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:calc(var(--u)*-56);bottom:calc(var(--u)*6);pointer-events:none;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M4 3 C25 1.5 60 3.5 96 2 C98.5 30 97 65 98 97 C70 98.5 35 96.5 3 98 C1.5 70 3.5 35 2 4 C2.5 3 3 3 4 3Z' fill='none' stroke='%23f9eb5c' stroke-width='1.8' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>") center/100% 100% no-repeat}
+/* BOX の box をえらぶ紙:画像は使わず、「▼ main」の下に枠と同じ水色の長方形が下に広がる */
+#box #boxPick{position:absolute;z-index:30;display:flex;flex-direction:column;justify-content:flex-start;background:#e6f4ff;padding:calc(var(--u)*14) calc(var(--u)*20);animation:stPickDown .3s cubic-bezier(.3,1,.4,1) both}
+#box #boxPick .mpList{justify-content:flex-start;animation:cropListIn .25s ease-out .12s both}
+#box #boxPick .mpRow,#box #boxPick .mpRow.add{text-align:left;color:var(--bxp);font-size:var(--fsS);letter-spacing:.14em;padding:calc(var(--u)*9) calc(var(--u)*4)}
+#box #boxPick .mpRow.on{text-decoration:underline;text-underline-offset:calc(var(--u)*5)}
+/* ARCHIVE で作品をタップしたとき:BOX と同じ、下から出る水色のカード */
+#detail.asCard{background:rgba(0,0,0,.08);backdrop-filter:none;align-items:flex-end}
+#detail.asCard .dCard{position:relative;width:calc(var(--u)*352);height:calc(var(--u)*340);margin-bottom:calc(var(--u)*2);background:#e6f4ff;padding:calc(var(--u)*18) calc(var(--u)*20) calc(var(--u)*14);gap:0;align-items:stretch;animation:cardUp .28s ease;color:#ff91c7}
+#detail.asCard .dCard::before{content:"";position:absolute;top:calc(var(--u)*6);left:50%;width:calc(var(--u)*34);height:calc(var(--u)*3);margin-left:calc(var(--u)*-17);border-radius:calc(var(--u)*2);background:#fff}
+#detail.asCard #dImg{order:2;flex:1;min-height:0;width:100%;height:auto;padding:calc(var(--u)*10) 0}
+#detail.asCard .dRow{order:1;align-items:baseline;gap:calc(var(--u)*8);font-size:var(--fsM);font-weight:700;letter-spacing:.14em;position:relative;padding-bottom:calc(var(--u)*6)}
+#detail.asCard .dRow label{width:auto;font-family:inherit;font-weight:700}
+#detail.asCard .dRow p{color:#ff91c7}
+#detail.asCard .dRow:first-of-type::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--u)*-6);height:calc(var(--u)*14);background:#fff;-webkit-mask:var(--cropTitleLine) left bottom/100% 100% no-repeat;mask:var(--cropTitleLine) left bottom/100% 100% no-repeat}
+#detail.asCard .dRow + .dRow{order:3;justify-content:flex-end;font-size:var(--fsD)}
+#detail.asCard .dRow + .dRow label{display:none}
+#detail.asCard .dRow + .dRow p{flex:none;text-align:right}
+#detail.asCard .dRow + .dRow::after{display:none}
+#detail.asCard .dBtns{position:absolute;left:calc(var(--u)*16);bottom:calc(var(--u)*10);margin:0;gap:calc(var(--u)*14);justify-content:flex-start}
+#detail.asCard .dBtns button{border:0;background:none;padding:calc(var(--u)*4) 0;color:#7a9dff;font-weight:700;font-size:var(--fsS);letter-spacing:.14em}
+/* カードを縦に短く(BOX・ARCHIVE とも)。ARCHIVE のカードは #f9ffe6 */
+#boxCard{height:calc(var(--u)*260)}
+#detail.asCard .dCard{height:calc(var(--u)*260);background:#f9ffe6}
+

@@ -752,6 +752,10 @@
       $('#dDate').textContent = fmt(obj.date);
     }
     $('#dEdit').hidden = type !== 'work'; // 作品はいつでも編集しなおせる
+    // ARCHIVE から開いたときは、BOX と同じ下から出るカードで見せる
+    const asCard = $('.screen.active') && $('.screen.active').id === 'archive' && type !== 'char';
+    $('#detail').classList.toggle('asCard', !!asCard);
+    if (asCard) { $('#dNotice').textContent = obj.notice || ''; $('#dDate').textContent = longDate(obj.date); }
     $('#detail').hidden = false;
   }
   on('#dEdit', () => { if (current && current.type === 'work') { $('#detail').hidden = true; editWork(current.obj); } });
@@ -1111,7 +1115,7 @@
       b.innerHTML = '<div class="acImg"><img alt=""></div><span class="acDate"></span><span class="acTitle"></span>';
       b.querySelector('img').src = e.img;
       b.querySelector('.acDate').textContent = longDate(e.date);
-      b.querySelector('.acTitle').textContent = 'title: ' + (e.notice || '');
+      b.querySelector('.acTitle').textContent = e.notice || ''; // 一覧では「title:」は出さない
       b.onclick = () => openEntry(e);
       list.appendChild(b);
     });
@@ -1460,7 +1464,7 @@
      - かんせい:title を確認して ARCHIVE に保存(あとから何度でも編集できる)
      ===================================================================== */
   const CW = 1080, CH = 1080; // 書き出すときの大きさ(正方形)
-  const ST_BGS = ['#ffffff', '#FBFAEC', '#F4C6D3', '#6BB5D3', '#D2D44A', '#55A14B', '#D96F3C', '#B03A5A', '#1b1b1b'];
+  const ST_BGS = ['#ffffff', '#e6f4ff', '#caffe4', '#74DFB2', '#8fd63c', '#f9eb5c', '#ed553e', '#e5435d', '#ff91c7', '#7a9dff', '#12a6e2', '#1b1b1b']; // これまでアプリで使ってきた色
   const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
   const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['line', 'せん'], ['edge', 'ふちどり'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
   const newStudio = () => ({ pieces: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, title: '', editId: null, editDate: null, box: curBox });
@@ -1693,6 +1697,10 @@
     if (!stPick.hidden) { stPick.hidden = true; return; }
     await loadBoxes();
     renderRows($('#stPickList'), st.box, id => { st.box = id; stPick.hidden = true; renderStGrid(); }, id => { st.box = id; stPick.hidden = true; renderStGrid(); });
+    // 「▼ main」のすぐ下から、charm のマス目の幅で下に広げる
+    const sr = $('#studio').getBoundingClientRect(), br = $('#stBoxSel').getBoundingClientRect(), gr = $('#stGrid').getBoundingClientRect();
+    const top = br.bottom + 6 - sr.top;
+    Object.assign(stPick.style, { left: (gr.left - sr.left) + 'px', width: gr.width + 'px', top: top + 'px', height: Math.max(160, window.innerHeight - 24 - br.bottom) + 'px' });
     stPick.hidden = false;
   };
   $('#studio').addEventListener('pointerdown', e => { if (!stPick.hidden && !e.target.closest('#stPick') && !e.target.closest('#stBoxSel')) stPick.hidden = true; });

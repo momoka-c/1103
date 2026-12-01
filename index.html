@@ -10,12 +10,12 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=93">
+<link rel="stylesheet" href="style.css?v=97">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴは logo-charm.png) -->
 <div id="splash" role="status" aria-label="よみこみ中">
-  <div class="spLogo"><img src="logo-charm.png?v=93" alt="CHARM!"></div>
+  <div class="spLogo"><img src="logo-charm.png?v=97" alt="CHARM!"></div>
   <div class="spDots"><i></i><i></i><i></i></div>
 </div>
 <!-- はみ出した飾りなどで画面が横にずれないよう、ここで切る -->
@@ -112,14 +112,14 @@
   <!-- ④ BOX(みる) -->
   <section class="screen" id="box">
     <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button>
-    <button class="boxSel" id="boxSel" style="left:26;top:84;width:120;height:22"><i class="slot tri" style="left:0;top:5;width:16;height:12"></i><span id="boxName">main</span></button>
-    <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:258;top:82;width:30;height:25" role="button" aria-label="カレンダー">
+    <button class="boxSel" id="boxSel" style="left:26;top:100;width:120;height:22"><i class="slot tri" style="left:0;top:5;width:16;height:12"></i><span id="boxName">main</span></button>
+    <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:258;top:98;width:30;height:25" role="button" aria-label="カレンダー">
       <svg class="fb" viewBox="0 0 48 44"><rect x="7" y="9" width="34" height="28" rx="8" fill="none" stroke="#B03A5A" stroke-width="2.4"/><path d="M16 5V12M32 5V12M7 19H41" stroke="#B03A5A" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
-    <span class="count" id="boxCount" style="left:292;top:84;width:48;height:22"></span>
-    <div class="gemBox" id="gemBox" style="left:20;top:112;width:320;height:572"><div class="gemGrid" id="gemGrid"></div></div>
+    <span class="count" id="boxCount" style="left:292;top:100;width:48;height:22"></span>
+    <div class="gemBox" id="gemBox" style="left:20;top:128;width:320;height:556"><div class="gemGrid" id="gemGrid"></div></div>
     <p id="empty" class="empty">まだ charm がないよ<br>CHARM をあつめに行こう</p>
-    <div class="slot blob jag menuPop" id="boxPick" data-asset="boxPickBg" style="left:14;top:112;width:256;height:243" hidden>
+    <div class="menuPop" id="boxPick" style="left:20;top:128;width:320;height:330" hidden>
       <div class="mpList" id="pickList"></div>
     </div>
     <div id="boxCard" hidden>
@@ -155,8 +155,9 @@
         <button class="slot carArr l" id="carPrev" data-asset="arrowPrev" style="left:24;top:298;width:44;height:52" aria-label="まえ"></button>
         <button class="slot carArr r" id="carNext" data-asset="arrowNext" style="left:292;top:298;width:44;height:52" aria-label="つぎ"></button>
         <p class="carTitle" id="carTitle" style="left:91;top:318;width:236;height:22"></p>
+        <i class="carLine" style="left:89;top:342;width:182;height:6"></i>
         <div class="slot wavy" data-asset="archLine" style="left:20;top:361;width:320;height:12"><svg class="fb" viewBox="0 0 320 6" preserveAspectRatio="none"><path id="wavyP"/></svg></div>
-        <div class="chips2" id="archChips" style="left:0;top:351;width:360;height:22">
+        <div class="chips2" id="archChips" style="left:0;top:374;width:360;height:22">
           <button class="on" data-k="all">All</button><button data-k="charm">charm</button><button data-k="work">collage</button>
         </div>
       </div>
@@ -226,7 +227,7 @@
   <section class="screen" id="studio">
     <button class="slot backBtn" id="studioBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button>
     <!-- かんせい(ARCHIVE に保存) -->
-    <div class="slot blob v-studio sm" id="stDone" data-asset="btnDone" style="left:196;top:6;width:168;height:108" role="button" aria-label="かんせい">
+    <div class="slot blob v-studio sm" id="stDone" data-asset="btnDone" style="left:190;top:-12;width:216;height:138" role="button" aria-label="かんせい">
       <span class="lab fb"><b>かんせい</b></span>
     </div>
     <!-- 黒い枠(この中でコラージュを作る) -->
@@ -260,7 +261,7 @@
         </div>
       </div>
     </div>
-    <div class="slot blob menuPop" id="stPick" style="left:14;top:226;width:230;height:250" hidden>
+    <div class="menuPop" id="stPick" style="left:14;top:226;width:230;height:250" hidden>
       <div class="mpList" id="stPickList"></div>
     </div>
     <!-- かんせい → title の確認 -->
@@ -303,7 +304,7 @@
 
 </div>
 </div>
-<script src="config.js?v=93"></script>
-<script src="app.js?v=93"></script>
+<script src="config.js?v=97"></script>
+<script src="app.js?v=97"></script>
 </body>
 </html>
