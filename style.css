@@ -880,5 +880,5 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 .spDots i:nth-child(4){background:#74DFB2;animation-delay:.36s}
 .spDots i:nth-child(5){background:#7a9dff;animation-delay:.48s}
 /* アルバムの「つくる」ボタンを大きく(まわりの並びはそのまま、ボタンだけ拡大) */
-#album .gMake{scale:1.6;translate:calc(var(--u)*-2) 0;position:relative;z-index:2}
+#album .gMake{scale:1.6;translate:calc(var(--u)*8) 0;position:relative;z-index:2}
 
