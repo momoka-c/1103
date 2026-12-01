@@ -770,3 +770,9 @@ html{background-image:none}
 #studio .stBoxSel{color:var(--orange)}
 #studio .stChip,.has-chip #studio .stChip{border:calc(var(--u)*2) solid var(--orange);border-radius:999px;background:var(--emer);color:var(--orange)}
 #studio .stChip.on,.has-chipOn #studio .stChip.on{border:calc(var(--u)*2) solid var(--orange);border-radius:999px;background:var(--orange);color:#fff}
+/* かんせい後の確認画面の文字:CHARM の保存画面(切り抜き画面)と同じ大きさにそろえる */
+#stConfirm .titleRow .tl,#stConfirm .titleRow input{font-size:calc(var(--u)*15);letter-spacing:.14em}
+#stConfirm .titleRow input::placeholder{font-size:calc(var(--u)*10)}
+#stConfirm .dateOut{font-size:calc(var(--u)*10.5);letter-spacing:.14em}
+#stConfirm .stCfBack{font-size:calc(var(--u)*14);letter-spacing:.14em}
+#stConfirm #stCfSave .lab b{font-size:calc(var(--u)*18);letter-spacing:.2em}
