@@ -879,4 +879,6 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 .spDots i:nth-child(3){background:#f9eb5c;animation-delay:.24s}
 .spDots i:nth-child(4){background:#74DFB2;animation-delay:.36s}
 .spDots i:nth-child(5){background:#7a9dff;animation-delay:.48s}
+/* アルバムの「つくる」ボタンを大きく(まわりの並びはそのまま、ボタンだけ拡大) */
+#album .gMake{scale:1.4;position:relative;z-index:2}
 
