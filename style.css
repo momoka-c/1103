@@ -776,3 +776,23 @@ html{background-image:none}
 #stConfirm .dateOut{font-size:calc(var(--u)*10.5);letter-spacing:.14em}
 #stConfirm .stCfBack{font-size:calc(var(--u)*14);letter-spacing:.14em}
 #stConfirm #stCfSave .lab b{font-size:calc(var(--u)*18);letter-spacing:.2em}
+
+/* ===== 文字の大きさを全部の画面でそろえる(CHARM の保存画面が基準) =====
+   大:18 … ほぞんする・ほぞん・かんせい・ふりかえる・tukuru などのメインのボタン
+   中:15 … title(入力欄・カード・一覧)
+   小:12 … タブ・えらぶボタン・box 名・もどる・けす・項目名など
+   日付:10.5 */
+:root{--fsL:calc(var(--u)*18);--fsM:calc(var(--u)*15);--fsS:calc(var(--u)*12);--fsD:calc(var(--u)*10.5)}
+/* 大 */
+#crop #boxBtn .lab b,#crop #boxConfirm b,#stConfirm #stCfSave .lab b,#studio #stDone .lab b,#archive #archBlob .lab b,#album .gMake{font-size:var(--fsL)}
+/* 中 */
+#crop .titleRow .tl,#crop .titleRow input,#stConfirm .titleRow .tl,#stConfirm .titleRow input,#boxCard .bcTitle,#archive .carTitle,#archive .acTitle{font-size:var(--fsM);letter-spacing:.14em}
+/* 小 */
+#studio .stTab,#studio .stChip,#studio .stChips .stChip,#studio .stRow .stChip,#studio .stRow>span,#studio .stBoxSel,#box .boxSel,#box .count,
+#archive .chips2 button,#album .gKinds button,#album .gPill,#album .gPill.big,#album .gSave,#album .gf,#boxCard .bcDel,#stConfirm .stCfBack,#crop #boxMenu .mpRow.chk,#crop #boxMenu .mpRow.add,#boxPick .mpRow{font-size:var(--fsS)}
+/* 日付 */
+#crop .dateOut,#stConfirm .dateOut,#boxCard .bcDate,#archive .acDate{font-size:var(--fsD);letter-spacing:.14em}
+/* 小の文字が入るように、STADIO のタブと ARCHIVE のボタンを少し広げる */
+#studio .stTab{width:calc(var(--u)*82)}
+#archive .chips2 button,.has-chip #archive .chips2 button{width:calc(var(--u)*78)}
+#archive .chips2{gap:calc(var(--u)*12)}
