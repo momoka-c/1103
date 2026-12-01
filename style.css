@@ -706,3 +706,9 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 .has-cropTitleLine #boxCard .bcTitle::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--u)*-4);height:calc(var(--u)*9);background:#fff;-webkit-mask:var(--cropTitleLine) left bottom/100% 100% no-repeat;mask:var(--cropTitleLine) left bottom/100% 100% no-repeat;pointer-events:none}
 /* ( けす ) ボタン:ピンクに白い文字 */
 #boxCard .bcDel{border:0;background:var(--bxp);color:#fff;font-weight:700;padding:calc(var(--u)*5) calc(var(--u)*14)}
+/* 記録カード:やや大きく・上の取っ手は白・title の線を太く・( けす ) は黄色 */
+#boxCard{left:calc(var(--u)*8);right:calc(var(--u)*8);bottom:calc(var(--u)*10);height:calc(var(--u)*300)}
+#boxCard .bcGrab{background:#fff}
+#boxCard .bcTitle input,#boxCard .bcTitle input:focus{border-bottom-width:calc(var(--u)*3.4)}
+.has-cropTitleLine #boxCard .bcTitle::after{height:calc(var(--u)*14);bottom:calc(var(--u)*-6)}
+#boxCard .bcDel{background:#f9eb5c}
