@@ -850,4 +850,16 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #detail.asCard .dRow:first-of-type::after{background:#ff91c7}
 /* box をえらぶ紙は「▼ main」をタップするまで出さない */
 #studio #stPick[hidden],#box #boxPick[hidden]{display:none}
+/* ARCHIVE:上の作品のタイトルは作品に対してまん中そろえ */
+#archive .carTitle{text-align:center}
+/* カード:縦をすこし長く */
+#boxCard{height:calc(var(--u)*280)}
+#detail.asCard .dCard{height:calc(var(--u)*280);padding-bottom:calc(var(--u)*38)}
+/* ARCHIVE のカード:タイトルとモチーフのあいだを開ける */
+#detail.asCard #dImg{padding:calc(var(--u)*22) 0 calc(var(--u)*6)}
+/* けす・とじる などと日付を、下でそろえる */
+#detail.asCard .dBtns{bottom:calc(var(--u)*14);align-items:flex-end}
+#detail.asCard .dBtns button{padding:0;line-height:1}
+#detail.asCard .dRow + .dRow{position:absolute;right:calc(var(--u)*20);bottom:calc(var(--u)*14);padding:0;margin:0;line-height:1;align-items:flex-end}
+#detail.asCard .dRow + .dRow p{line-height:1}
 

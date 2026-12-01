@@ -1700,7 +1700,7 @@
     // 「▼ main」のすぐ下から、charm のマス目の幅で下に広げる
     const sr = $('#studio').getBoundingClientRect(), br = $('#stBoxSel').getBoundingClientRect(), gr = $('#stGrid').getBoundingClientRect();
     const top = br.bottom + 6 - sr.top;
-    Object.assign(stPick.style, { left: (gr.left - sr.left) + 'px', width: gr.width + 'px', top: top + 'px', height: Math.max(160, window.innerHeight - 24 - br.bottom) + 'px' });
+    Object.assign(stPick.style, { left: (gr.left - sr.left) + 'px', width: (gr.width / 2) + 'px', top: top + 'px', height: Math.max(160, window.innerHeight - 24 - br.bottom) + 'px' });
     stPick.hidden = false;
   };
   $('#studio').addEventListener('pointerdown', e => { if (!stPick.hidden && !e.target.closest('#stPick') && !e.target.closest('#stBoxSel')) stPick.hidden = true; });
