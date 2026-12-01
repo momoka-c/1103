@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 76;
+window.ASSET_VER = 80;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -23,7 +23,7 @@ window.SCALE = {
 
 window.ASSETS = {
   // ---- 背景 ----
-  bgPattern:    "bg-pattern.png",     // 全画面にタイルで敷く薄い柄
+  // bgPattern: "bg-pattern.png",   // (使わない)全画面に敷いていたチェックの柄
 
   // ---- ホーム ----
   homeCharm:    "home-charm.png",     // 「CHARM CHARM をあつめる」ボタン(文字込みの画像)

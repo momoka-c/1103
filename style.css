@@ -711,5 +711,18 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #boxCard .bcGrab{background:#fff}
 #boxCard .bcTitle input,#boxCard .bcTitle input:focus{border-bottom-width:calc(var(--u)*3.4)}
 .has-cropTitleLine #boxCard .bcTitle::after{height:calc(var(--u)*14);bottom:calc(var(--u)*-6)}
-#boxCard .bcDel{background:none;color:#f9eb5c;padding-left:0;padding-right:0}
+#boxCard .bcDel{background:none;color:#7a9dff;padding-left:0;padding-right:0}
 /* 背景画像はくり返さず、1枚を画面いっぱいに拡大して敷く(つなぎ目が出ないように) */
+/* 背景のチェック柄はなし(無地) */
+html{background-image:none}
+/* 記録カード:もっと大きく、やや下に */
+#boxCard{left:calc(var(--u)*4);right:calc(var(--u)*4);bottom:calc(var(--u)*2);height:calc(var(--u)*340)}
+/* STADIO の中の box(charm のマス目):BOX 画面と同じ #e6f4ff の枠と、ざらざらのマス */
+#studio .stGrid{border-color:#e6f4ff;background:#e6f4ff}
+.has-boxCellBg #studio .stCell{background:var(--boxCellBg) center/170% auto no-repeat,#fff}
+/* CHARM のカメラ画面も、切り抜き画面と同じ背景 */
+#shoot{isolation:isolate}
+#shoot::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#e5435d;pointer-events:none}
+#shoot::after{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:var(--noise);mix-blend-mode:multiply;opacity:.28;pointer-events:none}
+.has-cropBg #shoot::before{inset:-10vh calc((100vw - var(--u)*360) / -2 - 4px) -40vh;background:var(--cropBg) center top/cover no-repeat,#e5435d}
+.has-cropBg #shoot::after{display:none}
