@@ -763,3 +763,5 @@ html{background-image:none}
 .has-btnMake #album .gMake{background:var(--btnMake) center/contain no-repeat;color:transparent}
 #album .gSave,.has-field #album .gSave{border:0;border-radius:999px;background:var(--ayl);color:var(--abl)}
 #album .note{color:#fff}
+/* ( ふりかえる ) を、下のスクロール部分より手前にして押せるように */
+#archive #archBlob{z-index:6;cursor:pointer}

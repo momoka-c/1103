@@ -1081,7 +1081,7 @@
     const n = carList.length;
     $$('#carTrack .carItem').forEach((el, i) => {
       let d = ((i - carIdx) % n + n) % n; if (d > n / 2) d -= n;
-      el.style.transform = `translateX(calc(var(--u) * ${d * 168})) scale(${d === 0 ? 1 : .69})`;
+      el.style.transform = `translateX(calc(var(--u) * ${d * 190})) scale(${d === 0 ? 1 : .69})`;
       el.style.opacity = Math.abs(d) <= 1 ? 1 : 0;
       el.style.zIndex = d === 0 ? 2 : 1;
       el.style.pointerEvents = Math.abs(d) <= 1 ? 'auto' : 'none';
