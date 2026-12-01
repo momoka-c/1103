@@ -156,7 +156,7 @@
       document.documentElement.style.setProperty('--titleLine', `url("${trimmedUrl(im, url)}")`);
       document.documentElement.classList.add('has-titleLine');
     }); }
-  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', boxTri: '--boxTri', studioTitleLine: '--stTitleLine', studioBg: '--studioBg', cropBg: '--cropBg', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
+  { const FR = { frameCarousel: '--frCarousel', frameCard: '--frCard', frameBoxCard: '--frBoxCard', shapeFrame: '--shpFrame', cropTitleLine: '--cropTitleLine', btnMake: '--btnMake', boxTri: '--boxTri', studioTitleLine: '--stTitleLine', studioBg: '--studioBg', cropBg: '--cropBg', boxPageBg: '--boxPageBg', boxCellBg: '--boxCellBg', studioPanel: '--studioPanel', studioTab: '--studioTab', studioTabOn: '--studioTabOn',
       menuTag: '--menuTag', frameAlbum: '--frAlbum',
       chip: '--chip', chipOn: '--chipOn', field: '--field' };
     // box の中の背景:画像まわりの透明な余白を切り落として、枠の内側いっぱいに引き伸ばす
@@ -262,6 +262,13 @@
     if (id === 'chars') renderChars();
   };
   on('#goCharm', () => show('shoot'));
+  // 左上のロゴをタップすると、4つのボタンがちょこっと震える
+  on('#homeLogo', () => {
+    $$('#home .blob').forEach((b, i) => b.animate([
+      { transform: 'none' }, { transform: 'rotate(-3deg) scale(1.02)' }, { transform: 'rotate(2.5deg)' },
+      { transform: 'rotate(-1.5deg)' }, { transform: 'rotate(.8deg)' }, { transform: 'none' }
+    ], { duration: 520, delay: i * 40, easing: 'ease-out' }));
+  });
   on('#goBox', () => show('box'));
   on('#goStudio', () => openStudio());
   on('#goArchive', () => show('archive'));

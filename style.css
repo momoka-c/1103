@@ -672,3 +672,37 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #stConfirm{background:none}
 .stCfCard{position:absolute;background:#fff;animation:popIn .4s cubic-bezier(.3,1.3,.5,1)}
 #stConfirm .stCfFrame{border-width:calc(var(--u)*1.4)}
+/* ===== BOX 新デザイン:ピンクの背景・#e6f4ff の枠とカード・ピンクの文字 ===== */
+#box{--bxl:#e6f4ff;--bxp:#ff91c7;isolation:isolate}
+#box::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#f29ac6;pointer-events:none}
+.has-boxPageBg #box::before{background:var(--boxPageBg) center/calc(var(--u)*372) auto repeat,#f29ac6}
+#homeLogo{cursor:pointer}
+/* ▼ main */
+#box .boxSel{color:#fff;font-size:calc(var(--u)*11)}
+#box .boxSel .tri{background:var(--bxl);clip-path:polygon(0 0,100% 0,50% 100%)}
+#box .boxSel span{margin-left:calc(var(--u)*22)}
+#box .count{color:#fff}
+/* box の枠と、マスのあいだの線 */
+#box .gemBox{border:calc(var(--u)*10) solid var(--bxl);background:var(--bxl)}
+#box .gemGrid{gap:calc(var(--u)*4)}
+#box .cell{background:#fff;box-shadow:none}
+#box .cell::before{opacity:.14}
+.has-boxCellBg #box .cell{background:var(--boxCellBg) center/170% auto no-repeat,#fff} /* 画像のふちが入らないよう、まん中だけを使う */
+.has-boxCellBg #box .cell::before{display:none}
+#box .cell.sel{box-shadow:inset 0 0 0 calc(var(--u)*3) var(--bxp)}
+#box .empty{color:#fff}
+/* タップで出る記録カード */
+#boxCard{left:calc(var(--u)*11);right:calc(var(--u)*7);bottom:calc(var(--u)*14);height:calc(var(--u)*263);background:var(--bxl);border:0;border-radius:0;color:var(--bxp)}
+#boxCard .bcTitle,#boxCard .bcTitle input,#boxCard .bcDate{color:var(--bxp)}
+#boxCard .bcTitle input{border-bottom-color:rgba(255,145,199,.5)}
+#boxCard .bcTitle input::placeholder{color:rgba(255,145,199,.6)}
+#boxCard .bcGrab{background:rgba(255,145,199,.35)}
+#boxCard .bcDel{border-color:var(--bxp);color:var(--bxp);background:#fff}
+
+/* 記録カードの title の下:白い手書き風の線(切り抜き画面と同じ線の形) */
+#boxCard .bcTitle input,#boxCard .bcTitle input:focus{background:none;padding-bottom:calc(var(--u)*6);border-bottom:calc(var(--u)*2) solid #fff}
+#boxCard .bcTitle{position:relative}
+.has-cropTitleLine #boxCard .bcTitle input,.has-cropTitleLine #boxCard .bcTitle input:focus{border-bottom:0}
+.has-cropTitleLine #boxCard .bcTitle::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--u)*-4);height:calc(var(--u)*9);background:#fff;-webkit-mask:var(--cropTitleLine) left bottom/100% 100% no-repeat;mask:var(--cropTitleLine) left bottom/100% 100% no-repeat;pointer-events:none}
+/* ( けす ) ボタン:ピンクに白い文字 */
+#boxCard .bcDel{border:0;background:var(--bxp);color:#fff;font-weight:700;padding:calc(var(--u)*5) calc(var(--u)*14)}

@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 71;
+window.ASSET_VER = 73;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -76,8 +76,9 @@ window.ASSETS = {
  
   // ---- BOX ----
   boxTri:       "box-tri.png",        // 「▼ main」の三角
-  frameBoxCard: "frame-boxcard.png",  // タップで出る記録カードの枠
-  boxBg:        "box-bg.png",         // box(黄色い枠)の中の背景。枠いっぱいに敷く(無ければ白)
+  // frameBoxCard は使わない(記録カードは #e6f4ff の色だけで表示)
+  boxPageBg:    "box-page-bg.png",    // BOX 画面ぜんたいの背景(ピンクの織り目など。無ければピンク一色)
+  boxCellBg:    "box-bg.png",         // box の1マスずつの背景(ざらざらの紙など。マスごとに敷く。無ければ白にうすい点々)
   titleLine:    "title-line.png",     // box のカードの「title:」の下の線(無ければ点線)
   boxPickBg:    "box-pick-bg.png",    // 「▼ メイン」を押したときの box 選択画面の背景
  
