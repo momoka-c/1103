@@ -617,7 +617,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 /* 画面ぜんたいの背景(画面の外まで広げる)。ざらざらは上に重ねる */
 #crop::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#e5435d;pointer-events:none}
 #crop::after{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:var(--noise);mix-blend-mode:multiply;opacity:.28;pointer-events:none}
-.has-cropBg #crop::before{background:var(--cropBg) center/calc(var(--u)*372) auto repeat,#e5435d}
+.has-cropBg #crop::before{inset:-10vh calc((100vw - var(--u)*360) / -2 - 4px) -40vh;background:var(--cropBg) center top/cover no-repeat,#e5435d}
 .has-cropBg #crop::after{display:none}
 /* 写真の余った部分は水色ではなく、うすいグレー */
 #cropArea:has(#cropImg[src]:not([src=""])){background:#ECE9EB}
@@ -652,7 +652,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #studio{--orange:#ed553e;--emer:#caffe4;isolation:isolate}
 /* 画面ぜんたいの背景(画面の外まで広げて、上下左右のすき間も埋める) */
 #studio::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#7A9DFF}
-.has-studioBg #studio::before{background:var(--studioBg) center/calc(var(--u)*372) auto repeat,#7A9DFF} /* 背景色を画像と同じ青にして、画像のつなぎ目に線が出ないように */
+.has-studioBg #studio::before{inset:-10vh calc((100vw - var(--u)*360) / -2 - 4px) -40vh;background:var(--studioBg) center top/cover no-repeat,#7A9DFF} /* 背景色を画像と同じ青にして、画像のつなぎ目に線が出ないように */
 /* コラージュのキャンバス:枠なし */
 #studio .stFrame{border:0;border-radius:0;padding:0;background:#fff;box-shadow:none}
 /* 下のパネル:エメラルドの面、上にオレンジの細い線 */
@@ -675,7 +675,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 /* ===== BOX 新デザイン:ピンクの背景・#e6f4ff の枠とカード・ピンクの文字 ===== */
 #box{--bxl:#e6f4ff;--bxp:#ff91c7;isolation:isolate}
 #box::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#f29ac6;pointer-events:none}
-.has-boxPageBg #box::before{background:var(--boxPageBg) center/calc(var(--u)*372) auto repeat,#f29ac6}
+.has-boxPageBg #box::before{inset:-10vh calc((100vw - var(--u)*360) / -2 - 4px) -40vh;background:var(--boxPageBg) center top/cover no-repeat,#f29ac6}
 #homeLogo{cursor:pointer}
 /* ▼ main */
 #box .boxSel{color:#fff;font-size:calc(var(--u)*11)}
@@ -711,4 +711,5 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #boxCard .bcGrab{background:#fff}
 #boxCard .bcTitle input,#boxCard .bcTitle input:focus{border-bottom-width:calc(var(--u)*3.4)}
 .has-cropTitleLine #boxCard .bcTitle::after{height:calc(var(--u)*14);bottom:calc(var(--u)*-6)}
-#boxCard .bcDel{background:#f9eb5c}
+#boxCard .bcDel{background:none;color:#f9eb5c;padding-left:0;padding-right:0}
+/* 背景画像はくり返さず、1枚を画面いっぱいに拡大して敷く(つなぎ目が出ないように) */
