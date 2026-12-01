@@ -867,4 +867,8 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #detail.asCard #dDel{order:1}
 #detail.asCard #dDl{order:2}
 #detail.asCard #dEdit{order:3}
+/* もどるボタンを全画面で同じ位置(left4・top32)にそろえたので、ページの中身をその下から */
+.page .pHead{height:calc(var(--u)*116)}
+.page .pBody{top:calc(var(--u)*116)}
+.page .pHead h2{margin-top:calc(var(--u)*40)}
 

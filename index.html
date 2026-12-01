@@ -10,12 +10,12 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=101">
+<link rel="stylesheet" href="style.css?v=102">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴは logo-charm.png) -->
 <div id="splash" role="status" aria-label="よみこみ中">
-  <div class="spLogo"><img src="logo-charm.png?v=101" alt="CHARM!"></div>
+  <div class="spLogo"><img src="logo-charm.png?v=102" alt="CHARM!"></div>
   <div class="spDots"><i></i><i></i><i></i></div>
 </div>
 <!-- はみ出した飾りなどで画面が横にずれないよう、ここで切る -->
@@ -111,15 +111,15 @@
 
   <!-- ④ BOX(みる) -->
   <section class="screen" id="box">
-    <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button>
-    <button class="boxSel" id="boxSel" style="left:26;top:100;width:120;height:22"><i class="slot tri" style="left:0;top:5;width:16;height:12"></i><span id="boxName">main</span></button>
-    <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:258;top:98;width:30;height:25" role="button" aria-label="カレンダー">
+    <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button>
+    <button class="boxSel" id="boxSel" style="left:26;top:120;width:120;height:22"><i class="slot tri" style="left:0;top:5;width:16;height:12"></i><span id="boxName">main</span></button>
+    <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:258;top:118;width:30;height:25" role="button" aria-label="カレンダー">
       <svg class="fb" viewBox="0 0 48 44"><rect x="7" y="9" width="34" height="28" rx="8" fill="none" stroke="#B03A5A" stroke-width="2.4"/><path d="M16 5V12M32 5V12M7 19H41" stroke="#B03A5A" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
-    <span class="count" id="boxCount" style="left:292;top:100;width:48;height:22"></span>
-    <div class="gemBox" id="gemBox" style="left:20;top:128;width:320;height:556"><div class="gemGrid" id="gemGrid"></div></div>
+    <span class="count" id="boxCount" style="left:292;top:120;width:48;height:22"></span>
+    <div class="gemBox" id="gemBox" style="left:20;top:148;width:320;height:536"><div class="gemGrid" id="gemGrid"></div></div>
     <p id="empty" class="empty">まだ charm がないよ<br>CHARM をあつめに行こう</p>
-    <div class="menuPop" id="boxPick" style="left:20;top:128;width:160;height:330" hidden>
+    <div class="menuPop" id="boxPick" style="left:20;top:148;width:160;height:330" hidden>
       <div class="mpList" id="pickList"></div>
     </div>
     <div id="boxCard" hidden>
@@ -145,7 +145,7 @@
   <section class="screen" id="archive">
     <!-- もどる・ふりかえる はスクロールしても動かない -->
     <button class="slot backBtn" id="archBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button>
-    <div class="slot blob" id="archBlob" data-asset="btnFurikaeru" style="left:206;top:0;width:196;height:128" role="button" aria-label="ふりかえる">
+    <div class="slot blob" id="archBlob" data-asset="btnFurikaeru" style="left:200;top:-4;width:192;height:122" role="button" aria-label="ふりかえる">
       <span class="lab fb"><b>( ふりかえる )</b></span>
     </div>
     <div class="archScroll" id="archScroll">
@@ -167,7 +167,7 @@
 
   <!-- ⑦ アルバム -->
   <section class="screen page" id="album">
-    <header class="pHead"><button class="slot backBtn" id="albumBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button></header>
+    <header class="pHead"><button class="slot backBtn" id="albumBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button></header>
     <div class="pBody gen">
       <div class="gGrid">
         <label class="gf"><span>from</span><input type="date" id="alFrom"></label>
@@ -188,7 +188,7 @@
 
   <!-- ⑧ シールシート -->
   <section class="screen page" id="sheet">
-    <header class="pHead"><button class="slot backBtn" id="sheetBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Sticker Sheet</h2></header>
+    <header class="pHead"><button class="slot backBtn" id="sheetBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Sticker Sheet</h2></header>
     <div class="pBody">
       <p class="note">期間内の charm をランダムにならべます。A4で印刷して切り取ればシールに。</p>
       <div class="range">
@@ -212,7 +212,7 @@
 
   <!-- ⑨ キャラクター -->
   <section class="screen page" id="chars">
-    <header class="pHead"><button class="slot backBtn" id="charsBack" data-asset="iconBack" style="left:6;top:12;width:136;height:69" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Finds</h2></header>
+    <header class="pHead"><button class="slot backBtn" id="charsBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button><h2>Finds</h2></header>
     <div class="pBody">
       <div class="card" id="tend"></div>
       <button class="btn fill wide" id="genChar">キャラクターをさがす</button>
@@ -227,7 +227,7 @@
   <section class="screen" id="studio">
     <button class="slot backBtn" id="studioBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button>
     <!-- かんせい(ARCHIVE に保存) -->
-    <div class="slot blob v-studio sm" id="stDone" data-asset="btnDone" style="left:200;top:-2;width:184;height:118" role="button" aria-label="かんせい">
+    <div class="slot blob v-studio sm" id="stDone" data-asset="btnDone" style="left:200;top:-4;width:192;height:122" role="button" aria-label="かんせい">
       <span class="lab fb"><b>かんせい</b></span>
     </div>
     <!-- 黒い枠(この中でコラージュを作る) -->
@@ -304,7 +304,7 @@
 
 </div>
 </div>
-<script src="config.js?v=101"></script>
-<script src="app.js?v=101"></script>
+<script src="config.js?v=102"></script>
+<script src="app.js?v=102"></script>
 </body>
 </html>
