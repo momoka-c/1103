@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 80;
+window.ASSET_VER = 83;
 
 
 // 画像ごとの拡大率(中心を基準に拡大)。基本は空のままでOK。例: homeCharm: 1.1
@@ -60,7 +60,8 @@ window.ASSETS = {
   // ---- 各画面の右上タイトル ----
   blobBox:      "blob-box.png",
   blobStudio:   "blob-studio.png",
-  blobArchive:  "blob-archive.png",
+  archBg:       "archive-bg.png",     // ARCHIVE 画面ぜんたいの背景(緑のテクスチャなど。1枚を画面いっぱいに拡大。無ければ緑一色)
+  btnFurikaeru: "btn-furikaeru.png",  // ARCHIVE 右上の「( ふりかえる )」ボタン(文字込みの画像。無ければ黄色の紙に青い文字)
 
   logoCharm:    "logo-charm.png",     // アルバム画像の右上に入る「CHARM!」ロゴ(無ければ文字で代用)
  

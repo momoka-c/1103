@@ -726,3 +726,40 @@ html{background-image:none}
 #shoot::after{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:var(--noise);mix-blend-mode:multiply;opacity:.28;pointer-events:none}
 .has-cropBg #shoot::before{inset:-10vh calc((100vw - var(--u)*360) / -2 - 4px) -40vh;background:var(--cropBg) center top/cover no-repeat,#e5435d}
 .has-cropBg #shoot::after{display:none}
+/* ===== ARCHIVE 新デザイン:緑の背景・白いカード・青と黄色 ===== */
+#archive{--abl:#12a6e2;--ayl:#f9eb5c;isolation:isolate}
+#archive::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#8fd63c;pointer-events:none}
+.has-archBg #archive::before{inset:-10vh calc((100vw - var(--u)*360) / -2 - 4px) -40vh;background:var(--archBg) center top/cover no-repeat,#8fd63c}
+/* ( ふりかえる ):黄色の紙に青い文字 */
+#archive #archBlob{--fill:var(--ayl);--poly:polygon(13% 0%,55% 20%,81% 14%,100% 38%,100% 62%,85% 78%,55% 100%,28% 78%,0% 75%,12% 46%)}
+#archive #archBlob .lab b{color:var(--abl);-webkit-text-stroke:0;font-weight:500;font-size:calc(var(--u)*13);letter-spacing:.18em}
+/* 上のカルーセル:白いカード(枠なし)・矢印となみ線はなし */
+#archive .carItem{left:calc(50% - var(--u)*98.5);width:calc(var(--u)*197);height:calc(var(--u)*197);border:0;border-radius:0;background:#fff;padding:calc(var(--u)*14)}
+.has-frameCarousel #archive .carItem{background:#fff;padding:calc(var(--u)*14)}
+#archive .carArr,#archive .wavy{display:none}
+#archive .carTitle{text-align:left;color:#fff;font-size:calc(var(--u)*12);letter-spacing:.14em}
+#archive .carEmpty{color:#fff}
+.archTop{height:calc(var(--u)*374)}
+/* All / charm / collage */
+#archive .chips2{justify-content:center;gap:calc(var(--u)*16)}
+#archive .chips2 button,.has-chip #archive .chips2 button{width:calc(var(--u)*69);padding:0;border:0;border-radius:999px;background:var(--ayl);color:var(--abl);font-size:calc(var(--u)*10.5);letter-spacing:.12em}
+#archive .chips2 button.on,.has-chipOn #archive .chips2 button.on{background:var(--abl);color:#fff}
+/* 下の一覧:白いカード・青い日付・白い title */
+.archList{grid-template-columns:1fr 1fr;gap:calc(var(--u)*20) calc(var(--u)*27);padding:0 calc(var(--u)*24) 0 calc(var(--u)*35)}
+#archive .acImg,.has-frameCard #archive .acImg{border:0;border-radius:0;background:#fff}
+#archive .acDate{color:var(--abl);font-size:calc(var(--u)*7.5);margin-top:calc(var(--u)*3)}
+#archive .acTitle{color:#fff;font-size:calc(var(--u)*11)}
+#archive .archNone{color:#fff}
+
+/* ===== ふりかえる(アルバムを作る画面):ARCHIVE と同じ緑の背景・青と黄色のボタン ===== */
+#album{--abl:#12a6e2;--ayl:#f9eb5c;isolation:isolate}
+#album::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#8fd63c;pointer-events:none}
+.has-archBg #album::before{inset:-10vh calc((100vw - var(--u)*360) / -2 - 4px) -40vh;background:var(--archBg) center top/cover no-repeat,#8fd63c}
+#album .gf{color:#fff}
+#album .gf input,#album .gf select,.has-field #album .gf input,.has-field #album .gf select{border:0;background:#fff;color:var(--abl)}
+#album .gPill,#album .gKinds button,.has-chip #album .gKinds button,.has-chip #album .gGrid #alAll{border:0;border-radius:999px;background:var(--ayl);color:var(--abl)}
+#album .gKinds button.on,.has-chipOn #album .gKinds button.on{background:var(--abl);color:#fff}
+#album .gMake{background:var(--abl);color:#fff}
+.has-btnMake #album .gMake{background:var(--btnMake) center/contain no-repeat;color:transparent}
+#album .gSave,.has-field #album .gSave{border:0;border-radius:999px;background:var(--ayl);color:var(--abl)}
+#album .note{color:#fff}
