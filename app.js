@@ -1505,26 +1505,81 @@
       const n = 4, s = 255 / (n - 1);
       for (let i = 0; i < p.length; i += 4) for (let j = 0; j < 3; j++) p[i + j] = Math.round(Math.round(p[i + j] / s) * s);
     } else if (t === 'line') {
-      // 線だけをぬき出して、好きな色にする
-      const L = new Float32Array(w * h);
-      const AL = new Uint8Array(w * h);
-      for (let i = 0, q = 0; q < L.length; i += 4, q++) { L[q] = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; AL[q] = p[i + 3]; }
-      const E = Math.max(2, Math.round(Math.max(w, h) / 160)); // ふちから少し内側だけを見る(切り抜いた形のふちに線が出ないように)
-      const inside = q => { const y = (q / w) | 0, x = q - y * w; if (x < E || y < E || x >= w - E || y >= h - E) return false;
-        return AL[q] > 200 && AL[q - E] > 200 && AL[q + E] > 200 && AL[q - E * w] > 200 && AL[q + E * w] > 200 && AL[q - E - E * w] > 200 && AL[q + E + E * w] > 200 && AL[q + E - E * w] > 200 && AL[q - E + E * w] > 200; };
+      // 写真を手描き風の線画にする(XDoG:ぼかし方のちがう2枚の差から線を見つける)
+      const n = w * h, L = new Float32Array(n), AL = new Uint8Array(n);
+      for (let i = 0, q = 0; q < n; i += 4, q++) { L[q] = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 255; AL[q] = p[i + 3]; }
+      // ② ぼかし(ざらつきを消す)
+      const blur = (src, sg) => {
+        const r = Math.max(1, Math.ceil(sg * 3)), K = new Float32Array(r * 2 + 1);
+        let sum = 0; for (let k = -r; k <= r; k++) { K[k + r] = Math.exp(-k * k / (2 * sg * sg)); sum += K[k + r]; }
+        for (let k = 0; k < K.length; k++) K[k] /= sum;
+        const tmp = new Float32Array(n), dst = new Float32Array(n);
+        for (let y = 0; y < h; y++) { const row = y * w;
+          for (let x = 0; x < w; x++) { let a = 0; for (let k = -r; k <= r; k++) { const xx = x + k < 0 ? 0 : x + k >= w ? w - 1 : x + k; a += src[row + xx] * K[k + r]; } tmp[row + x] = a; } }
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          let a = 0; for (let k = -r; k <= r; k++) { const yy = y + k < 0 ? 0 : y + k >= h ? h - 1 : y + k; a += tmp[yy * w + x] * K[k + r]; } dst[y * w + x] = a; }
+        return dst;
+      };
+      const S = Math.max(.8, Math.max(w, h) / 520);
+      // ① 写真ごとの明るさのちがいをならしてから(暗い写真・ぼんやりした写真でも線が出るように)、
+      // ④ ぼかし方のちがう2枚の差をとる。差がマイナスに大きいところ=線(暗い側の輪郭)
+      const dog = ch => {
+        const vals = [];
+        for (let q = 0; q < n; q += 5) if (AL[q] > 200) vals.push(ch[q]);
+        vals.sort((a, b) => a - b);
+        const lo = vals.length ? vals[Math.floor(vals.length * .02)] : 0, hi = vals.length ? vals[Math.floor(vals.length * .98)] : 1, rg = Math.max(.08, hi - lo);
+        for (let q = 0; q < n; q++) ch[q] = Math.min(1, Math.max(0, (ch[q] - lo) / rg));
+        const g1 = blur(ch, S), g2 = blur(ch, S * 1.6), out = new Float32Array(n);
+        for (let q = 0; q < n; q++) out[q] = g1[q] - .985 * g2[q];
+        return out;
+      };
+      // 明るさに加えて、赤と青の色のちがいからも線をさがす(明るさが同じで色だけちがう境目も線になる)
+      const R = new Float32Array(n), B = new Float32Array(n);
+      for (let i = 0, q = 0; q < n; i += 4, q++) { R[q] = p[i] / 255; B[q] = p[i + 2] / 255; }
+      const D = dog(L), DR = dog(R), DB = dog(B);
+      for (let q = 0; q < n; q++) D[q] = Math.min(D[q], DR[q] * .8, DB[q] * .8);
+      // ③ 切り抜いた形のふちには線を出さない(ふちから少し内側だけを見る)
+      const E = Math.max(2, Math.round(Math.max(w, h) / 160)), ok = new Uint8Array(n);
+      for (let y = E; y < h - E; y++) for (let x = E; x < w - E; x++) { const q = y * w + x;
+        ok[q] = AL[q] > 200 && AL[q - E] > 200 && AL[q + E] > 200 && AL[q - E * w] > 200 && AL[q + E * w] > 200 && AL[q - E - E * w] > 200 && AL[q + E + E * w] > 200 && AL[q + E - E * w] > 200 && AL[q - E + E * w] > 200 ? 1 : 0; }
+      // ⑤ 線にする量を写真ごとに自動で決める(つよさのスライダーで量が増える)
+      const ds = [];
+      for (let q = 0; q < n; q += 3) if (ok[q]) ds.push(D[q]);
+      ds.sort((a, b) => a - b);
+      const f = Math.min(.3, .065 * (fx.amt || 1));
+      const at = r => ds.length ? ds[Math.min(ds.length - 1, Math.floor(ds.length * r))] : -.02;
+      const eps = Math.min(at(f), -.004), full = Math.min(at(f * .45), eps - .002), soft = eps - full;
+      const A = new Float32Array(n);
+      for (let q = 0; q < n; q++) if (ok[q] && D[q] < eps) A[q] = Math.min(1, (eps - D[q]) / soft);
+      // ⑥ 小さな点々(ゴミ)を消す:つながった線のかたまりが小さいものは捨てる
+      const minA = Math.max(8, Math.round(n / 9000)), keep = new Uint8Array(n), seen = new Uint8Array(n), stack = [], comp = [];
+      for (let q0 = 0; q0 < n; q0++) {
+        if (seen[q0] || A[q0] <= .35) continue;
+        stack.length = 0; comp.length = 0; stack.push(q0); seen[q0] = 1;
+        while (stack.length) {
+          const q = stack.pop(); comp.push(q);
+          const y = (q / w) | 0, x = q - y * w;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const yy = y + dy, xx = x + dx; if (yy < 0 || xx < 0 || yy >= h || xx >= w) continue;
+            const qq = yy * w + xx; if (!seen[qq] && A[qq] > .35) { seen[qq] = 1; stack.push(qq); }
+          }
+        }
+        if (comp.length >= minA) for (const q of comp) keep[q] = 1;
+      }
       const [cr, cg, cb] = [1, 3, 5].map(o => parseInt(fx.color.slice(o, o + 2), 16));
-      const out = bx.createImageData(w, h), o = out.data, th = 60 / (fx.amt || 1);
+      const out = bx.createImageData(w, h), o = out.data;
       for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-        const q = y * w + x;
-        if (!inside(q)) continue;
-        const gx = -L[q - w - 1] - 2 * L[q - 1] - L[q + w - 1] + L[q - w + 1] + 2 * L[q + 1] + L[q + w + 1];
-        const gy = -L[q - w - 1] - 2 * L[q - w] - L[q - w + 1] + L[q + w - 1] + 2 * L[q + w] + L[q + w + 1];
-        const m = Math.hypot(gx, gy);
-        if (m > th) { const i = q * 4; o[i] = cr; o[i + 1] = cg; o[i + 2] = cb; o[i + 3] = Math.min(255, (m - th) * 3); }
+        const q = y * w + x; let a = A[q];
+        if (!a) continue;
+        if (!keep[q]) {
+          // うすい線は、残した線のとなりにあるときだけ(線のふちをなめらかに)
+          if (a > .35 || !(keep[q - 1] || keep[q + 1] || keep[q - w] || keep[q + w])) continue;
+        }
+        const i = q * 4; o[i] = cr; o[i + 1] = cg; o[i + 2] = cb; o[i + 3] = Math.round(a * 255);
       }
       bx.putImageData(out, 0, 0);
-      // 線を少し太くして、手描きっぽく見えるようにする
-      const tk = Math.max(1, Math.round(Math.max(w, h) / 260)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      // 線をほんの少し太くして、手描きっぽく
+      const tk = Math.max(1, Math.round(Math.max(w, h) / 600)), c = document.createElement('canvas'); c.width = w; c.height = h;
       const cx = c.getContext('2d');
       for (let oy = -tk; oy <= tk; oy++) for (let ox = -tk; ox <= tk; ox++) if (ox * ox + oy * oy <= tk * tk) cx.drawImage(base, ox, oy);
       return c;
@@ -1860,6 +1915,85 @@
     $('#stPanel').classList.remove('min'); $('#stConfirm').hidden = true;
     renderStudio(); await renderStGrid();
   }
+
+  // ===== 効果音 =====
+  // config.js の SOUNDS にファイル名があればその音、なければここで作った音を鳴らす
+  const sfx = (() => {
+    let ctx = null, master = null;
+    const bufs = {};
+    const ac = () => {
+      if (window.SFX_ON === false) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        // iPhone のマナーモードでは鳴らさない
+        try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = window.SFX_VOLUME == null ? .6 : window.SFX_VOLUME;
+        master.connect(ctx.destination);
+        const S = window.SOUNDS || {};
+        Object.keys(S).forEach(k => {
+          if (!S[k]) return;
+          fetch(S[k] + '?v=' + (window.ASSET_VER || 1)).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+            .then(b => new Promise((ok, ng) => ctx.decodeAudioData(b, ok, ng))).then(b => { bufs[k] = b; }).catch(() => {});
+        });
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    };
+    const tone = (t0, f0, f1, dur, vol, type) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t0);
+      o.frequency.exponentialRampToValueAtTime(f1, t0 + dur * .6);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + .008);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + dur + .02);
+    };
+    const noise = (t0, dur, vol, f0, f1, q) => {
+      const n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = b; f.type = 'bandpass'; f.Q.value = q || 1;
+      f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      s.connect(f); f.connect(g); g.connect(master); s.start(t0);
+    };
+    const synth = {
+      tap:     t => { tone(t, 520, 980, .16, .32); },
+      soft:    t => { tone(t, 1100, 1500, .08, .16); },
+      back:    t => { tone(t, 760, 420, .16, .28); },
+      menu:    t => { noise(t, .22, .35, 600, 3200, .8); tone(t + .02, 660, 880, .12, .1, 'triangle'); },
+      shutter: t => { noise(t, .05, .9, 2500, 1800, .6); noise(t + .07, .06, .7, 1800, 1200, .6); },
+      save:    t => { [1046.5, 1318.5, 1568].forEach((f, i) => tone(t + i * .085, f, f, .32, .2, 'triangle')); }
+    };
+    return name => {
+      if (!ac()) return;
+      const t = ctx.currentTime + .005;
+      if (bufs[name]) { const s = ctx.createBufferSource(); s.buffer = bufs[name]; s.connect(master); s.start(t); return; }
+      if (synth[name]) synth[name](t);
+    };
+  })();
+  window.sfx = sfx;
+  // どこをタップしたかで音を選ぶ(上から順にあてはまったもの)
+  const SFX_MAP = [
+    ['shutter', '#shutter,#camArea'],
+    ['save', '#boxConfirm,#stCfSave,#dDl,#alSaveAll,#shDl'],
+    ['back', '.backBtn,.xbtn,#cropClose,#shootClose,#shootBlob,#stCfBack,#calBack,#dClose'],
+    ['menu', '#hamburger,#menuClose'],
+    ['soft', '.stTab,.stChip,.stSws *,.chips2 button,.gKinds button,.mpRow,.cell,.acCard,.carItem,.shp,.mTag,.gPill,#alAll,.gf,#boxSel,#stBoxSel,#dDel,#dEdit,.bcDel'],
+    ['tap', 'button,[role=button],.blob,a']
+  ];
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    for (const [name, sel] of SFX_MAP) {
+      const el = t.closest(sel);
+      if (el && !el.disabled) { sfx(name); return; }
+    }
+  }, true);
 
   show('home');
   loadBoxes();
