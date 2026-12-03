@@ -1033,6 +1033,7 @@
 
   let alPages = [];
   on('#alGo', async () => {
+    if (alMode !== 'album') return makeCards(); // ポストカード / シール
     const out = $('#alOut'), btn = $('#alGo');
     out.innerHTML = ''; $('#alTools').hidden = true;
     const { list, from, to } = await albumEntries();
@@ -1064,6 +1065,193 @@
   on('#alSaveAll', async () => {
     if (alPages.length) saveBlobs(alPages); // まとめて共有シートへ(写真アプリにまとめて保存できる)
   });
+
+  /* =====================================================================
+     ふりかえる:ポストカード / シール(charm をちらして、下に日付の数字)
+     ===================================================================== */
+  const CD_COLORS = ['#e6f4ff', '#f9ffe6', '#ffe6f1', '#caffe4', '#fff6d6', '#ffffff', '#7a9dff', '#ff91c7', '#74DFB2', '#f9eb5c', '#ed553e', '#1b1b1b'];
+  let alMode = 'album', cdSrc = 'range', cdColor = '#e6f4ff', cdLay = 'random', cdLast = null;
+  const cdPicked = new Set();
+  const lum = hex => { const [r, g, b] = [1, 3, 5].map(o => parseInt(hex.slice(o, o + 2), 16) / 255); return .299 * r + .587 * g + .114 * b; };
+  // 色を1つの色にぬりかえた画像(暗い背景のときのロゴなど)
+  function tinted(im, sx, sy, sw, sh, color) {
+    const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+    const x = c.getContext('2d'); x.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, sw, sh);
+    return c;
+  }
+  // 重ならないように、ちらしておく
+  function cardLayout(ims, RX, RY, RW, RH, mode) {
+    const n = ims.length, LBL = 62, M = 22;
+    const ar = im => im.height / im.width;
+    if (mode === 'neat') {
+      // ジグザグにならべる(2〜3列)
+      const c = n <= 4 ? 2 : n <= 9 ? 3 : 4, r = Math.ceil(n / c), cw = RW / c, ch = RH / r;
+      return ims.map((im, i) => {
+        const row = Math.floor(i / c), col = i % c, a = ar(im);
+        const sz = Math.min(cw * .78, (ch - LBL) * .86) * rnd(.82, 1);
+        const w = a > 1 ? sz / a : sz, h = w * a;
+        const shift = (row % 2 ? 1 : -1) * cw * .12;
+        return { im, w, h, x: RX + cw * (col + .5) + shift + rnd(-10, 10), y: RY + ch * (row + .5) - LBL / 2 + rnd(-10, 10), r: rnd(-4, 4) };
+      });
+    }
+    // ランダム:大きいものから、あいているところに置いていく
+    const base = Math.max(120, Math.min(420, Math.sqrt(RW * RH * .46 / n)));
+    const order = ims.map((im, i) => ({ im, i, s: base * rnd(.72, 1.32) })).sort((a, b) => b.s - a.s);
+    const placed = [];
+    const hit = (b) => placed.some(p => !(b.x1 + M < p.x0 || b.x0 - M > p.x1 || b.y1 + M < p.y0 || b.y0 - M > p.y1));
+    for (const o of order) {
+      let s = o.s, done = null;
+      for (let tries = 0; tries < 8 && !done; tries++, s *= .88) {
+        const a = ar(o.im), w = a > 1 ? s / a : s, h = w * a;
+        for (let k = 0; k < 260; k++) {
+          const x = RX + w / 2 + Math.random() * Math.max(1, RW - w), y = RY + h / 2 + Math.random() * Math.max(1, RH - h - LBL);
+          const b = { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 + LBL };
+          if (!hit(b)) { done = { im: o.im, i: o.i, w, h, x, y, r: rnd(-12, 12) }; placed.push(b); break; }
+        }
+      }
+      if (!done) { const a = ar(o.im), w = s / 1.4, h = w * a; done = { im: o.im, i: o.i, w, h, x: RX + Math.random() * RW, y: RY + Math.random() * (RH - LBL), r: 0 }; }
+      o.p = done;
+    }
+    return order.sort((a, b) => a.i - b.i).map(o => o.p);
+  }
+  async function drawCard(items, from, to, bg, sticker) {
+    const W = 1000, H = 1480, S = 1.2; // ポストカード(100×148mm)・約300dpi
+    const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+    const x = c.getContext('2d'); x.scale(S, S);
+    const dark = lum(bg) < .5, ink = dark ? '#ffffff' : '#555555', letter = lum(bg) > .95 ? '#e6f4ff' : dark ? 'rgba(255,255,255,.9)' : '#ffffff';
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const setFont = (px, w = 700, ls = 0) => { x.font = `${w} ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
+    // 大きな C H A R M(白・弧をえがくように)
+    setFont(132, 700); x.fillStyle = letter; x.textAlign = 'center'; x.textBaseline = 'middle';
+    [['C', 70, 245, -14], ['H', 210, 175, -8], ['A', 375, 115, 2], ['R', 535, 170, 6], ['M', 700, 85, 12]].forEach(([t, px, py, r]) => {
+      x.save(); x.translate(px, py); x.rotate(r * Math.PI / 180); x.fillText(t, 0, 0); x.restore();
+    });
+    // ロゴ(左上)
+    const logo = await assetImg('homeLogo');
+    if (logo) {
+      const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }, lw = 255, lh = lw * lb.h / lb.w;
+      if (dark) x.drawImage(tinted(logo, lb.x, lb.y, lb.w, lb.h, '#ffffff'), 40, 42, lw, lh);
+      else drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, 40, 42, lw, lh);
+    } else {
+      setFont(30, 500, 2); x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      ['the everyday', 'discovery', '& creation app'].forEach((t, i) => x.fillText(t, 48, 76 + i * 38));
+    }
+    // 期間(右上)
+    setFont(25, 500, 4); x.fillStyle = ink; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
+    x.fillText(from === to ? longDate(from) : rangeLabel(from, to), W - 40, 96);
+    // charm をちらす
+    const ims = [];
+    for (const it of items) {
+      try {
+        // まわりの透明な余白は切り落とす(数字が charm のすぐ下に来るように)
+        const im = await loadImg(it.img), b = opaqueBounds(im);
+        if (b && (b.w < im.width - 2 || b.h < im.height - 2)) { const t = document.createElement('canvas'); t.width = b.w; t.height = b.h; t.getContext('2d').drawImage(im, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h); ims.push(t); }
+        else ims.push(im);
+      } catch (er) { ims.push(null); }
+    }
+    const ok = items.map((it, i) => ({ it, im: ims[i] })).filter(o => o.im);
+    const lay = cardLayout(ok.map(o => o.im), 40, 300, W - 80, H - 340, cdLay);
+    lay.forEach((p, i) => {
+      const it = ok[i].it;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180);
+      if (sticker) {
+        // シール:まわりに白いふち+うすい切り取り線
+        const rr = Math.max(7, p.w * .035);
+        const cut = outlined(p.im, p.w, p.h, 'rgba(0,0,0,.28)', rr + 1.6), wt = outlined(p.im, p.w, p.h, '#ffffff', rr);
+        x.drawImage(cut, -p.w / 2 - rr - 1.6, -p.h / 2 - rr - 1.6);
+        x.drawImage(wt, -p.w / 2 - rr, -p.h / 2 - rr);
+      }
+      drawHQ(x, p.im, 0, 0, p.im.width, p.im.height, -p.w / 2, -p.h / 2, p.w, p.h);
+      x.restore();
+      // 日付の数字
+      setFont(40, 700, 1); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'top';
+      x.fillText(String(+it.date.slice(8, 10)), p.x + rnd(-12, 12), p.y + p.h / 2 + (sticker ? 22 : 14));
+    });
+    try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
+    return c;
+  }
+  // 使う charm
+  async function cardItems() {
+    const bx = $('#alBox').value || 'all';
+    if (cdSrc === 'pick') {
+      const items = (await getAll('items')).filter(i => cdPicked.has(i.id)).sort(byTime);
+      return { items, from: items[0] && items[0].date, to: items.length && items.at(-1).date };
+    }
+    let from = $('#alFrom').value, to = $('#alTo').value;
+    if (from > to) [from, to] = [to, from];
+    const items = (await getAll('items')).filter(i => i.date >= from && i.date <= to && inBox(i, bx)).sort(byTime);
+    return { items, from, to };
+  }
+  async function renderCdPick() {
+    const g = $('#cdPick'); g.innerHTML = '';
+    const bx = $('#alBox').value || 'all';
+    const items = (await getAll('items')).filter(i => inBox(i, bx)).sort(byTime).reverse().slice(0, 120);
+    if (!items.length) { g.innerHTML = '<p class="note">まだ charm がないよ</p>'; return; }
+    items.forEach(it => {
+      const b = document.createElement('button'); b.className = 'cdCell' + (cdPicked.has(it.id) ? ' on' : '');
+      b.innerHTML = `<img src="${it.img}" alt=""><span>${+it.date.slice(8, 10)}</span>`;
+      b.onclick = () => { cdPicked.has(it.id) ? cdPicked.delete(it.id) : cdPicked.add(it.id); b.classList.toggle('on'); $('#cdCount').textContent = cdPicked.size ? `${cdPicked.size} こ えらんだ` : ''; };
+      g.appendChild(b);
+    });
+  }
+  async function makeCards(reuse) {
+    const out = $('#alOut'), btn = $('#alGo');
+    out.innerHTML = ''; $('#alTools').hidden = true;
+    const src = reuse && cdLast ? cdLast : await cardItems();
+    const { items, from, to } = src;
+    if (!items.length) { out.innerHTML = `<p class="note">${cdSrc === 'pick' ? '下から charm をえらんでね' : 'この期間の charm はまだないよ'}</p>`; return; }
+    cdLast = src;
+    btn.disabled = true;
+    try {
+      await fontsReady();
+      // 1まいに 10こまで。多いときは何まいかにわける
+      const pages = Math.ceil(items.length / 10), per = Math.ceil(items.length / pages);
+      alPages = [];
+      for (let pi = 0; pi < pages; pi++) {
+        const part = items.slice(pi * per, (pi + 1) * per);
+        const bg = cdColor === 'random' ? CD_COLORS[Math.floor(Math.random() * CD_COLORS.length)] : cdColor;
+        const cv = await drawCard(part, part[0].date, part.at(-1).date, bg, alMode === 'sticker');
+        const name = `${alMode === 'sticker' ? 'sticker' : 'postcard'}_${from}_${to}_${pi + 1}.png`;
+        cv._blob = await canvasBlob(cv);
+        alPages.push({ blob: cv._blob, name });
+        const wrap = document.createElement('div'); wrap.className = 'outCard';
+        wrap.appendChild(previewCanvas(cv, out.clientWidth || 330));
+        const sv = document.createElement('button'); sv.className = 'gSave'; sv.textContent = 'このカードをほぞん';
+        sv.onclick = () => downloadCanvas(cv, name);
+        wrap.appendChild(sv);
+        out.appendChild(wrap);
+      }
+      $('#alTools').hidden = false;
+    } catch (er) {
+      console.warn(er);
+      out.innerHTML = '<p class="note">うまく作れませんでした。もう一度ためしてね。</p>';
+    }
+    btn.disabled = false;
+  }
+  // 種類(アルバム / ポストカード / シール)
+  $$('#alModes button').forEach(b => { b.onclick = () => {
+    alMode = b.dataset.m; $$('#alModes button').forEach(x => x.classList.toggle('on', x === b));
+    $('#album').classList.toggle('cardMode', alMode !== 'album');
+    $('#alOut').innerHTML = ''; $('#alTools').hidden = true; cdLast = null;
+  }; });
+  $$('#cdSrc button').forEach(b => { b.onclick = () => {
+    cdSrc = b.dataset.s; $$('#cdSrc button').forEach(x => x.classList.toggle('on', x === b));
+    $('#album').classList.toggle('pickMode', cdSrc === 'pick');
+    $('#cdPickWrap').hidden = cdSrc !== 'pick';
+    if (cdSrc === 'pick') renderCdPick();
+  }; });
+  $$('#cdLay button').forEach(b => { b.onclick = () => { cdLay = b.dataset.l; $$('#cdLay button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  { const sw = $('#cdSws');
+    [...CD_COLORS, 'random'].forEach(col => {
+      const b = document.createElement('button'); b.className = 'cdSw' + (col === cdColor ? ' on' : '') + (col === 'random' ? ' rnd' : '');
+      if (col !== 'random') b.style.background = col; else b.textContent = '?';
+      b.setAttribute('aria-label', col === 'random' ? 'ランダム' : col);
+      b.onclick = () => { cdColor = col; $$('#cdSws .cdSw').forEach(x => x.classList.toggle('on', x === b)); };
+      sw.appendChild(b);
+    }); }
+  $('#alBox').addEventListener('change', () => { if (alMode !== 'album' && cdSrc === 'pick') renderCdPick(); });
+  on('#cdShuffle', () => makeCards(true));
 
   /* =====================================================================
      ARCHIVE(上:ランダムに流れる / 下:一覧)

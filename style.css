@@ -881,4 +881,31 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 .spDots i:nth-child(5){background:#7a9dff;animation-delay:.48s}
 /* アルバムの「つくる」ボタンを大きく(まわりの並びはそのまま、ボタンだけ拡大) */
 #album .gMake{scale:1.3;translate:calc(var(--u)*5) 0;position:relative;z-index:2}
+/* ===== ふりかえる:ポストカード / シール ===== */
+#album .gModes{justify-content:flex-start;margin-bottom:calc(var(--u)*2)}
+#album .gModes button{padding:calc(var(--u)*5) calc(var(--u)*16)}
+.cdOpts{display:none;flex-direction:column;gap:calc(var(--u)*12)}
+#album.cardMode .cdOpts{display:flex}
+#album.cardMode .gf:has(#alColor){visibility:hidden}
+#album.cardMode #alKinds{display:none}
+#album.cardMode.pickMode .gf:has(#alFrom),#album.cardMode.pickMode .gf:has(#alTo),#album.cardMode.pickMode #alAll{opacity:.35;pointer-events:none}
+#album:not(.cardMode) #cdShuffle{display:none}
+#alTools{display:flex;gap:calc(var(--u)*10);justify-content:flex-end}
+#alTools[hidden]{display:none}
+.cdRow{display:flex;align-items:center;gap:calc(var(--u)*12);color:#fff;font-size:var(--fsS);font-weight:700;letter-spacing:.08em}
+.cdRow>span{width:calc(var(--u)*56);flex:none}
+.cdRow small{font-size:var(--fsD);letter-spacing:.1em}
+.cdRow .gKinds{justify-content:flex-start}
+.cdSws{display:flex;flex-wrap:wrap;gap:calc(var(--u)*7)}
+.cdSw{width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;border:calc(var(--u)*1.5) solid rgba(0,0,0,.12);padding:0;transition:transform .15s}
+.cdSw.on{outline:calc(var(--u)*2.4) solid #12a6e2;outline-offset:calc(var(--u)*2)}
+.cdSw.rnd{background:conic-gradient(#e5435d,#f9eb5c,#74DFB2,#7a9dff,#ff91c7,#e5435d);color:#fff;font-weight:700;font-size:calc(var(--u)*12)}
+.cdSw:active{transform:scale(.9)}
+.cdPick{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*6);max-height:calc(var(--u)*230);overflow-y:auto;background:rgba(255,255,255,.35);padding:calc(var(--u)*8)}
+.cdCell{position:relative;aspect-ratio:1;border:0;background:#fff;padding:calc(var(--u)*5);display:flex;align-items:center;justify-content:center}
+.cdCell img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
+.cdCell span{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*1);font-size:calc(var(--u)*8);color:#888;font-weight:700}
+.cdCell.on{box-shadow:inset 0 0 0 calc(var(--u)*3) #12a6e2}
+.cdCell.on::after{content:"✓";position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*2);width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;background:#12a6e2;color:#fff;font-size:calc(var(--u)*9);display:flex;align-items:center;justify-content:center}
+#album.cardMode .outCard canvas{border:0}
 

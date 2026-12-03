@@ -10,7 +10,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=115">
+<link rel="stylesheet" href="style.css?v=116">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴはなし、丸が5つはねる) -->
@@ -168,6 +168,8 @@
   <section class="screen page" id="album">
     <header class="pHead"><button class="slot backBtn" id="albumBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button></header>
     <div class="pBody gen">
+      <!-- つくるもの:アルバム / ポストカード / シール -->
+      <div class="gKinds gModes" id="alModes"><button class="on" data-m="album">album</button><button data-m="card">postcard</button><button data-m="sticker">sticker</button></div>
       <div class="gGrid">
         <label class="gf"><span>from</span><input type="date" id="alFrom"></label>
         <label class="gf"><span>to</span><input type="date" id="alTo"></label>
@@ -180,7 +182,14 @@
         <button class="gMake" id="alGo">tukuru</button>
         <div class="gKinds" id="alKinds"><button data-k="charm">charm</button><button data-k="work">collage</button><button class="on" data-k="both">both</button></div>
       </div>
-      <div id="alTools" hidden><button class="gSave" id="alSaveAll">すべてほぞん</button></div>
+      <!-- ポストカード / シールのせってい -->
+      <div class="cdOpts" id="cdOpts">
+        <div class="cdRow"><span>charm</span><div class="gKinds" id="cdSrc"><button class="on" data-s="range">期間</button><button data-s="pick">えらぶ</button></div><small id="cdCount"></small></div>
+        <div id="cdPickWrap" hidden><div class="cdPick" id="cdPick"></div></div>
+        <div class="cdRow"><span>color</span><div class="cdSws" id="cdSws"></div></div>
+        <div class="cdRow"><span>layout</span><div class="gKinds" id="cdLay"><button class="on" data-l="random">ランダム</button><button data-l="neat">ならべる</button></div></div>
+      </div>
+      <div id="alTools" hidden><button class="gSave" id="cdShuffle">ならべなおす</button><button class="gSave" id="alSaveAll">すべてほぞん</button></div>
       <div class="out" id="alOut"></div>
     </div>
   </section>
@@ -303,7 +312,7 @@
 
 </div>
 </div>
-<script src="config.js?v=115"></script>
-<script src="app.js?v=115"></script>
+<script src="config.js?v=116"></script>
+<script src="app.js?v=116"></script>
 </body>
 </html>
