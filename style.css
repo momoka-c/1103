@@ -937,3 +937,12 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #studio .stCell.stAdd span{font-size:calc(var(--u)*30);line-height:1;font-weight:500}
 #studio .stCell.stAdd small{font-size:calc(var(--u)*9);letter-spacing:.12em;font-weight:700}
 #studio .stCell.stAdd:active{transform:scale(.92)}
+
+/* ライブラリの input:見えないけれど label からひらけるように(hidden だと iPhone でひらかないことがある) */
+.vhFile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;left:0;top:0}
+#pickBtn{display:block;cursor:pointer}
+/* アーカイブのカード:ボタンと日付が重ならないように すきまをつめる */
+#detail.asCard .dBtns{left:calc(var(--u)*14);gap:calc(var(--u)*6)}
+#detail.asCard .dBtns button{letter-spacing:.02em}
+#detail.asCard .dRow + .dRow{right:calc(var(--u)*14)}
+#detail.asCard .dRow + .dRow p{letter-spacing:.04em}

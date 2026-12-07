@@ -10,7 +10,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=131">
+<link rel="stylesheet" href="style.css?v=132">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴはなし、丸が5つはねる) -->
@@ -53,10 +53,10 @@
     <div class="slot xbtn" id="shootClose" data-asset="iconClose" style="left:36;top:60;width:26;height:26" role="button" aria-label="とじる">
       <svg class="fb" viewBox="0 0 26 26"><path d="M4 4L22 22M22 4L4 22" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
     </div>
-    <div class="slot lib" id="pickBtn" data-asset="btnLibrary" style="left:37;top:620;width:52;height:52" role="button" aria-label="端末の画像を選ぶ"></div>
+    <label class="slot lib" id="pickBtn" for="fileLib" data-asset="btnLibrary" style="left:37;top:620;width:52;height:52" role="button" aria-label="端末の画像を選ぶ"></label>
     <div class="slot shutter" id="shutter" data-asset="btnShutter" style="left:150;top:618;width:66;height:66" role="button" aria-label="撮影"></div>
     <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
-    <input type="file" id="fileLib" accept="image/*" hidden>
+    <input type="file" id="fileLib" accept="image/*" class="vhFile">
   </section>
 
   <!-- ③ CHARM:切り抜き・title・box保存 -->
@@ -316,7 +316,7 @@
 
 </div>
 </div>
-<script src="config.js?v=131"></script>
-<script src="app.js?v=131"></script>
+<script src="config.js?v=132"></script>
+<script src="app.js?v=132"></script>
 </body>
 </html>

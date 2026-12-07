@@ -318,7 +318,8 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopCam(); else if ($('#shoot').classList.contains('active')) startCam();
   });
-  on('#pickBtn', () => $('#fileLib').click());
+  // ライブラリ:ボタンは <label for="fileLib"> なので、タップでそのまま写真えらびがひらく(カメラは先に止める)
+  $('#pickBtn').addEventListener('click', () => stopCam());
   const onFile = e => {
     const f = e.target.files[0];
     e.target.value = '';
