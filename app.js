@@ -1003,7 +1003,7 @@
 
   // 1ページ=1つ(charm か 作品)
   async function drawPage(e, from, to) {
-    const TXT = ($('#alColor') || {}).value || LIME; // 文字の色(「color」で選んだ色)
+    const TXT = alTxt === 'random' ? AL_TXT[Math.floor(Math.random() * AL_TXT.length)] : alTxt; // 文字の色(「color」で選んだ色)
     const W = 1196, H = 848, S = 2; // 2倍の解像度で描く(ほぞんした画像もくっきり)
     const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
     c._txt = TXT; // 画面に出すときの枠も同じ色にする
@@ -1036,9 +1036,9 @@
 
     // 右:title と charm(作品のときは完成したコラージュ)
     setFont(18); x.fillStyle = TXT; x.textAlign = 'left';
-    x.fillText('title:', 634, 187);
+    x.fillText('title:', 634, 141); // 写真の上のはしにそろえる
     const lx = 634 + x.measureText('title:').width + 14;
-    wrapText(x, e.notice || '', 1160 - lx, 3).forEach((l, i) => x.fillText(l, lx, 187 + i * 28));
+    wrapText(x, e.notice || '', 1160 - lx, 3).forEach((l, i) => x.fillText(l, lx, 141 + i * 28));
     if (e.kind === 'work') {
       const wk = await loadImg(e.img), wk2 = Math.min(420 / wk.width, 440 / wk.height);
       const ww = wk.width * wk2, wh = wk.height * wk2;
@@ -1108,6 +1108,8 @@
   /* =====================================================================
      ふりかえる:ポストカード / シール(charm をちらして、下に日付の数字)
      ===================================================================== */
+  const AL_TXT = ['#D3A236', '#e5435d', '#ed553e', '#ff91c7', '#7a9dff', '#12a6e2', '#74DFB2', '#8fd63c', '#55A14B', '#8A5BB5', '#1b1b1b']; // アルバムの文字の色
+  let alTxt = '#D3A236';
   const CD_COLORS = ['#e6f4ff', '#f9ffe6', '#ffe6f1', '#caffe4', '#fff6d6', '#ffffff', '#7a9dff', '#ff91c7', '#74DFB2', '#f9eb5c', '#ed553e', '#1b1b1b'];
   let alMode = 'album', cdSrc = 'range', cdColor = '#e6f4ff', cdLay = 'random', cdLast = null;
   const cdPicked = new Set();
@@ -1120,7 +1122,7 @@
     return c;
   }
   // 重ならないように、ちらしておく
-  function cardLayout(ims, RX, RY, RW, RH, mode) {
+  function cardLayout(ims, RX, RY, RW, RH, mode, avoid = []) {
     const n = ims.length, LBL = 62, M = 22;
     const ar = im => im.height / im.width;
     if (mode === 'neat') {
@@ -1137,7 +1139,7 @@
     // ランダム:大きいものから、あいているところに置いていく
     const base = Math.max(120, Math.min(420, Math.sqrt(RW * RH * .46 / n)));
     const order = ims.map((im, i) => ({ im, i, s: base * rnd(.72, 1.32) })).sort((a, b) => b.s - a.s);
-    const placed = [];
+    const placed = avoid.slice(); // よけたい場所(文字やロゴ)
     const hit = (b) => placed.some(p => !(b.x1 + M < p.x0 || b.x0 - M > p.x1 || b.y1 + M < p.y0 || b.y0 - M > p.y1));
     for (const o of order) {
       let s = o.s, done = null;
@@ -1161,24 +1163,29 @@
     const dark = lum(bg) < .5, ink = dark ? '#ffffff' : '#555555', letter = lum(bg) > .95 ? '#e6f4ff' : dark ? 'rgba(255,255,255,.9)' : '#ffffff';
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
     const setFont = (px, w = 700, ls = 0) => { x.font = `${w} ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
-    // 大きな C H A R M(白・弧をえがくように)
-    setFont(132, 700); x.fillStyle = letter; x.textAlign = 'center'; x.textBaseline = 'middle';
-    [['C', 70, 245, -14], ['H', 210, 175, -8], ['A', 375, 115, 2], ['R', 535, 170, 6], ['M', 700, 85, 12]].forEach(([t, px, py, r]) => {
-      x.save(); x.translate(px, py); x.rotate(r * Math.PI / 180); x.fillText(t, 0, 0); x.restore();
-    });
     // ロゴ(左上)
     const logo = await assetImg('homeLogo');
     if (logo) {
-      const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }, lw = 255, lh = lw * lb.h / lb.w;
-      if (dark) x.drawImage(tinted(logo, lb.x, lb.y, lb.w, lb.h, '#ffffff'), 40, 42, lw, lh);
-      else drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, 40, 42, lw, lh);
+      const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }, lw = 222, lh = lw * lb.h / lb.w;
+      if (dark) x.drawImage(tinted(logo, lb.x, lb.y, lb.w, lb.h, '#ffffff'), 58, 40, lw, lh);
+      else drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, 58, 40, lw, lh);
     } else {
       setFont(30, 500, 2); x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
       ['the everyday', 'discovery', '& creation app'].forEach((t, i) => x.fillText(t, 48, 76 + i * 38));
     }
-    // 期間(右上)
-    setFont(25, 500, 4); x.fillStyle = ink; x.textAlign = 'right'; x.textBaseline = 'alphabetic';
-    x.fillText(from === to ? longDate(from) : rangeLabel(from, to), W - 40, 96);
+    // 上の見出し:charm / box / archive、その下に はじまりの日 ― 手描きの線 ― おわりの日
+    { x.fillStyle = ink; x.textBaseline = 'alphabetic';
+      setFont(21, 500, 3); x.textAlign = 'center';
+      [['charm', 415], ['box', 655], ['archive', 898]].forEach(([t, px]) => x.fillText(t, px, 63));
+      setFont(15, 500, 2); const yb = 107, a = longDate(from), b = longDate(to);
+      x.textAlign = 'left'; x.fillText(a, 365, yb);
+      if (from !== to) {
+        x.textAlign = 'right'; x.fillText(b, W - 50, yb);
+        const l0 = 552, l1 = 765, ly = yb + 5;
+        x.strokeStyle = ink; x.globalAlpha = .8; x.lineWidth = 1.5; x.lineCap = 'round'; x.beginPath();
+        for (let k = 0; k <= 20; k++) { const xx = l0 + (l1 - l0) * k / 20, yy = ly + Math.sin(k * .8 + rnd(0, .6)) * 1.4 + rnd(-.6, .6); k ? x.lineTo(xx, yy) : x.moveTo(xx, yy); }
+        x.stroke(); x.globalAlpha = 1;
+      } }
     // charm をちらす
     const ims = [];
     for (const it of items) {
@@ -1190,7 +1197,7 @@
       } catch (er) { ims.push(null); }
     }
     const ok = items.map((it, i) => ({ it, im: ims[i] })).filter(o => o.im);
-    const lay = cardLayout(ok.map(o => o.im), 40, 300, W - 80, H - 340, cdLay);
+    const lay = cardLayout(ok.map(o => o.im), 36, 195, W - 72, H - 225, cdLay);
     lay.forEach((p, i) => {
       const it = ok[i].it;
       x.save(); x.translate(p.x, p.y); x.rotate(p.r * Math.PI / 180);
@@ -1204,7 +1211,7 @@
       drawHQ(x, p.im, 0, 0, p.im.width, p.im.height, -p.w / 2, -p.h / 2, p.w, p.h);
       x.restore();
       // 日付の数字
-      setFont(40, 700, 1); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'top';
+      setFont(40, 400, 1); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'top';
       x.fillText(String(+it.date.slice(8, 10)), p.x + rnd(-12, 12), p.y + p.h / 2 + (sticker ? 22 : 14));
     });
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
@@ -1273,6 +1280,7 @@
     alMode = b.dataset.m; $$('#alModes button').forEach(x => x.classList.toggle('on', x === b));
     $('#album').classList.toggle('cardMode', alMode !== 'album');
     $('#alOut').innerHTML = ''; $('#alTools').hidden = true; cdLast = null;
+    renderSws();
   }; });
   $$('#cdSrc button').forEach(b => { b.onclick = () => {
     cdSrc = b.dataset.s; $$('#cdSrc button').forEach(x => x.classList.toggle('on', x === b));
@@ -1281,14 +1289,19 @@
     if (cdSrc === 'pick') renderCdPick();
   }; });
   $$('#cdLay button').forEach(b => { b.onclick = () => { cdLay = b.dataset.l; $$('#cdLay button').forEach(x => x.classList.toggle('on', x === b)); }; });
-  { const sw = $('#cdSws');
-    [...CD_COLORS, 'random'].forEach(col => {
-      const b = document.createElement('button'); b.className = 'cdSw' + (col === cdColor ? ' on' : '') + (col === 'random' ? ' rnd' : '');
+  function renderSws() {
+    const sw = $('#cdSws'), album = alMode === 'album', list = album ? AL_TXT : CD_COLORS, cur = album ? alTxt : cdColor;
+    sw.innerHTML = '';
+    $('#cdColorLabel').textContent = album ? 'text' : 'color';
+    [...list, 'random'].forEach(col => {
+      const b = document.createElement('button'); b.className = 'cdSw' + (col === cur ? ' on' : '') + (col === 'random' ? ' rnd' : '');
       if (col !== 'random') b.style.background = col; else b.textContent = '?';
       b.setAttribute('aria-label', col === 'random' ? 'ランダム' : col);
-      b.onclick = () => { cdColor = col; $$('#cdSws .cdSw').forEach(x => x.classList.toggle('on', x === b)); };
+      b.onclick = () => { if (alMode === 'album') alTxt = col; else cdColor = col; $$('#cdSws .cdSw').forEach(x => x.classList.toggle('on', x === b)); };
       sw.appendChild(b);
-    }); }
+    });
+  }
+  renderSws();
   $('#alBox').addEventListener('change', () => { if (alMode !== 'album' && cdSrc === 'pick') renderCdPick(); });
   on('#cdShuffle', () => makeCards(true));
 

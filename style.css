@@ -884,9 +884,8 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 /* ===== ふりかえる:ポストカード / シール ===== */
 #album .gModes{justify-content:flex-start;margin-bottom:calc(var(--u)*2)}
 #album .gModes button{padding:calc(var(--u)*5) calc(var(--u)*16)}
-.cdOpts{display:none;flex-direction:column;gap:calc(var(--u)*12)}
-#album.cardMode .cdOpts{display:flex}
-#album.cardMode .gf:has(#alColor){visibility:hidden}
+.cdOpts{display:flex;flex-direction:column;gap:calc(var(--u)*12)}
+#album:not(.cardMode) .cdCardOnly{display:none}
 #album.cardMode #alKinds{display:none}
 #album.cardMode.pickMode .gf:has(#alFrom),#album.cardMode.pickMode .gf:has(#alTo),#album.cardMode.pickMode #alAll{opacity:.35;pointer-events:none}
 #album:not(.cardMode) #cdShuffle{display:none}

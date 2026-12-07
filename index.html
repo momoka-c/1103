@@ -10,7 +10,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=122">
+<link rel="stylesheet" href="style.css?v=125">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴはなし、丸が5つはねる) -->
@@ -175,19 +175,16 @@
         <label class="gf"><span>to</span><input type="date" id="alTo"></label>
         <button class="gPill" id="alAll">all</button>
         <label class="gf"><span>box</span><select id="alBox"></select></label>
-        <label class="gf"><span>color</span>
-          <select id="alColor"><option value="#D3A236">ゴールド</option><option value="#D2D44A">きいろ</option><option value="#55A14B">みどり</option><option value="#B03A5A">あか</option><option value="#D96F3C">オレンジ</option><option value="#E79AB4">ピンク</option><option value="#4A7BC8">あお</option><option value="#8A5BB5">むらさき</option><option value="#333333">くろ</option><option value="#ffffff">しろ</option></select>
-        </label>
         <!-- 作るボタン(config.js の btnMake で画像を指定) -->
         <button class="gMake" id="alGo">tukuru</button>
         <div class="gKinds" id="alKinds"><button data-k="charm">charm</button><button data-k="work">collage</button><button class="on" data-k="both">both</button></div>
       </div>
       <!-- ポストカード / シールのせってい -->
       <div class="cdOpts" id="cdOpts">
-        <div class="cdRow"><span>charm</span><div class="gKinds" id="cdSrc"><button class="on" data-s="range">期間</button><button data-s="pick">えらぶ</button></div><small id="cdCount"></small></div>
-        <div id="cdPickWrap" hidden><div class="cdPick" id="cdPick"></div></div>
-        <div class="cdRow"><span>color</span><div class="cdSws" id="cdSws"></div></div>
-        <div class="cdRow"><span>layout</span><div class="gKinds" id="cdLay"><button class="on" data-l="random">ランダム</button><button data-l="neat">ならべる</button></div></div>
+        <div class="cdRow cdCardOnly"><span>charm</span><div class="gKinds" id="cdSrc"><button class="on" data-s="range">期間</button><button data-s="pick">えらぶ</button></div><small id="cdCount"></small></div>
+        <div id="cdPickWrap" class="cdCardOnly" hidden><div class="cdPick" id="cdPick"></div></div>
+        <div class="cdRow"><span id="cdColorLabel">text</span><div class="cdSws" id="cdSws"></div></div>
+        <div class="cdRow cdCardOnly"><span>layout</span><div class="gKinds" id="cdLay"><button class="on" data-l="random">ランダム</button><button data-l="neat">ならべる</button></div></div>
       </div>
       <div id="alTools" hidden><button class="gSave" id="cdShuffle">ならべなおす</button><button class="gSave" id="alSaveAll">すべてほぞん</button></div>
       <div class="out" id="alOut"></div>
@@ -317,7 +314,7 @@
 
 </div>
 </div>
-<script src="config.js?v=122"></script>
-<script src="app.js?v=122"></script>
+<script src="config.js?v=125"></script>
+<script src="app.js?v=125"></script>
 </body>
 </html>
