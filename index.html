@@ -10,7 +10,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=116">
+<link rel="stylesheet" href="style.css?v=120">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴはなし、丸が5つはねる) -->
@@ -113,7 +113,7 @@
     <button class="slot backBtn" id="boxBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button>
     <button class="boxSel" id="boxSel" style="left:26;top:120;width:120;height:22"><i class="slot tri" style="left:0;top:5;width:16;height:12"></i><span id="boxName">main</span></button>
     <div class="slot calBtn" id="goCal" data-asset="iconCalendar" style="left:258;top:118;width:30;height:25" role="button" aria-label="カレンダー">
-      <svg class="fb" viewBox="0 0 48 44"><rect x="7" y="9" width="34" height="28" rx="8" fill="none" stroke="#B03A5A" stroke-width="2.4"/><path d="M16 5V12M32 5V12M7 19H41" stroke="#B03A5A" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <svg class="fb" viewBox="0 0 48 44"><rect x="7" y="9" width="34" height="28" rx="8" fill="none" stroke="#e5435d" stroke-width="2.4"/><path d="M16 5V12M32 5V12M7 19H41" stroke="#e5435d" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
     <span class="count" id="boxCount" style="left:292;top:120;width:48;height:22"></span>
     <div class="gemBox" id="gemBox" style="left:20;top:148;width:320;height:536"><div class="gemGrid" id="gemGrid"></div></div>
@@ -169,7 +169,7 @@
     <header class="pHead"><button class="slot backBtn" id="albumBack" data-asset="iconBack" style="left:4;top:32;width:156;height:79" role="button" aria-label="もどる"><span class="fb">‹</span></button></header>
     <div class="pBody gen">
       <!-- つくるもの:アルバム / ポストカード / シール -->
-      <div class="gKinds gModes" id="alModes"><button class="on" data-m="album">album</button><button data-m="card">postcard</button><button data-m="sticker">sticker</button></div>
+      <div class="gKinds gModes" id="alModes"><button class="on" data-m="album">album</button><button data-m="card">postcard</button></div>
       <div class="gGrid">
         <label class="gf"><span>from</span><input type="date" id="alFrom"></label>
         <label class="gf"><span>to</span><input type="date" id="alTo"></label>
@@ -247,7 +247,7 @@
     <!-- 下のパネル(charm / effect / color) -->
     <div class="stPanel" id="stPanel">
       <div class="stTabs">
-        <button class="stTab on" data-t="charm">charm</button><button class="stTab" data-t="effect">effect</button><button class="stTab" data-t="bg">background</button>
+        <button class="stTab on" data-t="charm">charm</button><button class="stTab" data-t="effect">effect</button><button class="stTab" data-t="bg">background</button><button class="stTab" data-t="pen">pen</button>
       </div>
       <div class="stBody">
         <div class="stPane" data-p="charm">
@@ -266,6 +266,11 @@
         <div class="stPane" data-p="bg" hidden>
           <div class="stRow"><span>color</span><div class="stSws" id="stBgs"></div><label class="stPick" aria-label="好きな色"><input type="color" id="stBgPick" value="#ffffff"></label></div>
           <div class="stRow"><span>image</span><label class="stChip stFile" id="stBgImgBtn">画像をえらぶ<input type="file" id="stBgFile" accept="image/*"></label><button class="stChip" id="stBgClear" hidden>はずす</button></div>
+        </div>
+        <div class="stPane" data-p="pen" hidden>
+          <div class="stRow"><span>color</span><div class="stSws" id="penColors"></div></div>
+          <div class="stRow"><span>size</span><input type="range" id="penSize" min="2" max="40" step="1" value="8"><i class="penDot" id="penDot"></i></div>
+          <div class="stRow penBtns"><button class="stChip on" id="penDraw">ペン</button><button class="stChip" id="penErase">けしゴム</button><button class="stChip" id="penUndo">1つもどす</button><button class="stChip" id="penClear">ぜんぶけす</button></div>
         </div>
       </div>
     </div>
@@ -312,7 +317,7 @@
 
 </div>
 </div>
-<script src="config.js?v=116"></script>
-<script src="app.js?v=116"></script>
+<script src="config.js?v=120"></script>
+<script src="app.js?v=120"></script>
 </body>
 </html>

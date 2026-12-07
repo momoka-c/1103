@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 116;
+window.ASSET_VER = 120;
 
 // ===== 効果音 =====
 // SFX_ON を false にすると、音はぜんぶ鳴らない。

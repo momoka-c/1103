@@ -908,4 +908,20 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 .cdCell.on{box-shadow:inset 0 0 0 calc(var(--u)*3) #12a6e2}
 .cdCell.on::after{content:"✓";position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*2);width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;background:#12a6e2;color:#fff;font-size:calc(var(--u)*9);display:flex;align-items:center;justify-content:center}
 #album.cardMode .outCard canvas{border:0}
+/* ===== STUDIO:ペン ===== */
+#studio .stTab[data-t=charm],#studio .stTab[data-t=effect]{width:calc(var(--u)*74)}
+#studio .stTab[data-t=bg]{width:calc(var(--u)*100)}
+#studio .stTab[data-t=pen]{width:calc(var(--u)*56)}
+#stInk{position:absolute;inset:0;width:100%;height:100%;z-index:5000;pointer-events:none;touch-action:none}
+.stCanvas.penMode #stInk{pointer-events:auto;cursor:crosshair}
+.stCanvas.penMode .stPiece{pointer-events:none}
+#studio .stPane[data-p=pen] input[type=range]{flex:1;min-width:0;accent-color:var(--orange)}
+.penDot{flex:none;display:block;border-radius:50%;border:calc(var(--u)*1) solid rgba(0,0,0,.2);margin-right:calc(var(--u)*6)}
+#studio .penBtns{gap:calc(var(--u)*8)}
+#studio .penBtns .stChip{padding:0 calc(var(--u)*12)}
+#studio .penBtns .stChip:disabled{opacity:.4}
+/* カレンダー画面の背景は #ffb8c7(画面いっぱい) */
+#calendar{isolation:isolate}
+#calendar::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#ffb8c7;pointer-events:none}
+#calBody{background:transparent;border-top-color:rgba(255,255,255,.6)}
 

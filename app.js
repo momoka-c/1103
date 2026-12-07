@@ -825,7 +825,7 @@
       wrap.className = 'month';
       wrap.dataset.cur = (y === today.getFullYear() && m === today.getMonth()) ? '1' : '';
       let html = `<h3>${y}年${m + 1}月</h3><div class="grid">` +
-        ['日', '月', '火', '水', '木', '金', '土'].map(d => `<div class="dow">${d}</div>`).join('');
+        ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dow">${d}</div>`).join('');
       const first = new Date(y, m, 1).getDay();
       const days = new Date(y, m + 1, 0).getDate();
       for (let i = 0; i < first; i++) html += '<div></div>';
@@ -979,11 +979,6 @@
     x.fillStyle = TXT; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     setFont(26); x.fillText('Charm box Archive', 55, 76); x.fillText(rangeLabel(from, to), 55, 108);
 
-    // ロゴ(右上)
-    const logo = await assetImg('logoCharm');
-    // 透明な余白を切り落としてから、きれいに縮めて描く
-    if (logo) { const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }; const w = 215, h = w * lb.h / lb.w; drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, W - 52 - w, 58, w, h); }
-    else { setFont(52, 2); x.textAlign = 'right'; x.fillText('CHARM!', W - 52, 105); x.textAlign = 'left'; }
 
     // 左:元写真(作品のときは、使った charm の元写真をならべる)
     const bx0 = 47, by0 = 160, bw = 522, bh = 698;
@@ -1656,7 +1651,7 @@
   const ST_BGS = ['#ffffff', '#e6f4ff', '#caffe4', '#74DFB2', '#8fd63c', '#f9eb5c', '#ed553e', '#e5435d', '#ff91c7', '#7a9dff', '#12a6e2', '#1b1b1b']; // これまでアプリで使ってきた色
   const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
   const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['line', 'せん'], ['edge', 'ふちどり'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
-  const newStudio = () => ({ pieces: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, title: '', editId: null, editDate: null, box: curBox });
+  const newStudio = () => ({ pieces: [], ink: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, title: '', editId: null, editDate: null, box: curBox });
   let st = newStudio();
   const col = $('#collage');
 
@@ -1763,8 +1758,8 @@
       el.innerHTML = `<img src="${p.view}" alt="" draggable="false"><i class="hd del" data-h="del"></i><i class="hd rot" data-h="rot"></i><i class="hd sc" data-h="sc"></i><i class="hd hw" data-h="w"></i><i class="hd hh" data-h="h"></i><i class="hd front" data-h="front"></i>`;
       placeEl(el, p); col.appendChild(el);
     });
-    $('#stEmpty').hidden = !!st.pieces.length;
-    renderBg(); renderFxPane();
+    $('#stEmpty').hidden = !!st.pieces.length || !!(st.ink || []).length;
+    renderBg(); renderFxPane(); renderInk();
   }
   function selectPiece(id) {
     st.sel = id;
@@ -1860,8 +1855,86 @@
       panel.classList.remove('min'); // しまっているときにタブを押すと、また出てくる
       $$('.stTab').forEach(x => x.classList.toggle('on', x === t));
       $$('.stPane').forEach(x => { x.hidden = x.dataset.p !== t.dataset.t; });
+      setPen(t.dataset.t === 'pen'); // pen タブのあいだだけ描ける
     };
   });
+  /* ---------- ペン(pen タブのあいだだけ、紙の上に手で描ける) ---------- */
+  const PEN_COLORS = ['#1b1b1b', '#ffffff', '#ed553e', '#e5435d', '#ff91c7', '#f9eb5c', '#74DFB2', '#7a9dff', '#12a6e2', '#8fd63c'];
+  const pen = { on: false, color: '#1b1b1b', size: 8, erase: false, cur: null };
+  const ink = document.createElement('canvas'); ink.id = 'stInk'; col.appendChild(ink);
+  // 1本の線を描く(座標は 0〜1、太さは 1080 のときのピクセル)
+  function drawStroke(x, s, W, H) {
+    const p = s.p; if (!p.length) return;
+    x.save();
+    x.globalCompositeOperation = s.e ? 'destination-out' : 'source-over';
+    x.strokeStyle = s.c; x.fillStyle = s.c; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.lineWidth = s.w * W / CW;
+    if (p.length === 1) { x.beginPath(); x.arc(p[0][0] * W, p[0][1] * H, x.lineWidth / 2, 0, Math.PI * 2); x.fill(); x.restore(); return; }
+    x.beginPath(); x.moveTo(p[0][0] * W, p[0][1] * H);
+    for (let i = 1; i < p.length - 1; i++) {
+      const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2;
+      x.quadraticCurveTo(p[i][0] * W, p[i][1] * H, mx * W, my * H);
+    }
+    const l = p[p.length - 1]; x.lineTo(l[0] * W, l[1] * H); x.stroke();
+    x.restore();
+  }
+  // ぜんぶの線を描いた絵(書き出し用にも使う)
+  function inkCanvas(W, H) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    (st.ink || []).forEach(s => drawStroke(x, s, W, H));
+    return c;
+  }
+  function renderInk() {
+    const r = col.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(r.width * d)), H = Math.max(1, Math.round(r.height * d));
+    if (ink.width !== W || ink.height !== H) { ink.width = W; ink.height = H; }
+    const x = ink.getContext('2d'); x.clearRect(0, 0, W, H);
+    (st.ink || []).forEach(s => drawStroke(x, s, W, H));
+    $('#penUndo').disabled = !(st.ink || []).length; $('#penClear').disabled = !(st.ink || []).length;
+  }
+  function setPen(on) {
+    pen.on = on; col.classList.toggle('penMode', on);
+    if (on) selectPiece(null);
+  }
+  const inkPt = e => { const r = ink.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]; };
+  ink.addEventListener('pointerdown', e => {
+    if (!pen.on || pen.cur) return;
+    e.preventDefault(); e.stopPropagation();
+    try { ink.setPointerCapture(e.pointerId); } catch (er) { /* noop */ }
+    st.ink = st.ink || [];
+    pen.cur = { id: e.pointerId, s: { c: pen.color, w: pen.erase ? pen.size * 2.5 : pen.size, e: pen.erase ? 1 : 0, p: [inkPt(e)] } };
+    st.ink.push(pen.cur.s); renderInk(); $('#stEmpty').hidden = true;
+  });
+  ink.addEventListener('pointermove', e => {
+    if (!pen.cur || e.pointerId !== pen.cur.id) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (evs.length ? evs : [e]).forEach(ev => pen.cur.s.p.push(inkPt(ev)));
+    renderInk();
+  });
+  const inkEnd = e => { if (pen.cur && e.pointerId === pen.cur.id) { pen.cur = null; renderInk(); } };
+  ink.addEventListener('pointerup', inkEnd); ink.addEventListener('pointercancel', inkEnd);
+  // パネル:色・太さ・ペン/けしゴム・もどす・ぜんぶけす
+  PEN_COLORS.forEach(c => {
+    const b = document.createElement('button'); b.className = 'stSw' + (c === pen.color ? ' on' : ''); b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c);
+    b.onclick = () => { pen.color = c; pen.erase = false; syncPenUI(); };
+    $('#penColors').appendChild(b);
+  });
+  function syncPenUI() {
+    $$('#penColors .stSw').forEach(b => b.classList.toggle('on', !pen.erase && b.dataset.c === pen.color));
+    $('#penDraw').classList.toggle('on', !pen.erase); $('#penErase').classList.toggle('on', pen.erase);
+    $('#penDot').style.width = $('#penDot').style.height = `calc(var(--u) * ${Math.max(3, pen.size * .9)})`;
+    $('#penDot').style.background = pen.erase ? '#fff' : pen.color;
+  }
+  $('#penSize').oninput = e => { pen.size = +e.target.value; syncPenUI(); };
+  on('#penDraw', () => { pen.erase = false; syncPenUI(); });
+  on('#penErase', () => { pen.erase = true; syncPenUI(); });
+  on('#penUndo', () => { if (st.ink && st.ink.length) { st.ink.pop(); renderInk(); } });
+  on('#penClear', () => { if (st.ink && st.ink.length && confirm('かいた線をぜんぶけしますか?')) { st.ink = []; renderInk(); } });
+  window.addEventListener('resize', () => { if ($('#studio').classList.contains('active')) renderInk(); });
+  syncPenUI();
+
   // パネルを下にスワイプするとしまう / 上にスワイプすると出てくる
   { const panel = $('#stPanel'), body = $('.stBody', panel); let sy = null, sx = 0, top0 = true;
     panel.addEventListener('touchstart', e => { const t = e.touches[0]; sy = t.clientY; sx = t.clientX; top0 = body.scrollTop <= 0; }, { passive: true });
@@ -1987,13 +2060,14 @@
       x.save(); x.translate(p.x * CW, p.y * CH); x.rotate(p.r * Math.PI / 180);
       drawHQ(x, p.out, 0, 0, p.out.width, p.out.height, -pw / 2, -ph / 2, pw, ph); x.restore();
     });
+    if ((st.ink || []).length) x.drawImage(inkCanvas(CW, CH), 0, 0); // ペンで描いた線はいちばん上
     return c;
   }
 
   // かんせい → title の確認 → ARCHIVE に保存(同じ作品を編集していたら上書き)
   let cfImg = null;
   on('#stDone', () => {
-    if (!st.pieces.length) { alert('まず charm を置いてね'); return; }
+    if (!st.pieces.length && !(st.ink || []).length) { alert('まず charm を置いてね'); return; }
     const s = document.createElement('canvas'); s.width = 900; s.height = 900;
     drawHQ(s.getContext('2d'), collageCanvas(), 0, 0, CW, CH, 0, 0, 900, 900);
     cfImg = s.toDataURL('image/jpeg', 0.9);
@@ -2016,7 +2090,7 @@
       box: st.box,
       used: [...new Set(st.pieces.map(p => p.itemId).filter(Boolean))],
       collage: {
-        v: 2, bg: st.bg, bgImg: st.bgImg,
+        v: 2, bg: st.bg, bgImg: st.bgImg, ink: (st.ink || []).filter(s => s.p.length),
         pieces: st.pieces.map(p => ({ itemId: p.itemId, src: p.src, x: p.x, y: p.y, w: p.w, h: p.h, r: p.r, z: p.z, fx: { ...p.fx } }))
       }
     });
@@ -2032,6 +2106,7 @@
     const cd = w.collage;
     if (cd) {
       st.bg = cd.bg || '#ffffff';
+      st.ink = (cd.ink || []).map(s => ({ ...s, p: s.p.map(q => q.slice()) }));
       if (cd.bgImg) { try { st.bgImg = cd.bgImg; st.bgIm = await loadImg(cd.bgImg); } catch (e) { st.bgImg = null; } }
       const items = await getAll('items');
       for (const q of cd.pieces) {
