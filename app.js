@@ -1100,7 +1100,7 @@
 
   // 何を入れるか(charm / 作品 / どちらも)
   let alKind = 'both';
-  $$('#alKinds button').forEach(b => { b.onclick = () => { alKind = b.dataset.k; $$('#alKinds button').forEach(x => x.classList.toggle('on', x === b)); }; });
+  $$('#alKinds button').forEach(b => { b.onclick = () => { alKind = b.dataset.k; $$('#alKinds button').forEach(x => x.classList.toggle('on', x === b)); if (alMode !== 'album' && cdSrc === 'pick') renderCdPick(); }; });
   const workInBox = (w, id) => id === 'all' || !w.box || w.box === 'all' || w.box === id;
   async function albumEntries() {
     let from = $('#alFrom').value, to = $('#alTo').value;
@@ -1269,22 +1269,27 @@
     return c;
   }
   // 使う charm
+  // ポストカードに入れるもの:charm / コラージュ / りょうほう(「charm・collage・both」でえらぶ)
+  async function cardPool() {
+    const a = alKind !== 'work' ? await getAll('items') : [], b = alKind !== 'charm' ? await getAll('works') : [];
+    return [...a, ...b];
+  }
   async function cardItems() {
     const bx = $('#alBox').value || 'all';
     if (cdSrc === 'pick') {
-      const items = (await getAll('items')).filter(i => cdPicked.has(i.id)).sort(byTime);
+      const items = (await cardPool()).filter(i => cdPicked.has(i.id)).sort(byTime);
       return { items, from: items[0] && items[0].date, to: items.length && items.at(-1).date };
     }
     let from = $('#alFrom').value, to = $('#alTo').value;
     if (from > to) [from, to] = [to, from];
-    const items = (await getAll('items')).filter(i => i.date >= from && i.date <= to && inBox(i, bx)).sort(byTime);
+    const items = (await cardPool()).filter(i => i.date >= from && i.date <= to && inBox(i, bx)).sort(byTime);
     return { items, from, to };
   }
   async function renderCdPick() {
     const g = $('#cdPick'); g.innerHTML = '';
     const bx = $('#alBox').value || 'all';
-    const items = (await getAll('items')).filter(i => inBox(i, bx)).sort(byTime).reverse().slice(0, 120);
-    if (!items.length) { g.innerHTML = '<p class="note">まだ charm がないよ</p>'; return; }
+    const items = (await cardPool()).filter(i => inBox(i, bx)).sort(byTime).reverse().slice(0, 120);
+    if (!items.length) { g.innerHTML = `<p class="note">まだ ${alKind === 'work' ? 'コラージュ' : 'charm'} がないよ</p>`; return; }
     items.forEach(it => {
       const b = document.createElement('button'); b.className = 'cdCell' + (cdPicked.has(it.id) ? ' on' : '');
       b.innerHTML = `<img src="${it.img}" alt=""><span>${+it.date.slice(8, 10)}</span>`;
@@ -1297,7 +1302,7 @@
     out.innerHTML = ''; $('#alTools').hidden = true;
     const src = reuse && cdLast ? cdLast : await cardItems();
     const { items, from, to } = src;
-    if (!items.length) { out.innerHTML = `<p class="note">${cdSrc === 'pick' ? '下から charm をえらんでね' : 'この期間の charm はまだないよ'}</p>`; return; }
+    if (!items.length) { out.innerHTML = `<p class="note">${cdSrc === 'pick' ? '下からえらんでね' : 'この期間にはまだないよ'}</p>`; return; }
     cdLast = src;
     btn.disabled = true;
     try {

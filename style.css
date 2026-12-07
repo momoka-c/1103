@@ -886,7 +886,7 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #album .gModes button{padding:calc(var(--u)*5) calc(var(--u)*16)}
 .cdOpts{display:flex;flex-direction:column;gap:calc(var(--u)*12)}
 #album:not(.cardMode) .cdCardOnly{display:none}
-#album.cardMode #alKinds{display:none}
+/* ポストカードでも charm / collage / both をえらべる */
 #album.cardMode.pickMode .gf:has(#alFrom),#album.cardMode.pickMode .gf:has(#alTo),#album.cardMode.pickMode #alAll{opacity:.35;pointer-events:none}
 #album:not(.cardMode) #cdShuffle{display:none}
 #alTools{display:flex;gap:calc(var(--u)*10);justify-content:flex-end}
