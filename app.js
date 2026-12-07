@@ -777,6 +777,8 @@
   let current = null; // {type:'item'|'char', obj}
   function openDetailX(type, obj) {
     current = { type, obj };
+    // ほぞん用の画像を先に作っておく(タップした瞬間に共有シートを開けるように)
+    { const cur = current; fetch(obj.img).then(r => r.blob()).then(b => { cur.blob = b; }).catch(() => {}); }
     $('#dImg').src = obj.img;
     if (type === 'item' || type === 'work') {
       $('#dL1').textContent = 'title:';
@@ -805,7 +807,14 @@
     const active = $('.screen.active').id;
     if (active === 'box') renderBox(); else if (active === 'calendar') renderCalendar(); else if (active === 'chars') renderChars(); else if (active === 'archive') renderArchive();
   });
-  on('#dDl', () => { if (current) downloadURL(current.obj.img, `${current.type}-${current.obj.id}.png`); });
+  // ほぞん:アルバムと同じ(iPhone は共有シート →「画像を保存」で写真アプリへ)
+  on('#dDl', async () => {
+    if (!current) return;
+    const cur = current, kind = cur.type === 'work' ? 'collage' : cur.type === 'item' ? 'charm' : cur.type;
+    const blob = cur.blob || await fetch(cur.obj.img).then(r => r.blob());
+    const ext = /jpe?g/.test(blob.type) ? 'jpg' : 'png';
+    saveBlobs([{ blob, name: `${kind}_${cur.obj.date || cur.obj.id}.${ext}` }]);
+  });
 
   /* ---------- ダウンロード ---------- */
   function downloadURL(url, name) {
@@ -815,7 +824,7 @@
   }
   // iPhone では共有シートを開く →「画像を保存」で写真アプリに入る。使えない端末では今までどおりダウンロード
   async function saveBlobs(files) {
-    const fs = files.map(f => new File([f.blob], f.name, { type: 'image/png' }));
+    const fs = files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }));
     if (navigator.canShare && navigator.share) {
       try { if (navigator.canShare({ files: fs })) { await navigator.share({ files: fs }); return; } }
       catch (e) { if (e && e.name === 'AbortError') return; } // キャンセルしたときは何もしない
