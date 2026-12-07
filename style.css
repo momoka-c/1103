@@ -924,3 +924,6 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #calendar::before{content:"";position:absolute;z-index:-1;inset:-100vh -100vw;background:#ffb8c7;pointer-events:none}
 #calBody{background:transparent;border-top-color:rgba(255,255,255,.6)}
 
+
+/* BOX のカード:( けす ) のとなりに ( へんしゅう ) */
+#boxCard .bcEdit{left:calc(var(--u)*84)}

@@ -274,7 +274,7 @@
   on('#goArchive', () => show('archive'));
   on('#shootClose', () => show('home'));
   on('#shootBlob', () => show('home'));
-  on('#cropClose', () => show('shoot'));
+  on('#cropClose', () => { if (editItem) { editItem = null; show('box'); } else show('shoot'); });
   on('#cropBlob', () => show('home'));
   on('#goCal', () => show('calendar'));
   on('#calBack', () => show('box'));
@@ -360,6 +360,7 @@
   let fr = { x: 0, y: 0, w: 0, h: 0 };
   let mode = 'square', lasso = [], lassoDone = false, drawing = false, chosenBox = 'main';
   let chosenBoxes = new Set(['main']);
+  let editItem = null; // BOX から「へんしゅう」している charm(null なら新しく作る)
   const dpr = Math.min(2, window.devicePixelRatio || 1);
 
   function setMode(m) {
@@ -410,6 +411,7 @@
   }
 
   function loadForCrop(file) {
+    editItem = null;
     const url = URL.createObjectURL(file);
     img.onload = () => {
       show('crop');
@@ -418,6 +420,18 @@
       requestAnimationFrame(initCrop);
     };
     img.src = url;
+  }
+
+  // BOX の charm を、もとの写真から切り抜きなおす
+  function editCharm(it) {
+    editItem = it;
+    img.onload = () => {
+      show('crop');
+      $('#dateOut').textContent = longDate(it.date);
+      $('#titleIn').value = it.notice || '';
+      requestAnimationFrame(() => { initCrop(); if (it.shape && SHAPES[it.shape] || it.shape === 'free') setMode(it.shape); });
+    };
+    img.src = it.orig || it.img;
   }
 
   function initCrop() {
@@ -557,7 +571,7 @@
       return;
     }
     await loadBoxes();
-    chosenBoxes = new Set([curBox === 'all' ? 'main' : curBox]);
+    chosenBoxes = editItem ? new Set((editItem.boxes && editItem.boxes.length ? editItem.boxes : [editItem.box || 'main']).filter(id => boxes.some(b => b.id === id))) : new Set([curBox === 'all' ? 'main' : curBox]);
     renderBoxMenu();
     boxMenu.hidden = false;
     $('#boxBtn').style.visibility = 'hidden';
@@ -609,6 +623,15 @@
       ctx.drawImage(img, g.offX, g.offY, g.dw, g.dh);
     }
 
+    if (editItem) {
+      // へんしゅう:同じ charm を上書き(日付・時間・もとの写真はそのまま)
+      Object.assign(editItem, { img: c.toDataURL('image/png'), shape: mode, box: chosenBox, boxes: picked, notice: $('#titleIn').value.trim() });
+      if (!editItem.orig) editItem.orig = img.src;
+      await put('items', editItem);
+      editItem = null; g = null;
+      show('box');
+      return;
+    }
     // 元画像(アルバム用)も保存
     const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
     const oc = document.createElement('canvas');
@@ -686,6 +709,8 @@
   bcTitle.addEventListener('change', saveTitle);
   bcTitle.addEventListener('blur', saveTitle);
   bcTitle.addEventListener('keydown', e => { if (e.key === 'Enter') bcTitle.blur(); });
+  // charm を へんしゅう(切り抜きの形・title・box をやりなおす)
+  on('#bcEdit', () => { if (!cardItem) return; const it = cardItem; closeCard(false); editCharm(it); });
   // charm を削除(確認してから。消すとマスから charm がしぼんで消える)
   on('#bcDel', async () => {
     if (!cardItem) return;
