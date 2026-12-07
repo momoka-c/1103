@@ -1748,7 +1748,7 @@
   const CW = 1080, CH = 1080; // 書き出すときの大きさ(正方形)
   const ST_BGS = ['#ffffff', '#e6f4ff', '#caffe4', '#74DFB2', '#8fd63c', '#f9eb5c', '#ed553e', '#e5435d', '#ff91c7', '#7a9dff', '#12a6e2', '#1b1b1b']; // これまでアプリで使ってきた色
   const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
-  const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['line', 'せん'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
+  const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['rough', 'ラフ'], ['line', 'せん'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
   const newStudio = () => ({ pieces: [], ink: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, title: '', editId: null, editDate: null, box: curBox });
   let st = newStudio();
   const col = $('#collage');
@@ -1772,6 +1772,39 @@
       const c = document.createElement('canvas'); c.width = w + A * 2; c.height = h;
       const x = c.getContext('2d');
       for (let y = 0; y < h; y++) x.drawImage(base, 0, y, w, 1, A + Math.sin(y / L * Math.PI * 2) * A, y, w, 1);
+      return c;
+    }
+    if (t === 'rough') {
+      // ふちをゆがませて、手でちぎったような ラフなふちにする(中の絵はそのまま)
+      const amt = fx.amt || 1, S = Math.max(w, h), A = S * .028 * amt, P = Math.ceil(A * 1.6);
+      const W2 = w + P * 2, H2 = h + P * 2;
+      const sd = bx.getImageData(0, 0, w, h).data;
+      // なめらかなノイズ(大きなゆがみ + こまかいギザギザ)
+      const seed = fx.seed || (fx.seed = Math.floor(Math.random() * 1e6));
+      const hash = (i, j, k) => { let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1440662683) + Math.imul(seed, 1013)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295 * 2 - 1; };
+      const sm = t => t * t * (3 - 2 * t);
+      const noise = (x, y, f, k) => { x *= f; y *= f; const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j);
+        const a = hash(i, j, k), b = hash(i + 1, j, k), c = hash(i, j + 1, k), d = hash(i + 1, j + 1, k);
+        return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+      const f1 = 5 / S, f2 = 22 / S, f3 = 70 / S;
+      const out = bx.createImageData(W2, H2), o = out.data;
+      const px = (x, y) => { // となりの4点からなめらかに取る
+        if (x < 0 || y < 0 || x > w - 1 || y > h - 1) return null;
+        const xi = Math.min(w - 2, x | 0), yi = Math.min(h - 2, y | 0), fx2 = x - xi, fy = y - yi, r = [0, 0, 0, 0];
+        for (let c = 0; c < 4; c++) { const i = (yi * w + xi) * 4 + c;
+          const top = sd[i] + (sd[i + 4] - sd[i]) * fx2, bot = sd[i + w * 4] + (sd[i + w * 4 + 4] - sd[i + w * 4]) * fx2; r[c] = top + (bot - top) * fy; }
+        return r; };
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++) {
+        const ox = x - P, oy = y - P;
+        const dx = (noise(ox, oy, f1, 1) * .6 + noise(ox, oy, f2, 2) * .3 + noise(ox, oy, f3, 3) * .12) * A;
+        const dy = (noise(ox, oy, f1, 4) * .6 + noise(ox, oy, f2, 5) * .3 + noise(ox, oy, f3, 6) * .12) * A;
+        const q = px(ox + dx, oy + dy); if (!q || q[3] < 1) continue; // ゆがめた先の かたち(透明度)
+        const own = px(ox, oy), i = (y * W2 + x) * 4;
+        const col = own && own[3] > 200 ? own : q; // 色は もとの場所の色(中の絵はずらさない)
+        o[i] = col[0]; o[i + 1] = col[1]; o[i + 2] = col[2]; o[i + 3] = q[3];
+      }
+      const c = document.createElement('canvas'); c.width = W2; c.height = H2;
+      c.getContext('2d').putImageData(out, 0, 0);
       return c;
     }
     if (t === 'edge') {
@@ -2137,7 +2170,7 @@
     $('#stFxNote').hidden = !!p; $('#stFxBody').hidden = !p;
     if (!p) return;
     $$('#stFxList .stChip').forEach(b => b.classList.toggle('on', b.dataset.k === p.fx.type));
-    const needColor = p.fx.type === 'line' || p.fx.type === 'edge', needAmt = ['wave', 'line', 'edge'].includes(p.fx.type);
+    const needColor = p.fx.type === 'line' || p.fx.type === 'edge', needAmt = ['wave', 'rough', 'line', 'edge'].includes(p.fx.type);
     $('#stFxColorRow').hidden = !needColor; $('#stFxAmtRow').hidden = !needAmt;
     $$('#stFxColors .stSw').forEach(b => b.classList.toggle('on', b.dataset.c === p.fx.color));
     $('#stFxAmt').value = p.fx.amt || 1;
