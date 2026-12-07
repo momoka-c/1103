@@ -276,7 +276,7 @@
   on('#goArchive', () => show('archive'));
   on('#shootClose', () => show(fromStudio ? 'studio' : 'home'));
   on('#shootBlob', () => show(fromStudio ? 'studio' : 'home'));
-  on('#cropClose', () => { if (editItem) { editItem = null; show('box'); } else if (fromStudio) { fromStudio = false; show('studio'); } else show('shoot'); });
+  on('#cropClose', () => { if (editItem) { editItem = null; show('box'); } else show('shoot'); });
   on('#cropBlob', () => show('home'));
   on('#goCal', () => show('calendar'));
   on('#calBack', () => show('box'));
@@ -2101,14 +2101,7 @@
   }
 
   // charm タブ:box の charm 一覧
-  // 「+」→ カメラでとる / 写真からえらぶ(えらぶ は studio からそのまま写真をひらく)
-  on('#stAddCam', () => { $('#stAddPop').hidden = true; fromStudio = true; show('shoot'); });
-  $('#stAddFile').onchange = e => {
-    const f = e.target.files[0]; e.target.value = ''; $('#stAddPop').hidden = true;
-    if (f) { loadForCrop(f); fromStudio = true; }
-  };
   async function renderStGrid() {
-    $('#stAddPop').hidden = true;
     await loadBoxes();
     if (!boxes.some(b => b.id === st.box)) st.box = 'main';
     $('#stBoxName').textContent = boxLabel(st.box);
@@ -2117,7 +2110,7 @@
     // さいしょのマス:「+」で その場で charm を作って追加
     const add = document.createElement('button'); add.className = 'stCell stAdd'; add.setAttribute('aria-label', 'charm をつくって追加');
     add.innerHTML = '<span>+</span><small>charm</small>';
-    add.onclick = () => { $('#stAddPop').hidden = !$('#stAddPop').hidden; };
+    add.onclick = () => { fromStudio = true; show('shoot'); };
     g.appendChild(add);
     const total = Math.max(7, Math.ceil((items.length + 1) / 4) * 4 - 1);
     for (let i = 0; i < total; i++) {
