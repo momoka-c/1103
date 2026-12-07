@@ -965,39 +965,36 @@
     });
   }
 
-  // 写真をランダムに重ねながら、枠の中にバランスよくちらす(まわりに白いふちとうすい影)
+  // 写真を枠の中にバランスよくちらす(ふち・影なし、できるだけ重ならないように)
   function drawScatter(ctx, ims, X, Y, W, H) {
     const n = ims.length; if (!n) return;
     if (n === 1) {
-      const im = ims[0], k = Math.min(W * .9 / im.width, H * .9 / im.height), w = im.width * k, h = im.height * k;
-      ctx.save(); ctx.translate(X + W / 2, Y + H / 2); ctx.rotate(rnd(-3, 3) * Math.PI / 180);
-      ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
-      ctx.fillStyle = '#fff'; ctx.fillRect(-w / 2 - 7, -h / 2 - 7, w + 14, h + 14); ctx.shadowColor = 'transparent';
+      const im = ims[0], k = Math.min(W * .92 / im.width, H * .92 / im.height), w = im.width * k, h = im.height * k;
+      ctx.save(); ctx.translate(X + W / 2, Y + H / 2);
       drawFit(ctx, im, -w / 2, -h / 2, w, h); ctx.restore();
       return;
     }
-    // 枠の形にあわせて、ざっくりとしたマス目を決める(場所がかたよらないように)
-    let best = { c: 1, r: n, d: 1e9 };
-    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), d = Math.abs((W / c) / (H / r) - 1) + (c * r - n) * .15; if (d < best.d) best = { c, r, d }; }
-    const { c, r } = best, cw = W / c, ch = H / r;
+    // マス目の分け方は、写真がいちばん大きく入るものをえらぶ
+    let best = { c: 1, r: n, s: -1 };
+    for (let c = 1; c <= n; c++) {
+      const r = Math.ceil(n / c), cw = W / c, ch = H / r;
+      const s = ims.reduce((t, im) => { const k = Math.min(cw / im.width, ch / im.height); return t + im.width * im.height * k * k; }, 0);
+      if (s > best.s) best = { c, r, s };
+    }
+    const { c, r } = best, cw = W / c, ch = H / r, G = 10; // G = 写真どうしのすきま
     const cells = shuffle(Array.from({ length: c * r }, (_, i) => i)).slice(0, n);
-    const items = ims.map((im, i) => {
+    ims.forEach((im, i) => {
       const cell = cells[i], col = cell % c, row = Math.floor(cell / c);
-      const k = Math.min(cw / im.width, ch / im.height) * rnd(1.02, n <= 3 ? 1.18 : 1.26), w = im.width * k, h = im.height * k; // マスより少し大きくして重ねる
-      const a = rnd(-11, 11) * Math.PI / 180;
-      // 回したときの大きさで、枠からはみ出さないように中心をおさえる
-      const bw = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) / 2 + 8, bh = (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) / 2 + 8;
-      let cx = X + cw * (col + .5) + rnd(-.18, .18) * cw, cy = Y + ch * (row + .5) + rnd(-.18, .18) * ch;
-      cx = bw * 2 >= W ? X + W / 2 : clamp(cx, X + bw, X + W - bw);
-      cy = bh * 2 >= H ? Y + H / 2 : clamp(cy, Y + bh, Y + H - bh);
-      return { im, w, h, a, cx, cy };
-    });
-    // 大きい写真から先に置いて、小さい写真が上にのる(かくれすぎないように)
-    items.sort((a, b) => b.w * b.h * rnd(.85, 1.15) - a.w * a.h * rnd(.85, 1.15)).forEach(p => {
-      ctx.save(); ctx.translate(p.cx, p.cy); ctx.rotate(p.a);
-      ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
-      ctx.fillStyle = '#fff'; ctx.fillRect(-p.w / 2 - 6, -p.h / 2 - 6, p.w + 12, p.h + 12); ctx.shadowColor = 'transparent';
-      drawFit(ctx, p.im, -p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      const a = 0, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a));
+      // 回したときの大きさがマスにおさまる大きさ(× ばらつき)
+      const kFit = Math.min((cw - G) / (im.width * ca + im.height * sa), (ch - G) / (im.width * sa + im.height * ca));
+      const k = kFit * rnd(.8, 1), w = im.width * k, h = im.height * k;
+      const bw = w * ca + h * sa, bh = w * sa + h * ca;
+      // マスの中のあまりの分だけ、ずらしてランダムに
+      const cx = X + cw * col + G / 2 + bw / 2 + Math.random() * Math.max(0, cw - G - bw);
+      const cy = Y + ch * row + G / 2 + bh / 2 + Math.random() * Math.max(0, ch - G - bh);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+      drawFit(ctx, im, -w / 2, -h / 2, w, h); ctx.restore();
     });
   }
 
@@ -1108,9 +1105,9 @@
   /* =====================================================================
      ふりかえる:ポストカード / シール(charm をちらして、下に日付の数字)
      ===================================================================== */
-  const AL_TXT = ['#D3A236', '#e5435d', '#ed553e', '#ff91c7', '#7a9dff', '#12a6e2', '#74DFB2', '#8fd63c', '#55A14B', '#8A5BB5', '#1b1b1b']; // アルバムの文字の色
+  const AL_TXT = ['#D3A236', '#e5435d', '#ed553e', '#ff91c7', '#7a9dff', '#12a6e2', '#74DFB2', '#8fd63c', '#55A14B', '#8A5BB5', '#000000']; // アルバムの文字の色
   let alTxt = '#D3A236';
-  const CD_COLORS = ['#e6f4ff', '#f9ffe6', '#ffe6f1', '#caffe4', '#fff6d6', '#ffffff', '#7a9dff', '#ff91c7', '#74DFB2', '#f9eb5c', '#ed553e', '#1b1b1b'];
+  const CD_COLORS = ['#e6f4ff', '#f9ffe6', '#ffe6f1', '#caffe4', '#fff6d6', '#ffffff', '#7a9dff', '#ff91c7', '#74DFB2', '#f9eb5c', '#ed553e', '#000000'];
   let alMode = 'album', cdSrc = 'range', cdColor = '#e6f4ff', cdLay = 'random', cdLast = null;
   const cdPicked = new Set();
   const lum = hex => { const [r, g, b] = [1, 3, 5].map(o => parseInt(hex.slice(o, o + 2), 16) / 255); return .299 * r + .587 * g + .114 * b; };
@@ -1156,32 +1153,41 @@
     }
     return order.sort((a, b) => a.i - b.i).map(o => o.p);
   }
+  // 背景の色に合う文字の色(同じ色みで、こくした色。白など色みがないときはグレー)
+  function inkFor(hex) {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d < .02) return '#555555';
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+    // 黄色〜緑は明るく見えやすいので少しこいめに
+    const L = h > 40 && h < 170 ? .32 : .42, S = Math.min(.75, Math.max(.45, d / (1 - Math.abs(mx + mn - 1)) * .7));
+    return `hsl(${Math.round(h)},${Math.round(S * 100)}%,${Math.round(L * 100)}%)`;
+  }
   async function drawCard(items, from, to, bg, sticker) {
     const W = 1000, H = 1480, S = 1.2; // ポストカード(100×148mm)・約300dpi
     const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
     const x = c.getContext('2d'); x.scale(S, S);
-    const dark = lum(bg) < .5, ink = dark ? '#ffffff' : '#555555', letter = lum(bg) > .95 ? '#e6f4ff' : dark ? 'rgba(255,255,255,.9)' : '#ffffff';
+    const dark = lum(bg) < .5, ink = dark ? '#ffffff' : inkFor(bg), letter = lum(bg) > .95 ? '#e6f4ff' : dark ? 'rgba(255,255,255,.9)' : '#ffffff';
     x.fillStyle = bg; x.fillRect(0, 0, W, H);
     const setFont = (px, w = 700, ls = 0) => { x.font = `${w} ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
     // ロゴ(左上)
     const logo = await assetImg('homeLogo');
     if (logo) {
       const lb = opaqueBounds(logo) || { x: 0, y: 0, w: logo.width, h: logo.height }, lw = 222, lh = lw * lb.h / lb.w;
-      if (dark) x.drawImage(tinted(logo, lb.x, lb.y, lb.w, lb.h, '#ffffff'), 58, 40, lw, lh);
-      else drawHQ(x, logo, lb.x, lb.y, lb.w, lb.h, 58, 40, lw, lh);
+      x.drawImage(tinted(logo, lb.x, lb.y, lb.w, lb.h, ink), 58, 40, lw, lh); // ロゴも文字と同じ色
     } else {
       setFont(30, 500, 2); x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
       ['the everyday', 'discovery', '& creation app'].forEach((t, i) => x.fillText(t, 48, 76 + i * 38));
     }
     // 上の見出し:charm / box / archive、その下に はじまりの日 ― 手描きの線 ― おわりの日
-    { x.fillStyle = ink; x.textBaseline = 'alphabetic';
+    { x.fillStyle = ink; x.textBaseline = 'middle';
       setFont(21, 500, 3); x.textAlign = 'center';
-      [['charm', 415], ['box', 655], ['archive', 898]].forEach(([t, px]) => x.fillText(t, px, 63));
-      setFont(15, 500, 2); const yb = 107, a = longDate(from), b = longDate(to);
+      [['charm', 415], ['box', 655], ['archive', 898]].forEach(([t, px]) => x.fillText(t, px, 56));
+      setFont(15, 500, 2); const yb = 102, a = longDate(from), b = longDate(to);
       x.textAlign = 'left'; x.fillText(a, 365, yb);
       if (from !== to) {
         x.textAlign = 'right'; x.fillText(b, W - 50, yb);
-        const l0 = 552, l1 = 765, ly = yb + 5;
+        const l0 = 552, l1 = 765, ly = yb;
         x.strokeStyle = ink; x.globalAlpha = .8; x.lineWidth = 1.5; x.lineCap = 'round'; x.beginPath();
         for (let k = 0; k <= 20; k++) { const xx = l0 + (l1 - l0) * k / 20, yy = ly + Math.sin(k * .8 + rnd(0, .6)) * 1.4 + rnd(-.6, .6); k ? x.lineTo(xx, yy) : x.moveTo(xx, yy); }
         x.stroke(); x.globalAlpha = 1;
@@ -1211,8 +1217,8 @@
       drawHQ(x, p.im, 0, 0, p.im.width, p.im.height, -p.w / 2, -p.h / 2, p.w, p.h);
       x.restore();
       // 日付の数字
-      setFont(40, 400, 1); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'top';
-      x.fillText(String(+it.date.slice(8, 10)), p.x + rnd(-12, 12), p.y + p.h / 2 + (sticker ? 22 : 14));
+      setFont(29, 400, 1); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'top';
+      x.fillText(String(+it.date.slice(8, 10)), p.x + rnd(-12, 12), p.y + p.h / 2 + (sticker ? 20 : 12));
     });
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
     return c;
