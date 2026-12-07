@@ -927,3 +927,13 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 
 /* BOX のカード:( けす ) のとなりに ( へんしゅう ) */
 #boxCard .bcEdit{left:calc(var(--u)*84)}
+
+/* はんとうめい:つよさ と同じ見た目 */
+#stFxOp{flex:1;min-width:0;accent-color:var(--orange);height:calc(var(--u)*30)}
+
+/* studio の charm 一覧:さいしょの「+」マス(その場で charm を作る) */
+#studio .stCell.stAdd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:#fff;color:var(--orange);cursor:pointer}
+.has-boxCellBg #studio .stCell.stAdd{background:#fff}
+#studio .stCell.stAdd span{font-size:calc(var(--u)*30);line-height:1;font-weight:500}
+#studio .stCell.stAdd small{font-size:calc(var(--u)*9);letter-spacing:.12em;font-weight:700}
+#studio .stCell.stAdd:active{transform:scale(.92)}

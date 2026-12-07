@@ -244,7 +244,9 @@
   /* ---------- 画面遷移 ---------- */
   const BAR = new Set([]); // 下バナーはどの画面にも出さない(戻したいときは 'home','box','archive','studio' を入れる)
   const closePops = () => { $('#boxMenu').hidden = true; $('#boxPick').hidden = true; $('#menuSheet').hidden = true; $('#boxBtn').style.visibility = ''; };
+  let fromStudio = false; // studio の「+」から charm を作りにきたとき
   const show = id => {
+    if (!['shoot', 'crop', 'studio'].includes(id)) fromStudio = false;
     $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
     if (id === 'shoot') startCam(); else stopCam(); // カメラは撮影画面のときだけ動かす
     $('#detail').hidden = true; closePops();
@@ -272,8 +274,8 @@
   on('#goBox', () => show('box'));
   on('#goStudio', () => openStudio());
   on('#goArchive', () => show('archive'));
-  on('#shootClose', () => show('home'));
-  on('#shootBlob', () => show('home'));
+  on('#shootClose', () => show(fromStudio ? 'studio' : 'home'));
+  on('#shootBlob', () => show(fromStudio ? 'studio' : 'home'));
   on('#cropClose', () => { if (editItem) { editItem = null; show('box'); } else show('shoot'); });
   on('#cropBlob', () => show('home'));
   on('#goCal', () => show('calendar'));
@@ -571,7 +573,7 @@
       return;
     }
     await loadBoxes();
-    chosenBoxes = editItem ? new Set((editItem.boxes && editItem.boxes.length ? editItem.boxes : [editItem.box || 'main']).filter(id => boxes.some(b => b.id === id))) : new Set([curBox === 'all' ? 'main' : curBox]);
+    chosenBoxes = !editItem && fromStudio && st.box !== 'all' ? new Set([st.box]) : editItem ? new Set((editItem.boxes && editItem.boxes.length ? editItem.boxes : [editItem.box || 'main']).filter(id => boxes.some(b => b.id === id))) : new Set([curBox === 'all' ? 'main' : curBox]);
     renderBoxMenu();
     boxMenu.hidden = false;
     $('#boxBtn').style.visibility = 'hidden';
@@ -639,7 +641,7 @@
     oc.getContext('2d').drawImage(img, 0, 0, oc.width, oc.height);
 
     const now = new Date();
-    await put('items', {
+    const newIt = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       img: c.toDataURL('image/png'),
       orig: oc.toDataURL('image/jpeg', 0.85),
@@ -651,8 +653,16 @@
       time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
       size: 74 + Math.round(Math.random() * 42),
       rot: Math.round((Math.random() - .5) * 50)
-    });
+    };
+    await put('items', newIt);
     g = null;
+    if (fromStudio) {
+      // studio から来たときは studio にもどって、作った charm をそのまま置く
+      fromStudio = false;
+      if (!picked.includes(st.box) && st.box !== 'all') st.box = chosenBox;
+      show('studio'); addPiece(newIt);
+      return;
+    }
     curBox = chosenBox; saveCur();
     show('box');
   });
@@ -1738,17 +1748,23 @@
   const CW = 1080, CH = 1080; // 書き出すときの大きさ(正方形)
   const ST_BGS = ['#ffffff', '#e6f4ff', '#caffe4', '#74DFB2', '#8fd63c', '#f9eb5c', '#ed553e', '#e5435d', '#ff91c7', '#7a9dff', '#12a6e2', '#1b1b1b']; // これまでアプリで使ってきた色
   const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
-  const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['line', 'せん'], ['edge', 'ふちどり'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
+  const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['line', 'せん'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
   const newStudio = () => ({ pieces: [], ink: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, title: '', editId: null, editDate: null, box: curBox });
   let st = newStudio();
   const col = $('#collage');
 
   /* ---------- effect をかけた画像を作る ---------- */
   function fxCanvas(im, fx) {
+    const c = fxCanvas0(im, fx);
+    const k = Math.min(1, 720 / Math.max(im.width, im.height));
+    if (!c._bw) { c._bw = Math.max(1, Math.round(im.width * k)); c._bh = Math.max(1, Math.round(im.height * k)); }
+    return c;
+  }
+  function fxCanvas0(im, fx) {
     const M = 720, k = Math.min(1, M / Math.max(im.width, im.height));
     const w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
     const base = document.createElement('canvas'); base.width = w; base.height = h;
-    const bx = base.getContext('2d', { willReadFrequently: true }); bx.drawImage(im, 0, 0, w, h);
+    const bx = base.getContext('2d', { willReadFrequently: true }); bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = 'high'; bx.drawImage(im, 0, 0, w, h);
     const t = fx.type;
     if (t === 'wave') {
       // 横にゆらゆら波打たせる
@@ -1783,8 +1799,7 @@
       const E = Math.max(2, Math.round(Math.max(w, h) / 160)); // ふちから少し内側だけを見る(切り抜いた形のふちに線が出ないように)
       const inside = q => { const y = (q / w) | 0, x = q - y * w; if (x < E || y < E || x >= w - E || y >= h - E) return false;
         return AL[q] > 200 && AL[q - E] > 200 && AL[q + E] > 200 && AL[q - E * w] > 200 && AL[q + E * w] > 200 && AL[q - E - E * w] > 200 && AL[q + E + E * w] > 200 && AL[q + E - E * w] > 200 && AL[q - E + E * w] > 200; };
-      const [cr, cg, cb] = [1, 3, 5].map(o => parseInt(fx.color.slice(o, o + 2), 16));
-      const out = bx.createImageData(w, h), o = out.data, th = 60 / (fx.amt || 1);
+      const th = 60 / (fx.amt || 1);
       // ほんの少しぼかして、ざらつきが線にならないようにする
       { const T = new Float32Array(w * h);
         for (let y = 0; y < h; y++) for (let x = 1; x < w - 1; x++) { const q = y * w + x; T[q] = (L[q - 1] + 2 * L[q] + L[q + 1]) / 4; }
@@ -1800,19 +1815,31 @@
         DIR[q] = an < 22.5 || an >= 157.5 ? 0 : an < 67.5 ? 1 : an < 112.5 ? 2 : 3;
       }
       // 線のまん中だけを残して、1本の細い線にする(太いにじんだ線にならないように)
-      const NB = [[1, -1], [w + 1, -w - 1], [w, -w], [w - 1, -w + 1]];
+      const NB = [[1, -1], [w + 1, -w - 1], [w, -w], [w - 1, -w + 1]], A = new Float32Array(w * h);
       for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
         const q = y * w + x, m = M[q];
         if (m <= th || !inside(q)) continue;
         const [n1, n2] = NB[DIR[q]];
         if (m < M[q + n1] || m < M[q + n2]) continue;
-        const i = q * 4; o[i] = cr; o[i + 1] = cg; o[i + 2] = cb; o[i + 3] = Math.min(255, 150 + (m - th) * 3);
+        A[q] = Math.min(1, (150 + (m - th) * 3) / 255);
       }
-      bx.putImageData(out, 0, 0);
-      // 線はほんの少しだけ太くする
-      const tk = Math.max(0, Math.round(Math.max(w, h) / 720)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      // 大きいキャンバスに、となりあう点どうしを細い線でつないでえがく(ギザギザのない、なめらかな線)
+      const S = Math.max(2, Math.min(4, 1800 / Math.max(w, h)));
+      const c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S);
       const cx = c.getContext('2d');
-      for (let oy = -tk; oy <= tk; oy++) for (let ox = -tk; ox <= tk; ox++) if (ox * ox + oy * oy <= tk * tk) cx.drawImage(base, ox, oy);
+      cx.strokeStyle = fx.color; cx.fillStyle = fx.color; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.lineWidth = S * 1.15;
+      const NX = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+      [[.55, .8], [.8, 1.01]].forEach(([lo, hi]) => { // こさを2だんかいに分けてえがく
+        cx.globalAlpha = (lo + Math.min(1, hi)) / 2; cx.beginPath();
+        for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+          const q = y * w + x, a = A[q]; if (!a || a < lo || a >= hi) continue;
+          const px = (x + .5) * S, py = (y + .5) * S; let lone = true;
+          for (const [dx, dy] of NX) if (A[q + dy * w + dx]) { cx.moveTo(px, py); cx.lineTo(px + dx * S, py + dy * S); lone = false; }
+          if (lone) { cx.moveTo(px + S * .5, py); cx.arc(px, py, S * .5, 0, Math.PI * 2); }
+        }
+        cx.stroke();
+      });
+      c._bw = c.width; c._bh = c.height; // 大きさはそのまま(広がりなし)
       return c;
     }
     bx.putImageData(d, 0, 0);
@@ -1823,8 +1850,7 @@
     const c = fxCanvas(p.im, p.fx);
     p.out = c; p.view = c.toDataURL('image/png');
     // ふちどり・なみなみで画像が広がった分、置く大きさも広げる(charm 本体の大きさは変えない)
-    const k = Math.min(1, 720 / Math.max(p.im.width, p.im.height));
-    p.exW = c.width / Math.max(1, Math.round(p.im.width * k)); p.exH = c.height / Math.max(1, Math.round(p.im.height * k));
+    p.exW = c.width / c._bw; p.exH = c.height / c._bh;
   }
 
   /* ---------- 画面に並べる ---------- */
@@ -1837,6 +1863,7 @@
     el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%';
     el.style.width = b.w * 100 + '%'; el.style.height = (b.h / ratio()) * 100 + '%';
     el.style.transform = `translate(-50%,-50%) rotate(${p.r}deg)`; el.style.zIndex = p.z;
+    const im = el.querySelector('img'); if (im) im.style.opacity = p.fx && p.fx.op != null ? p.fx.op : 1; // はんとうめい
   }
   function renderStudio() {
     $$('.stPiece', col).forEach(e => e.remove());
@@ -2046,7 +2073,12 @@
     $('#stBoxName').textContent = boxLabel(st.box);
     const items = (await getAll('items')).filter(i => inBox(i, st.box)).sort(byTime);
     const g = $('#stGrid'); g.innerHTML = '';
-    const total = Math.max(8, Math.ceil(items.length / 4) * 4);
+    // さいしょのマス:「+」で その場で charm を作って追加
+    const add = document.createElement('button'); add.className = 'stCell stAdd'; add.setAttribute('aria-label', 'charm をつくって追加');
+    add.innerHTML = '<span>+</span><small>charm</small>';
+    add.onclick = () => { fromStudio = true; show('shoot'); };
+    g.appendChild(add);
+    const total = Math.max(7, Math.ceil((items.length + 1) / 4) * 4 - 1);
     for (let i = 0; i < total; i++) {
       const c = document.createElement('button'); c.className = 'stCell';
       const it = items[i];
@@ -2082,6 +2114,11 @@
     $('#stFxColors').appendChild(b);
   });
   $('#stFxAmt').oninput = e => setFx({ amt: +e.target.value }, true);
+  // はんとうめい(どのeffectとも いっしょに使える。画像は作りなおさない)
+  $('#stFxOp').oninput = e => {
+    const p = st.pieces.find(x => x.id === st.sel); if (!p) return;
+    p.fx.op = Math.round((1 - +e.target.value) * 100) / 100; placeEl(pieceEl(p), p);
+  };
   let fxTimer = null;
   function setFx(ch, slow) {
     const p = st.pieces.find(x => x.id === st.sel); if (!p) return;
@@ -2104,6 +2141,7 @@
     $('#stFxColorRow').hidden = !needColor; $('#stFxAmtRow').hidden = !needAmt;
     $$('#stFxColors .stSw').forEach(b => b.classList.toggle('on', b.dataset.c === p.fx.color));
     $('#stFxAmt').value = p.fx.amt || 1;
+    $('#stFxOp').value = 1 - (p.fx.op != null ? p.fx.op : 1);
   }
 
   // background タブ:色 / 端末の画像
@@ -2145,7 +2183,7 @@
     if (st.bgIm) drawHQ(x, st.bgIm, 0, 0, st.bgIm.width, st.bgIm.height, 0, 0, CW, CH);
     [...st.pieces].sort((a, b) => a.z - b.z).forEach(p => {
       const b = pieceBox(p), pw = b.w * CW, ph = b.h * CW;
-      x.save(); x.translate(p.x * CW, p.y * CH); x.rotate(p.r * Math.PI / 180);
+      x.save(); x.translate(p.x * CW, p.y * CH); x.rotate(p.r * Math.PI / 180); x.globalAlpha = p.fx && p.fx.op != null ? p.fx.op : 1;
       drawHQ(x, p.out, 0, 0, p.out.width, p.out.height, -pw / 2, -ph / 2, pw, ph); x.restore();
     });
     if ((st.ink || []).length) x.drawImage(inkCanvas(CW, CH), 0, 0); // ペンで描いた線はいちばん上
