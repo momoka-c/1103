@@ -965,26 +965,68 @@
     });
   }
 
+  // 写真をランダムに重ねながら、枠の中にバランスよくちらす(まわりに白いふちとうすい影)
+  function drawScatter(ctx, ims, X, Y, W, H) {
+    const n = ims.length; if (!n) return;
+    if (n === 1) {
+      const im = ims[0], k = Math.min(W * .9 / im.width, H * .9 / im.height), w = im.width * k, h = im.height * k;
+      ctx.save(); ctx.translate(X + W / 2, Y + H / 2); ctx.rotate(rnd(-3, 3) * Math.PI / 180);
+      ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#fff'; ctx.fillRect(-w / 2 - 7, -h / 2 - 7, w + 14, h + 14); ctx.shadowColor = 'transparent';
+      drawFit(ctx, im, -w / 2, -h / 2, w, h); ctx.restore();
+      return;
+    }
+    // 枠の形にあわせて、ざっくりとしたマス目を決める(場所がかたよらないように)
+    let best = { c: 1, r: n, d: 1e9 };
+    for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), d = Math.abs((W / c) / (H / r) - 1) + (c * r - n) * .15; if (d < best.d) best = { c, r, d }; }
+    const { c, r } = best, cw = W / c, ch = H / r;
+    const cells = shuffle(Array.from({ length: c * r }, (_, i) => i)).slice(0, n);
+    const items = ims.map((im, i) => {
+      const cell = cells[i], col = cell % c, row = Math.floor(cell / c);
+      const k = Math.min(cw / im.width, ch / im.height) * rnd(1.02, n <= 3 ? 1.18 : 1.26), w = im.width * k, h = im.height * k; // マスより少し大きくして重ねる
+      const a = rnd(-11, 11) * Math.PI / 180;
+      // 回したときの大きさで、枠からはみ出さないように中心をおさえる
+      const bw = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) / 2 + 8, bh = (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) / 2 + 8;
+      let cx = X + cw * (col + .5) + rnd(-.18, .18) * cw, cy = Y + ch * (row + .5) + rnd(-.18, .18) * ch;
+      cx = bw * 2 >= W ? X + W / 2 : clamp(cx, X + bw, X + W - bw);
+      cy = bh * 2 >= H ? Y + H / 2 : clamp(cy, Y + bh, Y + H - bh);
+      return { im, w, h, a, cx, cy };
+    });
+    // 大きい写真から先に置いて、小さい写真が上にのる(かくれすぎないように)
+    items.sort((a, b) => b.w * b.h * rnd(.85, 1.15) - a.w * a.h * rnd(.85, 1.15)).forEach(p => {
+      ctx.save(); ctx.translate(p.cx, p.cy); ctx.rotate(p.a);
+      ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#fff'; ctx.fillRect(-p.w / 2 - 6, -p.h / 2 - 6, p.w + 12, p.h + 12); ctx.shadowColor = 'transparent';
+      drawFit(ctx, p.im, -p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+  }
+
   // 1ページ=1つ(charm か 作品)
   async function drawPage(e, from, to) {
     const TXT = ($('#alColor') || {}).value || LIME; // 文字の色(「color」で選んだ色)
-    const W = 1220, H = 905, S = 2; // 2倍の解像度で描く(ほぞんした画像もくっきり)
+    const W = 1196, H = 848, S = 2; // 2倍の解像度で描く(ほぞんした画像もくっきり)
     const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
     c._txt = TXT; // 画面に出すときの枠も同じ色にする
     const x = c.getContext('2d'); x.scale(S, S);
     // 背景は白・枠はなし
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
 
-    const setFont = (px, ls = 3) => { x.font = `500 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
-    x.fillStyle = TXT; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-    setFont(26); x.fillText('Charm box Archive', 55, 76); x.fillText(rangeLabel(from, to), 55, 108);
+    const setFont = (px, ls = 2) => { x.font = `500 ${px}px ${FONT}`; try { x.letterSpacing = ls + 'px'; } catch (er) { /* 未対応は無視 */ } };
+    // ことばを左はしから右はしまで、同じすき間でならべる
+    const spread = (words, x0, x1, y) => {
+      x.textAlign = 'left';
+      const ws = words.map(t => x.measureText(t).width), gap = (x1 - x0 - ws.reduce((a, b) => a + b, 0)) / Math.max(1, words.length - 1);
+      let cx = x0; words.forEach((t, i) => { x.fillText(t, cx, y); cx += ws[i] + gap; });
+    };
+    x.fillStyle = TXT; x.textBaseline = 'alphabetic';
+    // 上:the everyday discovery & creation app(横いっぱいに)
+    setFont(18); spread(['the', 'everyday', 'discovery', '&', 'creation', 'app'], 35, 1171, 41);
 
-
-    // 左:元写真(作品のときは、使った charm の元写真をならべる)
-    const bx0 = 47, by0 = 160, bw = 522, bh = 698;
+    // 左:元写真(作品のときは、使った charm の元写真をランダムに重ねる)
+    const bx0 = 48, by0 = 128, bw = 496, bh = 596;
     if (e.kind === 'work') {
       const ims = await workOrigins(e);
-      if (ims.length) drawGrid(x, ims, bx0, by0, bw, bh);
+      if (ims.length) drawScatter(x, ims, bx0, by0, bw, bh);
     } else {
       const photo = await loadImg(e.orig || e.img);
       // 写真のわくの中で、たて・よこ ともに真ん中にそろえる
@@ -992,22 +1034,24 @@
       drawFit(x, photo, bx0 + (bw - pw) / 2, by0 + (bh - ph) / 2, pw, ph);
     }
 
-    // 右:title / charm / date
-    setFont(26); x.fillStyle = TXT;
-    x.fillText('title:', 643, 188);
-    const lx = 643 + x.measureText('title:').width + 18;
-    wrapText(x, e.notice || '', 1168 - lx, 3).forEach((l, i) => x.fillText(l, lx, 188 + i * 34));
+    // 右:title と charm(作品のときは完成したコラージュ)
+    setFont(18); x.fillStyle = TXT; x.textAlign = 'left';
+    x.fillText('title:', 634, 187);
+    const lx = 634 + x.measureText('title:').width + 14;
+    wrapText(x, e.notice || '', 1160 - lx, 3).forEach((l, i) => x.fillText(l, lx, 187 + i * 28));
     if (e.kind === 'work') {
-      // 右:コラージュの完成品
-      const wk = await loadImg(e.img), wk2 = Math.min(430 / wk.width, 545 / wk.height);
+      const wk = await loadImg(e.img), wk2 = Math.min(420 / wk.width, 440 / wk.height);
       const ww = wk.width * wk2, wh = wk.height * wk2;
-      drawFit(x, wk, 905 - ww / 2, 515 - wh / 2, ww, wh);
+      drawFit(x, wk, 884 - ww / 2, 467 - wh / 2, ww, wh);
     } else {
-      const cut = await loadImg(e.img), ck = Math.min(380 / cut.width, 380 / cut.height);
+      const cut = await loadImg(e.img), ck = Math.min(330 / cut.width, 330 / cut.height);
       const cw = cut.width * ck, ch = cut.height * ck;
-      drawFit(x, cut, 900 - cw / 2, 520 - ch / 2, cw, ch);
+      drawFit(x, cut, 884 - cw / 2, 467 - ch / 2, cw, ch);
     }
-    x.textAlign = 'right'; setFont(26); x.fillText(longDate(e.date), W - 52, 838);
+    // 下:charm box archive / 日付
+    setFont(18); x.fillStyle = TXT;
+    spread(['charm', 'box', 'archive'], 35, 555, 820);
+    x.textAlign = 'right'; x.fillText(longDate(e.date), 1151, 822);
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
     return c;
   }
