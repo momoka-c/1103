@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 137;
+window.ASSET_VER = 138;
 
 // ===== 効果音 =====
 // SFX_ON を false にすると、音はぜんぶ鳴らない。
@@ -20,7 +20,12 @@ window.ASSET_VER = 137;
 // 自分で用意した音にしたいときは、mp3 などを assets と同じ場所に置いて、ファイル名を書く。
 //   例) tap: "sfx-tap.mp3"   (空 "" のままなら、アプリの中で作った音)
 window.SFX_ON = true;
-window.SFX_VOLUME = 0.6;      // 0 〜 1
+window.SFX_VOLUME = 0.6;
+
+// 書き出すときの「印刷ずれ風」の加工(コラージュ・アルバム・ポストカード)
+window.PRINT_LOOK = true;      // false にすると加工しない
+window.PRINT_SHIFT = 1;        // 色の版のずれの大きさ(0.5 で少なめ、2 で多め)
+window.PRINT_GRAIN = 1;        // 紙の粒の強さ(0 で粒なし)      // 0 〜 1
 window.SOUNDS = {
   tap:     "",   // ふつうのボタン(ホームの4つ・ほぞんする・かんせい など)
   soft:    "",   // 小さな選択(タブ・チップ・box のマス・一覧の作品・型ぬき など)

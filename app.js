@@ -1043,6 +1043,33 @@
     });
   }
 
+  // 印刷ずれ風の加工(リソグラフっぽく):色の版を少しずらす + 紙の色み + こまかい粒
+  //  ・緑の版はずらさないので、charm の形や細かい模様はくずれない
+  //  ・config.js の PRINT_LOOK = false で切れる / PRINT_SHIFT・PRINT_GRAIN で強さを変えられる
+  function printLook(c) {
+    if (window.PRINT_LOOK === false || !c || !c.width) return c;
+    const W = c.width, H = c.height, x = c.getContext('2d', { willReadFrequently: true });
+    const src = x.getImageData(0, 0, W, H), a = src.data, out = x.createImageData(W, H), o = out.data;
+    const d = Math.max(1, Math.round(W / 450 * (window.PRINT_SHIFT || 1))); // ずれの大きさ
+    const rx = -d, ry = Math.round(-d * .5), bx = d, by = Math.round(d * .6); // 赤の版は左上へ、青の版は右下へ
+    const G = 7 * (window.PRINT_GRAIN == null ? 1 : window.PRINT_GRAIN); // 粒の強さ
+    for (let y = 0; y < H; y++) {
+      const yr = Math.min(H - 1, Math.max(0, y + ry)), yb = Math.min(H - 1, Math.max(0, y + by));
+      for (let xx = 0; xx < W; xx++) {
+        const i = (y * W + xx) * 4;
+        const ir = (yr * W + Math.min(W - 1, Math.max(0, xx + rx))) * 4, ib = (yb * W + Math.min(W - 1, Math.max(0, xx + bx))) * 4;
+        const n = (Math.random() - .5) * G;
+        // 紙の色み:白いところほど少しクリームに
+        o[i] = a[ir] + n;
+        o[i + 1] = a[i + 1] * .992 + n;
+        o[i + 2] = a[ib + 2] * .955 + n;
+        o[i + 3] = a[i + 3];
+      }
+    }
+    x.putImageData(out, 0, 0);
+    return c;
+  }
+
   // 1ページ=1つ(charm か 作品)
   async function drawPage(e, from, to) {
     const TXT = alTxt === 'random' ? AL_TXT[Math.floor(Math.random() * AL_TXT.length)] : alTxt; // 文字の色(「color」で選んだ色)
@@ -1095,7 +1122,7 @@
     spread(['charm', 'box', 'archive'], 35, 555, 820);
     x.textAlign = 'right'; x.fillText(longDate(e.date), 1151, 822);
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
-    return c;
+    return printLook(c);
   }
 
   // 何を入れるか(charm / 作品 / どちらも)
@@ -1266,7 +1293,7 @@
       x.fillText(String(+it.date.slice(8, 10)), p.x + rnd(-12, 12), p.y + p.h / 2 + (sticker ? 20 : 12));
     });
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
-    return c;
+    return printLook(c);
   }
   // 使う charm
   // ポストカードに入れるもの:charm / コラージュ / りょうほう(「charm・collage・both」でえらぶ)
@@ -2283,6 +2310,7 @@
     if (!st.pieces.length && !(st.ink || []).length) { alert('まず charm を置いてね'); return; }
     const s = document.createElement('canvas'); s.width = 900; s.height = Math.round(900 * CH / CW); // えらんだ大きさ(たて・よこ)のまま
     drawHQ(s.getContext('2d'), collageCanvas(), 0, 0, CW, CH, 0, 0, s.width, s.height);
+    printLook(s); // 印刷ずれ風に
     cfImg = s.toDataURL('image/jpeg', 0.9);
     $('#stCfImg').src = cfImg;
     $('#stCfTitle').value = st.title || '';
