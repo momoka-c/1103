@@ -1050,9 +1050,9 @@
     if (window.PRINT_LOOK === false || !c || !c.width) return c;
     const W = c.width, H = c.height, x = c.getContext('2d', { willReadFrequently: true });
     const src = x.getImageData(0, 0, W, H), a = src.data, out = x.createImageData(W, H), o = out.data;
-    const d = Math.max(1, Math.round(W / 450 * (window.PRINT_SHIFT || 1))); // ずれの大きさ
+    const d = Math.max(1, Math.round(W / 450 * (window.PRINT_SHIFT == null ? .5 : window.PRINT_SHIFT))); // ずれの大きさ
     const rx = -d, ry = Math.round(-d * .5), bx = d, by = Math.round(d * .6); // 赤の版は左上へ、青の版は右下へ
-    const G = 7 * (window.PRINT_GRAIN == null ? 1 : window.PRINT_GRAIN); // 粒の強さ
+    const G = 7 * (window.PRINT_GRAIN == null ? .5 : window.PRINT_GRAIN); // 粒の強さ
     for (let y = 0; y < H; y++) {
       const yr = Math.min(H - 1, Math.max(0, y + ry)), yb = Math.min(H - 1, Math.max(0, y + by));
       for (let xx = 0; xx < W; xx++) {
@@ -1061,8 +1061,8 @@
         const n = (Math.random() - .5) * G;
         // 紙の色み:白いところほど少しクリームに
         o[i] = a[ir] + n;
-        o[i + 1] = a[i + 1] * .992 + n;
-        o[i + 2] = a[ib + 2] * .955 + n;
+        o[i + 1] = a[i + 1] * .996 + n;
+        o[i + 2] = a[ib + 2] * .978 + n;
         o[i + 3] = a[i + 3];
       }
     }
