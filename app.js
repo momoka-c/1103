@@ -1760,11 +1760,28 @@
      - background タブ:背景の色、または端末の画像を背景にする
      - かんせい:title を確認して ARCHIVE に保存(あとから何度でも編集できる)
      ===================================================================== */
-  const CW = 1080, CH = 1080; // 書き出すときの大きさ(正方形)
+  const CW = 1080; let CH = 1080; // 書き出すときの大きさ(横はいつも 1080、たては「size」で変わる)
+  const ST_SIZES = [['1:1', 1], ['4:5', 1.25], ['3:4', 4 / 3], ['9:16', 16 / 9], ['4:3', .75], ['16:9', 9 / 16]];
+  const sizeRatio = k => (ST_SIZES.find(z => z[0] === k) || ST_SIZES[0])[1];
+  // 枠の中に、えらんだ大きさのキャンバスをまん中に出す
+  function applySize() {
+    const r = sizeRatio(st.size);
+    CH = Math.round(CW * r);
+    col.style.position = 'absolute'; col.style.left = '50%'; col.style.top = '50%'; col.style.transform = 'translate(-50%,-50%)';
+    col.style.width = (r >= 1 ? 100 / r : 100) + '%'; col.style.height = (r >= 1 ? 100 : 100 * r) + '%';
+    $$('#stSizes .stChip').forEach(b => b.classList.toggle('on', b.dataset.k === st.size));
+  }
+  // 背景の画像を、いまの大きさいっぱいに敷く(はみ出た分は切る)
+  async function setBgFrom(im) {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const kk = Math.max(CW / im.width, CH / im.height);
+    drawHQ(c.getContext('2d'), im, 0, 0, im.width, im.height, (CW - im.width * kk) / 2, (CH - im.height * kk) / 2, im.width * kk, im.height * kk);
+    st.bgImg = c.toDataURL('image/jpeg', 0.9); st.bgIm = await loadImg(st.bgImg);
+  }
   const ST_BGS = ['#ffffff', '#e6f4ff', '#caffe4', '#74DFB2', '#8fd63c', '#f9eb5c', '#ed553e', '#e5435d', '#ff91c7', '#7a9dff', '#12a6e2', '#1b1b1b']; // これまでアプリで使ってきた色
   const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
   const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['rough', 'ラフ'], ['line', 'せん'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
-  const newStudio = () => ({ pieces: [], ink: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, title: '', editId: null, editDate: null, box: curBox });
+  const newStudio = () => ({ size: '1:1', src: 'charm', pieces: [], ink: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, bgOrig: null, title: '', editId: null, editDate: null, box: curBox });
   let st = newStudio();
   const col = $('#collage');
 
@@ -1914,6 +1931,7 @@
     const im = el.querySelector('img'); if (im) im.style.opacity = p.fx && p.fx.op != null ? p.fx.op : 1; // はんとうめい
   }
   function renderStudio() {
+    applySize();
     $$('.stPiece', col).forEach(e => e.remove());
     st.pieces.forEach(p => {
       const el = document.createElement('div');
@@ -2115,18 +2133,24 @@
   }
 
   // charm タブ:box の charm 一覧
+  $$('#stSrc .stChip').forEach(b => { b.onclick = () => { st.src = b.dataset.s; renderStGrid(); }; });
   async function renderStGrid() {
     await loadBoxes();
     if (!boxes.some(b => b.id === st.box)) st.box = 'main';
     $('#stBoxName').textContent = boxLabel(st.box);
-    const items = (await getAll('items')).filter(i => inBox(i, st.box)).sort(byTime);
+    const isWork = st.src === 'work';
+    $$('#stSrc .stChip').forEach(b => b.classList.toggle('on', b.dataset.s === st.src));
+    // collage のときは、作ったコラージュを部品として使う(いま へんしゅう中の作品はのぞく)
+    const items = isWork
+      ? (await getAll('works')).filter(w => w.id !== st.editId && inBox(w, st.box)).sort(byTime).map(w => ({ ...w, id: 'w:' + w.id }))
+      : (await getAll('items')).filter(i => inBox(i, st.box)).sort(byTime);
     const g = $('#stGrid'); g.innerHTML = '';
     // さいしょのマス:「+」で その場で charm を作って追加
     const add = document.createElement('button'); add.className = 'stCell stAdd'; add.setAttribute('aria-label', 'charm をつくって追加');
     add.innerHTML = '<span>+</span><small>charm</small>';
     add.onclick = () => { fromStudio = true; show('shoot'); };
-    g.appendChild(add);
-    const total = Math.max(7, Math.ceil((items.length + 1) / 4) * 4 - 1);
+    if (!isWork) g.appendChild(add);
+    const total = isWork ? Math.max(8, Math.ceil(items.length / 4) * 4) : Math.max(7, Math.ceil((items.length + 1) / 4) * 4 - 1);
     for (let i = 0; i < total; i++) {
       const c = document.createElement('button'); c.className = 'stCell';
       const it = items[i];
@@ -2135,6 +2159,7 @@
       g.appendChild(c);
     }
     $('#stGridEmpty').hidden = !!items.length;
+    $('#stGridEmpty').textContent = isWork ? 'この box にはまだ コラージュ がないよ' : 'この box にはまだ charm がないよ';
   }
   const stPick = $('#stPick');
   $('#stBoxSel').onclick = async e => {
@@ -2205,19 +2230,33 @@
     // 大きすぎる写真は、書き出す大きさ(1080)に合わせて小さくしてから使う
     const url = URL.createObjectURL(f);
     try {
-      const im = await loadImg(url), c = document.createElement('canvas');
-      const kk = Math.max(CW / im.width, CH / im.height); // 枠いっぱいに敷く(はみ出た分は切る)
-      c.width = CW; c.height = CH;
-      drawHQ(c.getContext('2d'), im, 0, 0, im.width, im.height, (CW - im.width * kk) / 2, (CH - im.height * kk) / 2, im.width * kk, im.height * kk);
-      st.bgImg = c.toDataURL('image/jpeg', 0.9); st.bgIm = await loadImg(st.bgImg);
+      const im = await loadImg(url);
+      // もとの画像も(小さくして)持っておく:あとで大きさを変えたときに、敷きなおせるように
+      const k0 = Math.min(1, 2200 / Math.max(im.width, im.height)), o = document.createElement('canvas');
+      o.width = Math.round(im.width * k0); o.height = Math.round(im.height * k0);
+      drawHQ(o.getContext('2d'), im, 0, 0, im.width, im.height, 0, 0, o.width, o.height);
+      st.bgOrig = o;
+      await setBgFrom(o);
       renderBg();
     } catch (er) { alert('この画像はつかえませんでした'); }
     URL.revokeObjectURL(url);
   };
-  on('#stBgClear', () => { st.bgImg = null; st.bgIm = null; renderBg(); });
+  on('#stBgClear', () => { st.bgImg = null; st.bgIm = null; st.bgOrig = null; renderBg(); });
+  // size:キャンバスの たて・よこ の比率
+  ST_SIZES.forEach(([k]) => {
+    const b = document.createElement('button'); b.className = 'stChip'; b.dataset.k = k; b.textContent = k;
+    b.onclick = async () => {
+      if (st.size === k) return;
+      st.size = k; applySize();
+      if (st.bgOrig || st.bgIm) await setBgFrom(st.bgOrig || st.bgIm);
+      renderStudio();
+    };
+    $('#stSizes').appendChild(b);
+  });
   function renderBg() {
     col.style.backgroundColor = st.bg;
     col.style.backgroundImage = st.bgImg ? `url("${st.bgImg}")` : 'none';
+    col.style.backgroundSize = '100% 100%';
     $$('#stBgs .stSw').forEach(b => b.classList.toggle('on', !st.bgImg && b.dataset.c === st.bg));
     $('#stBgImgBtn').classList.toggle('on', !!st.bgImg);
     $('#stBgClear').hidden = !st.bgImg;
@@ -2242,8 +2281,8 @@
   let cfImg = null;
   on('#stDone', () => {
     if (!st.pieces.length && !(st.ink || []).length) { alert('まず charm を置いてね'); return; }
-    const s = document.createElement('canvas'); s.width = 900; s.height = 900;
-    drawHQ(s.getContext('2d'), collageCanvas(), 0, 0, CW, CH, 0, 0, 900, 900);
+    const s = document.createElement('canvas'); s.width = 900; s.height = Math.round(900 * CH / CW); // えらんだ大きさ(たて・よこ)のまま
+    drawHQ(s.getContext('2d'), collageCanvas(), 0, 0, CW, CH, 0, 0, s.width, s.height);
     cfImg = s.toDataURL('image/jpeg', 0.9);
     $('#stCfImg').src = cfImg;
     $('#stCfTitle').value = st.title || '';
@@ -2262,9 +2301,9 @@
       notice: st.title,
       date: st.editDate || ymd(now), time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
       box: st.box,
-      used: [...new Set(st.pieces.map(p => p.itemId).filter(Boolean))],
+      used: [...new Set(st.pieces.map(p => p.itemId).filter(id => id && !String(id).startsWith('w:')))], // charm だけ(コラージュの部品はのぞく)
       collage: {
-        v: 2, bg: st.bg, bgImg: st.bgImg, ink: (st.ink || []).filter(s => s.p.length),
+        v: 2, size: st.size, bg: st.bg, bgImg: st.bgImg, ink: (st.ink || []).filter(s => s.p.length),
         pieces: st.pieces.map(p => ({ itemId: p.itemId, src: p.src, x: p.x, y: p.y, w: p.w, h: p.h, r: p.r, z: p.z, fx: { ...p.fx } }))
       }
     });
@@ -2279,12 +2318,12 @@
     st.editId = w.id; st.editDate = w.date; st.title = w.notice || ''; st.box = w.box && w.box !== 'all' ? w.box : curBox;
     const cd = w.collage;
     if (cd) {
-      st.bg = cd.bg || '#ffffff';
+      st.bg = cd.bg || '#ffffff'; st.size = cd.size || '1:1'; CH = Math.round(CW * sizeRatio(st.size));
       st.ink = (cd.ink || []).map(s => ({ ...s, p: s.p.map(q => q.slice()) }));
       if (cd.bgImg) { try { st.bgImg = cd.bgImg; st.bgIm = await loadImg(cd.bgImg); } catch (e) { st.bgImg = null; } }
-      const items = await getAll('items');
+      const items = await getAll('items'), works = await getAll('works');
       for (const q of cd.pieces) {
-        const it = items.find(i => i.id === q.itemId);
+        const it = String(q.itemId || '').startsWith('w:') ? works.find(w => 'w:' + w.id === q.itemId) : items.find(i => i.id === q.itemId);
         const src = (it && it.img) || q.src;
         try {
           const im = await loadImg(src);

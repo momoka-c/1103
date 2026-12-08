@@ -946,3 +946,16 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #detail.asCard .dBtns button{letter-spacing:.02em}
 #detail.asCard .dRow + .dRow{right:calc(var(--u)*14)}
 #detail.asCard .dRow + .dRow p{letter-spacing:.04em}
+
+/* studio:キャンバスの大きさ(size)/ charm と collage の切りかえ */
+#studio .stFrame{background:transparent}
+.stSizes{display:flex;flex-wrap:wrap;gap:calc(var(--u)*6)}
+.stSizes .stChip{min-width:0;padding-left:calc(var(--u)*10);padding-right:calc(var(--u)*10)}
+.stSrcRow{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*8)}
+.stSrc{display:flex;gap:calc(var(--u)*6);flex-wrap:nowrap}
+.stSrc .stChip{padding:calc(var(--u)*3) calc(var(--u)*10)}
+#stSizes,#stSrc{display:flex;flex-wrap:wrap;flex:1;min-width:0;margin-bottom:0;gap:calc(var(--u)*6)}
+#stSrc{flex:none;flex-wrap:nowrap}
+#stSizes .stChip,#stSrc .stChip{width:auto;height:calc(var(--u)*30);padding:0 calc(var(--u)*11);font-size:calc(var(--u)*11.5);display:inline-flex;align-items:center;justify-content:center}
+#stSrc .stChip{height:calc(var(--u)*26);padding:0 calc(var(--u)*10)}
+#stConfirm .stCfFrame .stCfImg{background:transparent}

@@ -10,7 +10,7 @@
 <!-- 日本語は Zen Kaku Gothic New Medium(500)だけ読み込む。英数字は style.css の "ZKG EN"(Bold)で表示 -->
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500&display=swap" rel="stylesheet">
 <!-- ?v= の数字は更新のたびに上げる(iPhone が古いファイルを使い続けないように) -->
-<link rel="stylesheet" href="style.css?v=136">
+<link rel="stylesheet" href="style.css?v=137">
 </head>
 <body>
 <!-- 待機画面(画像がそろうまで表示。ロゴはなし、丸が5つはねる) -->
@@ -248,7 +248,7 @@
       </div>
       <div class="stBody">
         <div class="stPane" data-p="charm">
-          <button class="stBoxSel" id="stBoxSel"><i class="stTri"></i><span id="stBoxName">main</span></button>
+          <div class="stSrcRow"><button class="stBoxSel" id="stBoxSel"><i class="stTri"></i><span id="stBoxName">main</span></button><div class="stChips stSrc" id="stSrc"><button class="stChip on" data-s="charm">charm</button><button class="stChip" data-s="work">collage</button></div></div>
           <div class="stGrid" id="stGrid"></div>
           <p class="stNote" id="stGridEmpty" hidden>この box にはまだ charm がないよ</p>
         </div>
@@ -262,6 +262,7 @@
           </div>
         </div>
         <div class="stPane" data-p="bg" hidden>
+          <div class="stRow"><span>size</span><div class="stChips stSizes" id="stSizes"></div></div>
           <div class="stRow"><span>color</span><div class="stSws" id="stBgs"></div><label class="stPick" aria-label="好きな色"><input type="color" id="stBgPick" value="#ffffff"></label></div>
           <div class="stRow"><span>image</span><label class="stChip stFile" id="stBgImgBtn">画像をえらぶ<input type="file" id="stBgFile" accept="image/*"></label><button class="stChip" id="stBgClear" hidden>はずす</button></div>
         </div>
@@ -315,7 +316,7 @@
 
 </div>
 </div>
-<script src="config.js?v=136"></script>
-<script src="app.js?v=136"></script>
+<script src="config.js?v=137"></script>
+<script src="app.js?v=137"></script>
 </body>
 </html>
