@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 139;
+window.ASSET_VER = 140;
 
 // ===== 効果音 =====
 // SFX_ON を false にすると、音はぜんぶ鳴らない。
@@ -22,7 +22,7 @@ window.ASSET_VER = 139;
 window.SFX_ON = true;
 window.SFX_VOLUME = 0.6;      // 0 〜 1
 
-// 書き出すときの「印刷ずれ風」の加工(コラージュ・アルバム・ポストカード)
+// 端末に保存するときだけの「印刷ずれ風」の加工(コラージュ・アルバム・ポストカード。アプリの中の作品はそのまま)
 window.PRINT_LOOK = true;      // false にすると加工しない
 window.PRINT_SHIFT = 0.5;      // 色の版のずれの大きさ(0.3 でもっと少なめ、1 で多め)
 window.PRINT_GRAIN = 0.5;      // 紙の粒の強さ(0 で粒なし、1 で多め)

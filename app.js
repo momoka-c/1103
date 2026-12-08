@@ -778,7 +778,11 @@
   function openDetailX(type, obj) {
     current = { type, obj };
     // ほぞん用の画像を先に作っておく(タップした瞬間に共有シートを開けるように)
-    { const cur = current; fetch(obj.img).then(r => r.blob()).then(b => { cur.blob = b; }).catch(() => {}); }
+    { const cur = current;
+      if (type === 'work' && window.PRINT_LOOK !== false) {
+        loadImg(obj.img).then(im => { const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; c.getContext('2d').drawImage(im, 0, 0); return new Promise(r => printLook(c).toBlob(r, 'image/png')); }).then(b => { if (b) cur.blob = b; }).catch(() => {});
+      } else fetch(obj.img).then(r => r.blob()).then(b => { cur.blob = b; }).catch(() => {});
+    }
     $('#dImg').src = obj.img;
     if (type === 'item' || type === 'work') {
       $('#dL1').textContent = 'title:';
@@ -1046,6 +1050,13 @@
   // 印刷ずれ風の加工(リソグラフっぽく):色の版を少しずらす + 紙の色み + こまかい粒
   //  ・緑の版はずらさないので、charm の形や細かい模様はくずれない
   //  ・config.js の PRINT_LOOK = false で切れる / PRINT_SHIFT・PRINT_GRAIN で強さを変えられる
+  // 端末に保存するときだけ使う:もとのキャンバスはそのままにして、加工したコピーを返す
+  function printed(src) {
+    if (window.PRINT_LOOK === false || !src || !src.width) return src;
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    c.getContext('2d').drawImage(src, 0, 0);
+    return printLook(c);
+  }
   function printLook(c) {
     if (window.PRINT_LOOK === false || !c || !c.width) return c;
     const W = c.width, H = c.height, x = c.getContext('2d', { willReadFrequently: true });
@@ -1122,7 +1133,7 @@
     spread(['charm', 'box', 'archive'], 35, 555, 820);
     x.textAlign = 'right'; x.fillText(longDate(e.date), 1151, 822);
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
-    return printLook(c);
+    return c;
   }
 
   // 何を入れるか(charm / 作品 / どちらも)
@@ -1153,7 +1164,7 @@
       for (let i = 0; i < list.length; i++) {
         const cv = await drawPage(list[i], from, to);
         const name = `album_${from}_${to}_${i + 1}.png`;
-        cv._blob = await canvasBlob(cv);
+        cv._blob = await canvasBlob(printed(cv)); // 端末に保存する画像だけ 印刷ずれ風に
         alPages.push({ blob: cv._blob, name });
         const wrap = document.createElement('div'); wrap.className = 'outCard';
         const pv = previewCanvas(cv, out.clientWidth || 330);
@@ -1293,7 +1304,7 @@
       x.fillText(String(+it.date.slice(8, 10)), p.x + rnd(-12, 12), p.y + p.h / 2 + (sticker ? 20 : 12));
     });
     try { x.letterSpacing = '0px'; } catch (er) { /* noop */ }
-    return printLook(c);
+    return c;
   }
   // 使う charm
   // ポストカードに入れるもの:charm / コラージュ / りょうほう(「charm・collage・both」でえらぶ)
@@ -1342,7 +1353,7 @@
         const bg = cdColor === 'random' ? CD_COLORS[Math.floor(Math.random() * CD_COLORS.length)] : cdColor;
         const cv = await drawCard(part, part[0].date, part.at(-1).date, bg, alMode === 'sticker');
         const name = `${alMode === 'sticker' ? 'sticker' : 'postcard'}_${from}_${to}_${pi + 1}.png`;
-        cv._blob = await canvasBlob(cv);
+        cv._blob = await canvasBlob(printed(cv)); // 端末に保存する画像だけ 印刷ずれ風に
         alPages.push({ blob: cv._blob, name });
         const wrap = document.createElement('div'); wrap.className = 'outCard';
         wrap.appendChild(previewCanvas(cv, out.clientWidth || 330));
@@ -2310,7 +2321,6 @@
     if (!st.pieces.length && !(st.ink || []).length) { alert('まず charm を置いてね'); return; }
     const s = document.createElement('canvas'); s.width = 900; s.height = Math.round(900 * CH / CW); // えらんだ大きさ(たて・よこ)のまま
     drawHQ(s.getContext('2d'), collageCanvas(), 0, 0, CW, CH, 0, 0, s.width, s.height);
-    printLook(s); // 印刷ずれ風に
     cfImg = s.toDataURL('image/jpeg', 0.9);
     $('#stCfImg').src = cfImg;
     $('#stCfTitle').value = st.title || '';
