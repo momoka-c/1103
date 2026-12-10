@@ -1224,25 +1224,28 @@
         return { im, w, h, x: RX + cw * (col + .5) + shift + rnd(-10, 10), y: RY + ch * (row + .5) - LBL / 2 + rnd(-10, 10), r: rnd(-4, 4) };
       });
     }
-    // ランダム:大きいものから、あいているところに置いていく
-    const base = Math.max(120, Math.min(420, Math.sqrt(RW * RH * .46 / n)));
-    const order = ims.map((im, i) => ({ im, i, s: base * rnd(.72, 1.32) })).sort((a, b) => b.s - a.s);
-    const placed = avoid.slice(); // よけたい場所(文字やロゴ)
-    const hit = (b) => placed.some(p => !(b.x1 + M < p.x0 || b.x0 - M > p.x1 || b.y1 + M < p.y0 || b.y0 - M > p.y1));
-    for (const o of order) {
-      let s = o.s, done = null;
-      for (let tries = 0; tries < 8 && !done; tries++, s *= .88) {
-        const a = ar(o.im), w = a > 1 ? s / a : s, h = w * a;
-        for (let k = 0; k < 260; k++) {
-          const x = RX + w / 2 + Math.random() * Math.max(1, RW - w), y = RY + h / 2 + Math.random() * Math.max(1, RH - h - LBL);
-          const b = { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 + LBL };
-          if (!hit(b)) { done = { im: o.im, i: o.i, w, h, x, y, r: rnd(-12, 12) }; placed.push(b); break; }
-        }
-      }
-      if (!done) { const a = ar(o.im), w = s / 1.4, h = w * a; done = { im: o.im, i: o.i, w, h, x: RX + Math.random() * RW, y: RY + Math.random() * (RH - LBL), r: 0 }; }
-      o.p = done;
+    // ランダム:大きさはほぼ一定で、全体にまんべんなく(ゆるいマス目 + 少しのゆらぎ)
+    if (!n) return [];
+    // 行の数は、charm がいちばん大きく入るものをえらぶ
+    let best = null;
+    for (let r = 1; r <= n; r++) {
+      const c = Math.ceil(n / r), sz = Math.min(RW / c, RH / r - LBL) * .8;
+      if (!best || sz > best.sz) best = { r, c, sz };
     }
-    return order.sort((a, b) => a.i - b.i).map(o => o.p);
+    const { r } = best, rowH = RH / r, order = shuffle(ims.map((im, i) => i)), out = [];
+    let k = 0;
+    for (let row = 0; row < r; row++) {
+      const m = Math.floor(n / r) + (row < n % r ? 1 : 0), cw = RW / m; // 行ごとの数をそろえて、横いっぱいに
+      for (let j = 0; j < m; j++, k++) {
+        const i = order[k], im = ims[i], a = ar(im);
+        // 面積がそろうように(たて長・よこ長でも見た目の大きさが同じ)
+        let w = best.sz / Math.sqrt(a), h = w * a;
+        const f = Math.min(1, cw * .86 / w, (rowH - LBL) * .86 / h); w *= f; h *= f;
+        const jx = Math.max(0, cw - w) * .28, jy = Math.max(0, rowH - LBL - h) * .28;
+        out[i] = { im, w, h, x: RX + cw * (j + .5) + rnd(-jx, jx), y: RY + rowH * (row + .5) - LBL / 2 + rnd(-jy, jy), r: rnd(-6, 6) };
+      }
+    }
+    return out;
   }
   // 背景の色に合う文字の色(同じ色みで、こくした色。白など色みがないときはグレー)
   function inkFor(hex) {
@@ -1361,8 +1364,7 @@
         const bg = cdColor === 'random' ? CD_COLORS[Math.floor(Math.random() * CD_COLORS.length)] : cdColor;
         const cv = await drawCard(part, part[0].date, part.at(-1).date, bg, alMode === 'sticker');
         const name = `${alMode === 'sticker' ? 'sticker' : 'postcard'}_${from}_${to}_${pi + 1}.jpg`;
-        const pc = printed(cv), blob = await canvasJpeg(pc); // 端末に保存する画像だけ 印刷ずれ風に
-        if (pc !== cv) pc.width = pc.height = 0;
+        const blob = await canvasJpeg(cv); // ポストカードも加工しない
         alPages.push({ blob, name });
         const wrap = document.createElement('div'); wrap.className = 'outCard';
         wrap.appendChild(previewCanvas(cv, out.clientWidth || 330));
