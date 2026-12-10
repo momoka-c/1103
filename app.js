@@ -830,8 +830,14 @@
   async function saveBlobs(files) {
     const fs = files.map(f => new File([f.blob], f.name, { type: f.blob.type || 'image/png' }));
     if (navigator.canShare && navigator.share) {
-      try { if (navigator.canShare({ files: fs })) { await navigator.share({ files: fs }); return; } }
-      catch (e) { if (e && e.name === 'AbortError') return; } // キャンセルしたときは何もしない
+      let ok = false;
+      try { ok = navigator.canShare({ files: fs }); } catch (e) { ok = false; }
+      if (ok) {
+        try { await navigator.share({ files: fs }); }
+        catch (e) { if (!e || e.name !== 'AbortError') alert('うまくほぞんできませんでした。\nもう一度ためすか、1まいずつほぞんしてね。'); }
+        return;
+      }
+      if (files.length > 1) { alert('まとめてほぞんできませんでした。\n1まいずつほぞんしてね。'); return; }
     }
     for (const f of files) {
       const u = URL.createObjectURL(f.blob);
@@ -840,6 +846,7 @@
       await sleep(400);
     }
   }
+  const canvasJpeg = cv => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92));
   const canvasBlob = cv => cv._blob ? Promise.resolve(cv._blob) : new Promise(r => cv.toBlob(r, 'image/png'));
   function downloadCanvas(cv, name) {
     // 画像を先に作っておけば、タップした瞬間に共有シートを開ける(iPhone はタップ直後でないと開けない)
@@ -1163,15 +1170,16 @@
       alPages = [];
       for (let i = 0; i < list.length; i++) {
         const cv = await drawPage(list[i], from, to);
-        const name = `album_${from}_${to}_${i + 1}.png`;
-        cv._blob = await canvasBlob(printed(cv)); // 端末に保存する画像だけ 印刷ずれ風に
-        alPages.push({ blob: cv._blob, name });
+        const name = `album_${from}_${to}_${i + 1}.jpg`;
+        const blob = await canvasJpeg(cv); // アルバムは加工しない
+        alPages.push({ blob, name });
         const wrap = document.createElement('div'); wrap.className = 'outCard';
         const pv = previewCanvas(cv, out.clientWidth || 330);
         pv.style.borderColor = cv._txt; // 枠は文字と同じ色
         wrap.appendChild(pv);
+        cv.width = cv.height = 0; // 大きいキャンバスはもう使わない(メモリをあける)
         const sv = document.createElement('button'); sv.className = 'gSave'; sv.textContent = 'このページをほぞん';
-        sv.onclick = () => downloadCanvas(cv, name);
+        sv.onclick = () => saveBlobs([{ blob, name }]);
         wrap.appendChild(sv);
         out.appendChild(wrap);
       }
@@ -1352,13 +1360,15 @@
         const part = items.slice(pi * per, (pi + 1) * per);
         const bg = cdColor === 'random' ? CD_COLORS[Math.floor(Math.random() * CD_COLORS.length)] : cdColor;
         const cv = await drawCard(part, part[0].date, part.at(-1).date, bg, alMode === 'sticker');
-        const name = `${alMode === 'sticker' ? 'sticker' : 'postcard'}_${from}_${to}_${pi + 1}.png`;
-        cv._blob = await canvasBlob(printed(cv)); // 端末に保存する画像だけ 印刷ずれ風に
-        alPages.push({ blob: cv._blob, name });
+        const name = `${alMode === 'sticker' ? 'sticker' : 'postcard'}_${from}_${to}_${pi + 1}.jpg`;
+        const pc = printed(cv), blob = await canvasJpeg(pc); // 端末に保存する画像だけ 印刷ずれ風に
+        if (pc !== cv) pc.width = pc.height = 0;
+        alPages.push({ blob, name });
         const wrap = document.createElement('div'); wrap.className = 'outCard';
         wrap.appendChild(previewCanvas(cv, out.clientWidth || 330));
+        cv.width = cv.height = 0; // 大きいキャンバスはもう使わない(メモリをあける)
         const sv = document.createElement('button'); sv.className = 'gSave'; sv.textContent = 'このカードをほぞん';
-        sv.onclick = () => downloadCanvas(cv, name);
+        sv.onclick = () => saveBlobs([{ blob, name }]);
         wrap.appendChild(sv);
         out.appendChild(wrap);
       }
