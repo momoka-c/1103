@@ -2495,6 +2495,35 @@
     }
   }, true);
 
+  // はじめて来た人に、最初から charm を入れておく(config.js の STARTER_CHARMS)
+  //  ・charm が1つもないときだけ。1回入れたら、消しても二度と入れない
+  async function seedStarters() {
+    const list = window.STARTER_CHARMS || [];
+    if (!list.length || localStorage.getItem('charmStarters')) return;
+    try {
+      if ((await getAll('items')).length) { localStorage.setItem('charmStarters', '1'); return; }
+      const toUrl = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+      const now = new Date(); let n = 0;
+      for (let i = 0; i < list.length; i++) {
+        const s = typeof list[i] === 'string' ? { img: list[i] } : list[i];
+        const res = await fetch(s.img + '?v=' + (window.ASSET_VER || 1));
+        if (!res.ok) continue;
+        const url = await toUrl(await res.blob());
+        // 日付は 今日から1日ずつさかのぼる(カレンダーやふりかえるでも見えるように)
+        const d = new Date(now); d.setDate(d.getDate() - (list.length - 1 - i));
+        await put('items', {
+          id: 'starter' + i + '-' + Date.now().toString(36),
+          img: url, orig: url, shape: 'free', box: 'main', boxes: ['main'],
+          notice: s.title || '', date: ymd(d), time: s.time || '12:00',
+          size: 74 + Math.round(Math.random() * 42), rot: Math.round((Math.random() - .5) * 50)
+        });
+        n++;
+      }
+      if (n) localStorage.setItem('charmStarters', '1');
+    } catch (er) { /* 入れられなくてもアプリはそのまま使える */ }
+  }
+
   show('home');
   loadBoxes();
+  seedStarters();
 })();

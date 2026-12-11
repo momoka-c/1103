@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 145;
+window.ASSET_VER = 146;
 
 // ===== 効果音 =====
 // SFX_ON を false にすると、音はぜんぶ鳴らない。
@@ -23,6 +23,16 @@ window.SFX_ON = true;
 window.SFX_VOLUME = 0.6;      // 0 〜 1
 
 // 端末に保存するときだけの「印刷ずれ風」の加工(アーカイブのコラージュだけ。アルバム・ポストカードとアプリの中の作品はそのまま)
+// はじめて来た人に最初から入っている charm(背景が透明な PNG を index.html と同じ場所に置く)
+//  ・ファイルが無いものはとばす / title は charm のタイトル(空でもOK)
+window.STARTER_CHARMS = [
+  { img: "starter-charm-1.png", title: "" },
+  { img: "starter-charm-2.png", title: "" },
+  { img: "starter-charm-3.png", title: "" },
+  { img: "starter-charm-4.png", title: "" },
+  { img: "starter-charm-5.png", title: "" }
+];
+
 window.PRINT_LOOK = true;      // false にすると加工しない
 window.PRINT_SHIFT = 0.5;      // 色の版のずれの大きさ(0.3 でもっと少なめ、1 で多め)
 window.PRINT_GRAIN = 0.5;      // 紙の粒の強さ(0 で粒なし、1 で多め)
