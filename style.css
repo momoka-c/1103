@@ -434,7 +434,7 @@ input[type=date],select{font:inherit;font-size:calc(var(--u)*13);color:var(--cri
 #boxPick .mpRow{color:#fff;font-size:calc(var(--u)*15);padding:calc(var(--u)*8) 0}
 
 /* ===== ハンバーガーメニュー:白い紙の札が、右上から少しずつ傾きながら重なって垂れ下がる ===== */
-.tagMenu{position:absolute;inset:0;pointer-events:none}
+.tagMenu{position:absolute;inset:0;z-index:1;pointer-events:auto;touch-action:manipulation}
 .mTag{
   /* 何番目か(--i)で、位置と傾きを少しずつずらす */
   position:absolute;transform-origin:100% 50%;

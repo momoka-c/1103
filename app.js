@@ -299,13 +299,27 @@
   on('#msBg', closeMenu);
   on('#menuClose', closeMenu);
   // 項目をタップ → ぷるっと揺れてから画面を切り替える
-  $$('#menuPanel .mTag').forEach(r => {
-    r.onclick = () => {
-      if (r.classList.contains('tap')) return;
-      r.classList.add('tap');
-      setTimeout(() => { r.classList.remove('tap'); $('#menuSheet').hidden = true; document.documentElement.classList.remove('menuOpen'); show(r.dataset.go); }, 280);
-    };
+  //  iPhone では札そのものにタップが届かないことがあるので、札の並んだ面全体で受けて、
+  //  指の位置にある札をさがす(札がなければメニューを閉じる)
+  const tagAt = e => {
+    const t = e.target.closest && e.target.closest('.mTag');
+    if (t) return t;
+    const x = e.clientX, y = e.clientY;
+    return [...$$('#menuPanel .mTag')].find(m => { const b = m.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
+  };
+  const goTag = r => {
+    if (r.classList.contains('tap')) return;
+    r.classList.add('tap');
+    setTimeout(() => { r.classList.remove('tap'); $('#menuSheet').hidden = true; document.documentElement.classList.remove('menuOpen'); show(r.dataset.go); }, 280);
+  };
+  let tagDown = null;
+  $('#menuPanel').addEventListener('pointerdown', e => { tagDown = tagAt(e) || null; });
+  $('#menuPanel').addEventListener('pointerup', e => {
+    const r = tagAt(e);
+    if (r && r === tagDown) goTag(r);
+    tagDown = null;
   });
+  $('#menuPanel').addEventListener('click', e => { const r = tagAt(e); r ? goTag(r) : closeMenu(); });
 
   /* ---------- 日付 ---------- */
   $('#dateOut').textContent = todayLong();
