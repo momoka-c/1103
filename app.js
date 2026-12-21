@@ -197,6 +197,101 @@
   const put = (s, o) => tx(s, 'readwrite', st => st.put(o));
   const del = (s, id) => tx(s, 'readwrite', st => st.delete(id));
 
+  /* ---------- じどうで分けた box(場所の種類・色・質感) ---------- */
+  //  集めた charm を、撮った場所の種類(駅・公園・お店など)と、見た目(色・質感)で自動で分ける。
+  //  見た目の分析は端末の中だけで行う。場所の種類は、緯度経度から OpenStreetMap で調べる。
+  const isAuto = id => typeof id === 'string' && id.startsWith('auto:');
+  let autoSets = {}, autoNames = {}, autoList = [];
+  // OpenStreetMap の分類 → 場所の種類
+  function placeKind(j) {
+    const c = j.category || j.class || '', t = j.type || '', a = j.address || {};
+    if (c === 'railway' || c === 'public_transport' || /station|platform|halt/.test(t) || a.railway) return '駅・電車';
+    if (c === 'leisure' || c === 'natural' || c === 'waterway' || /park|garden|forest|grass|wood|water|beach/.test(t) || a.park || a.leisure) return '公園・自然';
+    if (c === 'shop' || /restaurant|cafe|fast_food|marketplace|bar|pub|mall|supermarket|convenience/.test(t) || a.shop) return 'お店';
+    if (/school|university|college|kindergarten/.test(t)) return '学校';
+    if (/place_of_worship|shrine|temple/.test(t) || c === 'historic' || c === 'tourism') return '寺社・名所';
+    if (/house|residential|apartments|detached/.test(t) || a.house_number && !a.shop) return '家・住宅街';
+    if (c === 'highway' || /road|street|footway|path|crossing|parking/.test(t)) return '道・街なか';
+    return '街なか';
+  }
+  let geoBusy = Promise.resolve(), geoLast = 0;
+  // 地名を調べて charm に書きこむ(OpenStreetMap の決まりに合わせて 1 秒に 1 回まで)
+  function lookupPlace(it) {
+    if (!it.loc || it.place || !placeOn()) return Promise.resolve();
+    geoBusy = geoBusy.then(async () => {
+      const wait = 1100 - (Date.now() - geoLast); if (wait > 0) await sleep(wait);
+      geoLast = Date.now();
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${it.loc.lat}&lon=${it.loc.lng}&zoom=18&addressdetails=1&accept-language=ja`);
+        if (!r.ok) return;
+        const j = await r.json(), a = j.address || {};
+        it.place = {
+          kind: placeKind(j),
+          name: j.name || '',
+          area: a.neighbourhood || a.quarter || a.suburb || a.city_district || a.town || a.village || a.city || ''
+        };
+        await put('items', it);
+      } catch (er) { /* つながらないときは、あとでもう一度 */ }
+    });
+    return geoBusy;
+  }
+  // 見た目の特徴(色と質感)を charm の画像から計算する(端末の中だけ)
+  async function lookOf(it) {
+    if (it.feat) return it.feat;
+    try {
+      const im = await loadImg(it.img), N = 64, c = document.createElement('canvas'); c.width = c.height = N;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0, N, N);
+      const d = x.getImageData(0, 0, N, N).data, bins = new Array(6).fill(0), L = new Float32Array(N * N);
+      let n = 0, chrom = 0, lsum = 0, ed = 0, en = 0;
+      for (let i = 0; i < N * N; i++) {
+        const r = d[i * 4] / 255, g = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255, al = d[i * 4 + 3];
+        L[i] = al > 128 ? .3 * r + .59 * g + .11 * b : -1;
+        if (al <= 128) continue;
+        n++;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
+        lsum += l;
+        const s = dd ? dd / (1 - Math.abs(2 * l - 1)) : 0;
+        if (s > .25 && l > .12 && l < .92) {
+          chrom++;
+          let h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h = (h * 60 + 360) % 360;
+          bins[h < 15 || h >= 345 ? 0 : h < 45 ? 1 : h < 70 ? 2 : h < 170 ? 3 : h < 260 ? 4 : 5]++;
+        }
+      }
+      for (let y = 0; y < N - 1; y++) for (let xx = 0; xx < N - 1; xx++) {
+        const i = y * N + xx, a = L[i], b1 = L[i + 1], b2 = L[i + N];
+        if (a < 0 || b1 < 0 || b2 < 0) continue;
+        ed += Math.abs(a - b1) + Math.abs(a - b2); en++;
+      }
+      const ml = n ? lsum / n : .5, edge = en ? ed / en / 2 : 0;
+      let color;
+      if (!n || chrom / n < .3) color = ml > .7 ? 'しろ' : ml < .3 ? 'くろ' : 'グレー';
+      else {
+        const k = bins.indexOf(Math.max(...bins));
+        color = ['あか', ml < .42 ? 'ちゃいろ' : 'オレンジ', 'きいろ', 'みどり', 'あお', 'むらさき・ピンク'][k];
+      }
+      const tex = edge < .035 ? 'なめらか' : edge > .085 ? 'ざらざら' : 'もよう';
+      it.feat = { color, tex, edge: +edge.toFixed(3) };
+      put('items', it);
+      return it.feat;
+    } catch (er) { return null; }
+  }
+  // 全部の charm を分けなおす
+  async function buildAuto(items) {
+    items = items || await getAll('items');
+    const sets = {}, names = {}, add = (id, name, it) => { (sets[id] ||= new Set()).add(it.id); names[id] = name; };
+    for (const it of items) {
+      if (it.place && it.place.kind) add('auto:place:' + it.place.kind, '場所:' + it.place.kind, it);
+      const f = await lookOf(it);
+      if (f) { add('auto:color:' + f.color, '色:' + f.color, it); if (f.tex !== 'もよう') add('auto:tex:' + f.tex, '質感:' + f.tex, it); }
+    }
+    autoSets = sets; autoNames = names;
+    autoList = Object.keys(sets).map(id => ({ id, name: names[id], n: sets[id].size, kind: id.split(':')[1] }))
+      .sort((a, b) => (a.kind === 'place' ? 0 : 1) - (b.kind === 'place' ? 0 : 1) || b.n - a.n);
+    // 地名がまだの charm は、あとで少しずつ調べる
+    items.filter(it => it.loc && !it.place).slice(0, 20).forEach(it => lookupPlace(it));
+    return autoList;
+  }
+
   /* ---------- box ---------- */
   let boxes = [];
   let curBox = (() => { try { return localStorage.getItem('tb_box') || 'main'; } catch (e) { return 'main'; } })();
@@ -207,11 +302,11 @@
     // 以前の名前「メイン」は「main」に直す
     const mb = boxes.find(b => b.id === 'main' && b.name === 'メイン');
     if (mb) { mb.name = 'main'; await put('boxes', mb); }
-    if (!boxes.some(b => b.id === curBox)) curBox = 'main';
+    if (!isAuto(curBox) && !boxes.some(b => b.id === curBox)) curBox = 'main';
     return boxes;
   }
-  const boxLabel = id => (boxes.find(b => b.id === id) || { name: 'main' }).name;
-  const inBox = (it, id) => id === 'all' || (it.boxes || [it.box || 'main']).includes(id);
+  const boxLabel = id => isAuto(id) ? (autoNames[id] || id.split(':').pop()) : (boxes.find(b => b.id === id) || { name: 'main' }).name;
+  const inBox = (it, id) => id === 'all' || (isAuto(id) ? !!(autoSets[id] && autoSets[id].has(it.id)) : (it.boxes || [it.box || 'main']).includes(id));
   async function newBox() {
     const name = (prompt('あたらしい box の名前') || '').trim();
     if (!name) return null;
@@ -337,7 +432,10 @@
   const onFile = e => {
     const f = e.target.files[0];
     e.target.value = '';
-    if (f) loadForCrop(f);
+    if (!f) return;
+    // カメラで撮った写真はいまの場所、ライブラリの写真は写真に入っている場所
+    shotLoc = e.target.id === 'fileCam' ? hereLoc() : exifLoc(f);
+    loadForCrop(f);
   };
   $('#fileCam').onchange = onFile;
   $('#fileLib').onchange = onFile;
@@ -415,9 +513,55 @@
     const a = document.getElementById('camArea');
     if (a) a.classList.remove('live');
   }
+  /* ---------- 撮影した場所(config.js の RECORD_PLACE) ---------- */
+  //  ・カメラで撮ったとき:いまの位置を記録
+  //  ・ライブラリの写真:写真に位置情報(EXIF)が入っていればそれを使う
+  //  ・写真そのものはどこにも送らない。地名を調べるときだけ、緯度経度を OpenStreetMap に送る
+  let shotLoc = null; // Promise<{lat,lng}|null>
+  const placeOn = () => window.RECORD_PLACE !== false;
+  function hereLoc() {
+    if (!placeOn() || !navigator.geolocation) return Promise.resolve(null);
+    return new Promise(res => {
+      navigator.geolocation.getCurrentPosition(
+        p => res({ lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) }),
+        () => res(null), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+    });
+  }
+  // JPEG の EXIF から GPS を読む(無ければ null)
+  async function exifLoc(file) {
+    try {
+      if (!placeOn()) return null;
+      const b = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+      if (b.getUint16(0) !== 0xFFD8) return null;
+      let o = 2;
+      while (o + 4 < b.byteLength) {
+        const mk = b.getUint16(o), len = b.getUint16(o + 2);
+        if (mk === 0xFFE1 && b.getUint32(o + 4) === 0x45786966) {
+          const t = o + 10, le = b.getUint16(t) === 0x4949;
+          const u16 = x => b.getUint16(t + x, le), u32 = x => b.getUint32(t + x, le);
+          const ifd = (x, want) => { const n = u16(x); for (let i = 0; i < n; i++) { const e = x + 2 + i * 12; if (u16(e) === want) return e; } return -1; };
+          const g = ifd(u32(4), 0x8825); if (g < 0) return null;
+          const gp = u32(g + 8);
+          const rat = (e) => { const off = u32(e + 8); const r = k => u32(off + k * 8) / u32(off + k * 8 + 4); return r(0) + r(1) / 60 + r(2) / 3600; };
+          const la = ifd(gp, 2), lo = ifd(gp, 4), laR = ifd(gp, 1), loR = ifd(gp, 3);
+          if (la < 0 || lo < 0) return null;
+          let lat = rat(la), lng = rat(lo);
+          if (laR >= 0 && b.getUint8(laR + 8 + t) === 83) lat = -lat;
+          if (loR >= 0 && b.getUint8(loR + 8 + t) === 87) lng = -lng;
+          if (!isFinite(lat) || !isFinite(lng) || (!lat && !lng)) return null;
+          return { lat: +lat.toFixed(5), lng: +lng.toFixed(5) };
+        }
+        if ((mk & 0xFF00) !== 0xFF00) break;
+        o += 2 + len;
+      }
+    } catch (er) { /* 読めなければ場所なし */ }
+    return null;
+  }
+
   function snap() {
     const v = document.getElementById('camVideo');
     if (!camStream || !v.videoWidth) { document.getElementById('fileCam').click(); return; }
+    shotLoc = hereLoc();
     // 枠に見えている範囲だけを切り出す(映像は枠いっぱいに拡大して表示している)
     const a = document.getElementById('camArea');
     const vw = v.videoWidth, vh = v.videoHeight, aw = a.clientWidth, ah = a.clientHeight;
@@ -588,7 +732,7 @@
       return;
     }
     await loadBoxes();
-    chosenBoxes = !editItem && fromStudio && st.box !== 'all' ? new Set([st.box]) : editItem ? new Set((editItem.boxes && editItem.boxes.length ? editItem.boxes : [editItem.box || 'main']).filter(id => boxes.some(b => b.id === id))) : new Set([curBox === 'all' ? 'main' : curBox]);
+    chosenBoxes = !editItem && fromStudio && st.box !== 'all' ? new Set([st.box]) : editItem ? new Set((editItem.boxes && editItem.boxes.length ? editItem.boxes : [editItem.box || 'main']).filter(id => boxes.some(b => b.id === id))) : new Set([curBox === 'all' || isAuto(curBox) ? 'main' : curBox]);
     renderBoxMenu();
     boxMenu.hidden = false;
     $('#boxBtn').style.visibility = 'hidden';
@@ -669,7 +813,12 @@
       size: 74 + Math.round(Math.random() * 42),
       rot: Math.round((Math.random() - .5) * 50)
     };
+    // 場所(調べている途中なら少しだけ待つ。間に合わなければ場所なし)
+    const loc = shotLoc ? await Promise.race([shotLoc, sleep(4000).then(() => null)]) : null;
+    shotLoc = null;
+    if (loc) newIt.loc = loc;
     await put('items', newIt);
+    if (loc) lookupPlace(newIt); // 地名はあとから(待たない)
     g = null;
     if (fromStudio) {
       // studio から来たときは studio にもどって、作った charm をそのまま置く
@@ -700,7 +849,8 @@
     cardItem = it;
     $('#bcTitle').value = it.notice || '';
     $('#bcImg').src = it.img;
-    $('#bcDate').textContent = longDate(it.date);
+    const pl = it.place ? (it.place.name || it.place.area) : '';
+    $('#bcDate').textContent = longDate(it.date) + (pl ? ` ・ ${pl}` : '');
     card.style.transition = ''; card.style.transform = '';
     card.hidden = false;
   }
@@ -752,6 +902,7 @@
     await loadBoxes();
     closeCard(false);
     const all = await getAll('items');
+    if (isAuto(curBox) || !autoList.length) await buildAuto(all);
     const items = all.filter(i => inBox(i, curBox)).sort(byTime); // 古い順に上から並べる
     $('#boxName').textContent = boxLabel(curBox);
     $('#boxCount').textContent = `${items.length} charm`;
@@ -778,12 +929,27 @@
   }
   const pick = $('#boxPick');
   function renderPick() {
-    renderRows($('#pickList'), curBox, id => { curBox = id; saveCur(); pick.hidden = true; renderBox(); }, id => { curBox = id; saveCur(); pick.hidden = true; renderBox(); });
+    const go = id => { curBox = id; saveCur(); pick.hidden = true; renderBox(); };
+    const list = $('#pickList');
+    renderRows(list, curBox, go, go);
+    // じどうで分けた box
+    if (!autoList.length) return;
+    const h = document.createElement('div'); h.className = 'mpHead'; h.textContent = 'じどうで分けた box';
+    list.appendChild(h);
+    const top = autoList.find(a => a.kind === 'place');
+    if (top) { const s = document.createElement('div'); s.className = 'mpNote'; s.textContent = `よく集めている場所は「${top.name.slice(3)}」`; list.appendChild(s); }
+    autoList.forEach(a => {
+      const r = document.createElement('div');
+      r.className = 'mpRow auto' + (a.id === curBox ? ' on' : '');
+      r.textContent = `${a.name} (${a.n})`;
+      r.onclick = e => { e.stopPropagation(); go(a.id); };
+      list.appendChild(r);
+    });
   }
   $('#boxSel').onclick = async e => {
     e.stopPropagation();
     if (!pick.hidden) { pick.hidden = true; return; }
-    await loadBoxes(); renderPick(); pick.hidden = false;
+    await loadBoxes(); await buildAuto(); renderPick(); pick.hidden = false;
   };
   $('#box').addEventListener('pointerdown', e => { if (!pick.hidden && !e.target.closest('#boxPick') && !e.target.closest('#boxSel')) pick.hidden = true; });
 
@@ -1845,7 +2011,7 @@
   const ST_BGS = ['#ffffff', '#e6f4ff', '#caffe4', '#74DFB2', '#8fd63c', '#f9eb5c', '#ed553e', '#e5435d', '#ff91c7', '#7a9dff', '#12a6e2', '#1b1b1b']; // これまでアプリで使ってきた色
   const ST_INKS = ['#1b1b1b', '#ffffff', '#B03A5A', '#D96F3C', '#D2D44A', '#55A14B', '#6BB5D3', '#E79AB4', '#8A5BB5'];
   const FX = [['none', 'なし'], ['wave', 'なみなみ'], ['rough', 'ラフ'], ['line', 'せん'], ['mono', 'モノクロ'], ['poster', 'ポスター']];
-  const newStudio = () => ({ size: '1:1', src: 'charm', pieces: [], ink: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, bgOrig: null, title: '', editId: null, editDate: null, box: curBox });
+  const newStudio = () => ({ size: '1:1', src: 'charm', pieces: [], ink: [], sel: null, bg: '#ffffff', bgImg: null, bgIm: null, bgOrig: null, title: '', editId: null, editDate: null, box: isAuto(curBox) ? 'main' : curBox });
   let st = newStudio();
   const col = $('#collage');
 
@@ -2523,7 +2689,8 @@
     } catch (er) { /* 入れられなくてもアプリはそのまま使える */ }
   }
 
-  show('home');
+  // 起動したらすぐ撮影画面(config.js の START_SCREEN で変えられる)
+  show(window.START_SCREEN || 'shoot');
   loadBoxes();
   seedStarters();
 })();

@@ -12,7 +12,7 @@
 window.BG_MODE = "cover";
 
 // 画像を差し替えたら、この数字を1つ上げる(iPhone に古い画像が残らないように)
-window.ASSET_VER = 146;
+window.ASSET_VER = 147;
 
 // ===== 効果音 =====
 // SFX_ON を false にすると、音はぜんぶ鳴らない。
@@ -32,6 +32,11 @@ window.STARTER_CHARMS = [
   { img: "starter-charm-4.png", title: "" },
   { img: "starter-charm-5.png", title: "" }
 ];
+
+// 起動したときに開く画面('shoot' = すぐ撮影できる画面 / 'home' = ホーム)
+window.START_SCREEN = 'shoot';
+// 撮影した場所を記録する(false で記録しない)。写真は送らず、地名を調べるときだけ緯度経度を OpenStreetMap に送る
+window.RECORD_PLACE = true;
 
 window.PRINT_LOOK = true;      // false にすると加工しない
 window.PRINT_SHIFT = 0.5;      // 色の版のずれの大きさ(0.3 でもっと少なめ、1 で多め)

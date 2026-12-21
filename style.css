@@ -959,3 +959,8 @@ html:not(.has-cropTitleLine) .carLine{-webkit-mask:none;mask:none;height:calc(va
 #stSizes .stChip,#stSrc .stChip{width:auto;height:calc(var(--u)*30);padding:0 calc(var(--u)*11);font-size:calc(var(--u)*11.5);display:inline-flex;align-items:center;justify-content:center}
 #stSrc .stChip{height:calc(var(--u)*26);padding:0 calc(var(--u)*10)}
 #stConfirm .stCfFrame .stCfImg{background:transparent}
+
+/* じどうで分けた box(BOX の選択メニュー) */
+.mpHead{margin-top:calc(var(--u)*8);padding:calc(var(--u)*4) calc(var(--u)*6) 0;border-top:1px dashed rgba(0,0,0,.25);font-size:calc(var(--u)*10);letter-spacing:.08em;opacity:.7}
+.mpNote{padding:0 calc(var(--u)*6);font-size:calc(var(--u)*10);line-height:1.4;opacity:.85}
+.mpRow.auto{font-size:calc(var(--u)*12)}
